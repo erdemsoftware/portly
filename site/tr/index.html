@@ -57,7 +57,7 @@
     <div class="hero-text">
       <a class="pill" href="#download"><i class="dot"></i>v<span data-version>1.2.3</span> · Windows 10 / 11<span class="pill-beta"> <span class="sep">·</span> macOS ve Linux beta</span></a>
       <h1>Yerel web sunucunuz, saniyeler içinde hazır.</h1>
-      <p class="lead">Portly; Apache ya da Nginx, PHP ve MySQL'i kendi bilgisayarınızda çalıştırır ve her projeye kendi HTTPS adresini verir. Ayar dosyası, hosts dosyası ve sertifika uyarısı yok. XAMPP ve Laragon'a modern, taşınabilir bir alternatif.</p>
+      <p class="lead">Portly; Apache ya da Nginx, PHP ve MySQL'i kendi bilgisayarınızda çalıştırır ve her projeye https://shop.portly gibi kendi HTTPS adresini verir. Elle düzenlenecek ayar dosyası ve sertifika uyarısı yok. XAMPP ve Laragon'a modern, taşınabilir bir alternatif.</p>
       <div class="cta">
         <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Windows için indir</a>
         <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>macOS için indir <span class="tag beta">Beta</span></a>
@@ -89,7 +89,7 @@
             <p data-line><time>10:41:02</time>PHP 8.5.12 (127.0.0.1:9100) başladı</p>
             <p data-line><time>10:41:03</time>MySQL 8.4.11 başladı</p>
             <p data-line><time>10:41:03</time>Mailpit 1.31.6 başladı</p>
-            <p data-line class="ok"><time>10:41:04</time>https://shop.localhost hazır</p>
+            <p data-line class="ok"><time>10:41:04</time>https://shop.portly hazır</p>
           </div>
         </div>
       </div>
@@ -161,11 +161,11 @@ openssl req -x509 -nodes -newkey rsa:2048 -keyout shop.key -out shop.crt ...
 <span class="bad">⚠ Bağlantınız gizli değil</span></pre>
       </div>
       <div class="panel code" role="tabpanel" id="panel-after" aria-labelledby="tab-after" data-panel="after">
-<pre><span class="c"># proje klasörünü www içine koyun, bu kadar</span>
+<pre><span class="c"># proje klasörünü www içine koyun, gerisini Portly yapar</span>
 www/
 └── shop/
 
-<span class="ok">✓</span> https://<b>shop.localhost</b>   <span class="c">güvenilir yerel sertifika</span>
+<span class="ok">✓</span> https://<b>shop.portly</b>   <span class="c">güvenilir yerel sertifika</span>
 <span class="ok">✓</span> PHP 8.5.12            <span class="c">ya da projeye göre başka bir sürüm</span>
 <span class="ok">✓</span> MySQL: shop           <span class="c">projeyle birlikte oluşturulur</span>
 <span class="ok">✓</span> Mailpit               <span class="c">e-postalar bilgisayarınızda kalır</span></pre>
@@ -203,7 +203,7 @@ www/
     <p class="sub">Üyelik yok, abonelik yok, sizden habersiz çalışan arka plan servisi yok.</p>
     <div class="feats">
       <div class="feat reveal"><h3>Her projeye ayrı PHP sürümü</h3><p>Eski projeler kendi PHP'sinde kalırken yeniler en güncelini kullanır. Her sürüm kendi havuzunda çalışır.</p><code>PHP 7.4 – 8.5 · yan yana</code></div>
-      <div class="feat reveal"><h3>Uyarısız HTTPS</h3><p>Bir kez güvenilir yapılan yerel sertifika yetkilisi, her proje ve takma adları için sertifika imzalar.</p><code>https://ad.localhost</code></div>
+      <div class="feat reveal"><h3>Uyarısız HTTPS</h3><p>Bir kez güvenilir yapılan yerel sertifika yetkilisi, her proje ve takma adları için sertifika imzalar.</p><code>https://ad.portly</code></div>
       <div class="feat reveal"><h3>Web sunucunuz</h3><p>Web sunucusunu tek tıkla değiştirin; Portly her projenin ayarını kendisi yazar.</p><code>Apache · Nginx · Caddy · FrankenPHP</code></div>
       <div class="feat reveal"><h3>Veritabanları</h3><p>İhtiyacınız olan veritabanlarını başlatın; phpMyAdmin, Adminer ya da HeidiSQL açılmaya hazır.</p><code>MySQL · MariaDB · PostgreSQL · MongoDB · Redis</code></div>
       <div class="feat reveal"><h3>Geçiş kolay</h3><p>Bugün kullandığınız araçtaki projeleri ve veritabanlarını içe aktarır.</p><code>XAMPP · Laragon · WampServer · MAMP</code></div>

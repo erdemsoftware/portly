@@ -57,7 +57,7 @@
     <div class="hero-text">
       <a class="pill" href="#download"><i class="dot"></i>v<span data-version>1.2.3</span> · Windows 10 / 11<span class="pill-beta"> <span class="sep">·</span> macOS &amp; Linux beta</span></a>
       <h1>Your local web server, ready in seconds.</h1>
-      <p class="lead">Portly runs Apache or Nginx, PHP and MySQL on your own computer and gives every project its own HTTPS address. No config files, no hosts file, no certificate warnings. A modern, portable alternative to XAMPP and Laragon.</p>
+      <p class="lead">Portly runs Apache or Nginx, PHP and MySQL on your own computer and gives every project its own HTTPS address, like https://shop.portly. No config files to edit, no certificate warnings. A modern, portable alternative to XAMPP and Laragon.</p>
       <div class="cta">
         <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for Windows</a>
         <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for macOS <span class="tag beta">Beta</span></a>
@@ -89,7 +89,7 @@
             <p data-line><time>10:41:02</time>PHP 8.5.12 (127.0.0.1:9100) started</p>
             <p data-line><time>10:41:03</time>MySQL 8.4.11 started</p>
             <p data-line><time>10:41:03</time>Mailpit 1.31.6 started</p>
-            <p data-line class="ok"><time>10:41:04</time>https://shop.localhost is ready</p>
+            <p data-line class="ok"><time>10:41:04</time>https://shop.portly is ready</p>
           </div>
         </div>
       </div>
@@ -161,11 +161,11 @@ openssl req -x509 -nodes -newkey rsa:2048 -keyout shop.key -out shop.crt ...
 <span class="bad">⚠ Your connection is not private</span></pre>
       </div>
       <div class="panel code" role="tabpanel" id="panel-after" aria-labelledby="tab-after" data-panel="after">
-<pre><span class="c"># put the project folder into www, that is all</span>
+<pre><span class="c"># put the project folder into www, Portly does the rest</span>
 www/
 └── shop/
 
-<span class="ok">✓</span> https://<b>shop.localhost</b>   <span class="c">trusted local certificate</span>
+<span class="ok">✓</span> https://<b>shop.portly</b>   <span class="c">trusted local certificate</span>
 <span class="ok">✓</span> PHP 8.5.12            <span class="c">or any other version, per project</span>
 <span class="ok">✓</span> MySQL: shop           <span class="c">created with the project</span>
 <span class="ok">✓</span> Mailpit               <span class="c">emails stay on your computer</span></pre>
@@ -203,7 +203,7 @@ www/
     <p class="sub">No account, no subscription, no background service you did not ask for.</p>
     <div class="feats">
       <div class="feat reveal"><h3>One PHP version per project</h3><p>Old projects keep their PHP while new ones use the latest. Each version runs its own pool.</p><code>PHP 7.4 – 8.5 · side by side</code></div>
-      <div class="feat reveal"><h3>HTTPS without warnings</h3><p>A local certificate authority, trusted once, signs a certificate for every project and its aliases.</p><code>https://name.localhost</code></div>
+      <div class="feat reveal"><h3>HTTPS without warnings</h3><p>A local certificate authority, trusted once, signs a certificate for every project and its aliases.</p><code>https://name.portly</code></div>
       <div class="feat reveal"><h3>Your web server</h3><p>Switch the web server with one click; Portly writes the configuration for every project.</p><code>Apache · Nginx · Caddy · FrankenPHP</code></div>
       <div class="feat reveal"><h3>Databases</h3><p>Start the databases you need, with phpMyAdmin, Adminer or HeidiSQL ready to open.</p><code>MySQL · MariaDB · PostgreSQL · MongoDB · Redis</code></div>
       <div class="feat reveal"><h3>Moving in is easy</h3><p>Imports projects and databases from the tool you use today.</p><code>XAMPP · Laragon · WampServer · MAMP</code></div>
