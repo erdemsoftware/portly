@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="{{v:lang}}"{{v:root_attr}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t:title}}</title>
+<meta name="description" content="{{t:description}}">
+<link rel="canonical" href="{{v:canonical}}">
+<link rel="alternate" hreflang="en" href="https://portly.erdemsoftware.com/">
+<link rel="alternate" hreflang="tr" href="https://portly.erdemsoftware.com/tr/">
+<link rel="alternate" hreflang="x-default" href="https://portly.erdemsoftware.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{v:og_locale}}">
+<meta property="og:locale:alternate" content="{{v:og_alt}}">
+<meta property="og:site_name" content="Portly">
+<meta property="og:title" content="{{t:title}}">
+<meta property="og:description" content="{{t:og_description}}">
+<meta property="og:url" content="{{v:canonical}}">
+<meta property="og:image" content="https://portly.erdemsoftware.com/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0c0e12">
+<link rel="icon" type="image/png" href="{{v:p}}favicon.png">
+<link rel="apple-touch-icon" href="{{v:p}}apple-touch-icon.png">
+<link rel="preload" href="{{v:p}}assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="{{v:p}}assets/lang.js?v={{v:ver}}"></script>
+<link rel="stylesheet" href="{{v:p}}assets/fonts/fonts.css?v={{v:ver}}">
+<link rel="stylesheet" href="{{v:p}}assets/style.css?v={{v:ver}}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Portly","inLanguage":"{{v:lang}}","description":"{{t:description}}","operatingSystem":"Windows 10, Windows 11, macOS, Linux","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"{{v:currency}}"},"license":"https://github.com/erdemsoftware/portly/blob/main/LICENSE","url":"{{v:canonical}}","downloadUrl":"https://github.com/erdemsoftware/portly/releases/latest","screenshot":"https://portly.erdemsoftware.com/assets/img/2-projects.webp","author":{"@type":"Organization","name":"Erdem Software","url":"https://erdemsoftware.com/"}}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="{{v:p}}assets/img/portly-192.png" alt="" width="26" height="26">Portly</a>
+    <nav class="nav" aria-label="{{t:nav_label}}">
+      <a href="#download">{{t:nav_download}}</a>
+      <a href="#why">{{t:nav_why}}</a>
+      <a href="#app">{{t:nav_app}}</a>
+      <a href="#features">{{t:nav_features}}</a>
+    </nav>
+    <div class="top-end">
+      <a class="icon-link" href="https://github.com/erdemsoftware/portly" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+      <a class="lang" href="{{v:other_href}}" hreflang="{{v:other_lang}}" lang="{{v:other_lang}}" data-setlang="{{v:other_lang}}">{{v:other_label}}</a>
+      <a class="btn btn-light btn-sm" href="#download">{{t:nav_download}}</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <a class="pill" href="#download"><i class="dot"></i>v<span data-version>1.2.3</span> · Windows 10 / 11<span class="pill-beta"> <span class="sep">·</span> {{t:hero_pill_beta}}</span></a>
+      <h1>{{t:h1}}</h1>
+      <p class="lead">{{t:lead}}</p>
+      <div class="cta">
+        <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">{{v:icon_dl}}{{t:dl_windows}}</a>
+        <a class="btn btn-primary hero-dl for-mac" href="#download">{{v:icon_dl}}{{t:dl_mac}} <span class="tag beta">Beta</span></a>
+        <a class="btn btn-primary hero-dl for-linux" href="#download">{{v:icon_dl}}{{t:dl_linux}} <span class="tag beta">Beta</span></a>
+        <a class="btn btn-ghost" href="https://github.com/erdemsoftware/portly">{{t:source}}</a>
+      </div>
+      <p class="fine">{{t:hero_fine}}</p>
+    </div>
+
+    <div class="app" role="group" aria-label="{{t:app_alt}}" data-app data-st-stopped="{{t:st_stopped}}" data-st-starting="{{t:st_starting}}" data-st-running="{{t:st_running}}" data-count="{{t:app_count}}">
+      <div class="app-bar"><img src="{{v:p}}assets/img/portly-192.png" alt="" width="14" height="14"><span>Portly</span><i class="win-ctl" aria-hidden="true"><b></b><b></b><b></b></i></div>
+      <div class="app-body">
+        <div class="app-side" aria-hidden="true">
+          <div class="app-brand"><img src="{{v:p}}assets/img/portly-192.png" alt="" width="22" height="22"><span>Portly<small>Erdem Software</small></span></div>
+          <span class="on">{{t:app_nav_services}}</span><span>{{t:app_nav_projects}}</span><span>{{t:app_nav_log}}</span><span class="gap">{{t:app_nav_packages}}</span><span>{{t:app_nav_settings}}</span>
+          <small class="app-ver">v1.2.3 · Windows 10/11</small>
+        </div>
+        <div class="app-main">
+          <div class="app-head">
+            <div><b>{{t:app_nav_services}}</b><small data-app-count>{{t:app_count_all}}</small></div>
+            <button class="app-start" type="button" data-app-replay>{{t:app_start_all}}</button>
+          </div>
+          <div class="svc" data-svc><i class="ic ic-a">A</i><div><b>Apache</b><small>Apache 2.4.69 · 127.0.0.1:80, 443</small></div><span class="st run" data-st>{{t:st_running}}</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-p">php</i><div><b>PHP</b><small>PHP 8.5.12 · 127.0.0.1:9100</small></div><span class="st run" data-st>{{t:st_running}}</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-m">My</i><div><b>MySQL</b><small>MySQL 8.4.11 · 127.0.0.1:3306</small></div><span class="st run" data-st>{{t:st_running}}</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-x">M</i><div><b>Mailpit</b><small>Mailpit 1.31.6 · 127.0.0.1:8025</small></div><span class="st run" data-st>{{t:st_running}}</span><i class="tg on" data-tg></i></div>
+          <div class="app-log" data-app-log>
+            <p data-line><time>10:41:02</time>{{t:log_apache}}</p>
+            <p data-line><time>10:41:02</time>{{t:log_php}}</p>
+            <p data-line><time>10:41:03</time>{{t:log_mysql}}</p>
+            <p data-line><time>10:41:03</time>{{t:log_mailpit}}</p>
+            <p data-line class="ok"><time>10:41:04</time>{{t:log_ready}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="band">
+  <div class="wrap">
+    <p class="kicker">{{t:dl_kicker}}</p>
+    <h2>{{t:dl_h2}}</h2>
+    <p class="sub">{{t:dl_sub}}</p>
+    <div class="dl-grid">
+      <div class="dl reveal" data-os="windows">
+        <div class="dl-head">{{v:icon_win}}<h3>Windows</h3><span class="tag stable">{{t:stable}}</span></div>
+        <p class="dl-ver">{{t:version}} <span data-version>1.2.3</span> · Windows 10 / 11</p>
+        <a class="btn btn-primary btn-block" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">{{v:icon_dl}}{{t:dl_win_setup}}</a>
+        <p class="dl-more"><a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11.zip">{{t:dl_win_zip}}</a> · <a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win7-8-setup.exe">Windows 7 / 8 (Legacy)</a><br>{{t:dl_win_new}} <a data-file="Portly-windows-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-windows-x64.zip">Portly 2 beta (.zip)</a></p>
+        <p class="dl-note">{{t:dl_win_note}}</p>
+      </div>
+      <div class="dl reveal" data-os="mac">
+        <div class="dl-head">{{v:icon_apple}}<h3>macOS</h3><span class="tag beta">Beta</span></div>
+        <p class="dl-ver">{{t:version}} <span data-beta-version>2.0.0-beta.2</span> · Apple Silicon · Intel</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-macos-arm64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.dmg">{{v:icon_dl}}Apple Silicon (M1 – M4)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-macos-x64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.dmg">{{v:icon_dl}}Intel Mac</a>
+        <p class="dl-more">{{t:dl_mac_zip}} <a data-file="Portly-macos-arm64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.zip">Apple Silicon</a> · <a data-file="Portly-macos-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.zip">Intel</a></p>
+        <p class="dl-note">{{t:dl_mac_note}}</p>
+      </div>
+      <div class="dl reveal" data-os="linux">
+        <div class="dl-head">{{v:icon_term}}<h3>Linux</h3><span class="tag beta">Beta</span></div>
+        <p class="dl-ver">{{t:version}} <span data-beta-version>2.0.0-beta.2</span> · x64 · arm64</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-linux-x64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.AppImage">{{v:icon_dl}}AppImage (x64)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-linux-arm64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.AppImage">{{v:icon_dl}}AppImage (arm64)</a>
+        <p class="dl-more">.deb: <a data-file="Portly-linux-x64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.deb">x64</a> · <a data-file="Portly-linux-arm64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.deb">arm64</a> &nbsp; .tar.gz: <a data-file="Portly-linux-x64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.tar.gz">x64</a> · <a data-file="Portly-linux-arm64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.tar.gz">arm64</a></p>
+        <p class="dl-note">{{t:dl_linux_note}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <p class="kicker">{{t:why_kicker}}</p>
+    <h2>{{t:why_h2}}</h2>
+    <p class="sub">{{t:why_sub}}</p>
+    <div class="compare reveal" data-tabs>
+      <div class="tabs" role="tablist" aria-label="{{t:why_kicker}}">
+        <button type="button" role="tab" id="tab-before" aria-controls="panel-before" aria-selected="false" data-tab="before">{{t:why_before}}</button>
+        <button type="button" role="tab" id="tab-after" aria-controls="panel-after" aria-selected="true" data-tab="after">{{t:why_after}}</button>
+        <span class="tabs-note">{{t:why_note}}</span>
+      </div>
+      <div class="panel code" role="tabpanel" id="panel-before" aria-labelledby="tab-before" data-panel="before">
+<pre><span class="c"># 1. httpd-vhosts.conf</span>
+&lt;VirtualHost *:443&gt;
+  ServerName <b>shop.test</b>
+  DocumentRoot "C:/xampp/htdocs/shop"
+  SSLEngine on
+  SSLCertificateFile    "conf/ssl.crt/shop.crt"
+  SSLCertificateKeyFile "conf/ssl.key/shop.key"
+&lt;/VirtualHost&gt;
+
+<span class="c"># 2. C:\Windows\System32\drivers\etc\hosts  ({{t:why_admin}})</span>
+127.0.0.1   shop.test
+
+<span class="c"># 3. {{t:why_cert}}</span>
+openssl req -x509 -nodes -newkey rsa:2048 -keyout shop.key -out shop.crt ...
+
+<span class="c"># 4. {{t:why_restart}}</span>
+<span class="bad">⚠ {{t:why_warning}}</span></pre>
+      </div>
+      <div class="panel code" role="tabpanel" id="panel-after" aria-labelledby="tab-after" data-panel="after">
+<pre><span class="c"># {{t:why_after_c}}</span>
+www/
+└── shop/
+
+<span class="ok">✓</span> https://<b>shop.localhost</b>   <span class="c">{{t:why_https}}</span>
+<span class="ok">✓</span> PHP 8.5.12            <span class="c">{{t:why_php}}</span>
+<span class="ok">✓</span> MySQL: shop           <span class="c">{{t:why_db}}</span>
+<span class="ok">✓</span> Mailpit               <span class="c">{{t:why_mail}}</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="band">
+  <div class="wrap">
+    <p class="kicker">{{t:app_kicker}}</p>
+    <h2>{{t:app_h2}}</h2>
+    <p class="sub">{{t:app_sub}}</p>
+    <figure class="shot-wide reveal">
+      <img src="{{v:p}}assets/img/2-projects.webp" width="1180" height="800" alt="{{t:shot_projects_alt}}" loading="lazy">
+      <figcaption><b>{{t:shot_projects}}</b> {{t:shot_projects_text}}</figcaption>
+    </figure>
+    <div class="shot-pair">
+      <figure class="reveal">
+        <img src="{{v:p}}assets/img/3-packages.webp" width="900" height="600" alt="{{t:shot_packages_alt}}" loading="lazy">
+        <figcaption><b>{{t:shot_packages}}</b> {{t:shot_packages_text}}</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="{{v:p}}assets/img/4-settings.webp" width="656" height="659" alt="{{t:shot_settings_alt}}" loading="lazy">
+        <figcaption><b>{{t:shot_settings}}</b> {{t:shot_settings_text}}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <p class="kicker">{{t:feat_kicker}}</p>
+    <h2>{{t:feat_h2}}</h2>
+    <p class="sub">{{t:feat_sub}}</p>
+    <div class="feats">
+      <div class="feat reveal"><h3>{{t:f1}}</h3><p>{{t:f1_text}}</p><code>{{t:f1_note}}</code></div>
+      <div class="feat reveal"><h3>{{t:f2}}</h3><p>{{t:f2_text}}</p><code>{{t:f2_note}}</code></div>
+      <div class="feat reveal"><h3>{{t:f3}}</h3><p>{{t:f3_text}}</p><code>Apache · Nginx · Caddy · FrankenPHP</code></div>
+      <div class="feat reveal"><h3>{{t:f4}}</h3><p>{{t:f4_text}}</p><code>MySQL · MariaDB · PostgreSQL · MongoDB · Redis</code></div>
+      <div class="feat reveal"><h3>{{t:f5}}</h3><p>{{t:f5_text}}</p><code>XAMPP · Laragon · WampServer · MAMP</code></div>
+      <div class="feat reveal"><h3>{{t:f6}}</h3><p>{{t:f6_text}}</p><code>SMTP 127.0.0.1:1025 → http://127.0.0.1:8025</code></div>
+      <div class="feat reveal"><h3>{{t:f7}}</h3><p>{{t:f7_text}}</p><code>{{t:f7_note}}</code></div>
+      <div class="feat reveal"><h3>{{t:f8}}</h3><p>{{t:f8_text}}</p><code>{{t:f8_note}}</code></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="install reveal">
+      <div>
+        <p class="kicker">{{t:inst_kicker}}</p>
+        <h2>{{t:inst_h2}}</h2>
+        <p class="sub">{{t:inst_sub}}</p>
+        <div class="cta">
+          <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">{{v:icon_dl}}{{t:dl_windows}}</a>
+          <a class="btn btn-primary hero-dl for-mac" href="#download">{{v:icon_dl}}{{t:dl_mac}} <span class="tag beta">Beta</span></a>
+          <a class="btn btn-primary hero-dl for-linux" href="#download">{{v:icon_dl}}{{t:dl_linux}} <span class="tag beta">Beta</span></a>
+          <a class="btn btn-ghost" href="#download">{{t:all_downloads}}</a>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span>{{t:term_title}}</span><button class="copy" type="button" data-copy="#install-cmd" data-done="{{t:copied}}">{{t:copy}}</button></div>
+<pre><span class="p">$</span> <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh</code>
+<span class="c">Downloading Portly-macos-arm64.zip ...</span>
+<span class="ok">✓</span> Checksum OK.
+<span class="ok">✓</span> Installed /Applications/Portly.app</pre>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><img src="{{v:p}}assets/img/portly-192.png" alt="" width="22" height="22"><span><b>Portly</b><small>{{t:foot_tag}}</small></span></div>
+    <nav aria-label="{{t:foot_nav}}">
+      <a href="https://github.com/erdemsoftware/portly">GitHub</a>
+      <a href="https://github.com/erdemsoftware/portly/releases">{{t:foot_releases}}</a>
+      <a href="https://github.com/erdemsoftware/portly/issues">{{t:foot_issues}}</a>
+      <a href="https://github.com/erdemsoftware/portly/blob/main/LICENSE">MIT</a>
+      <a href="{{v:other_href}}" hreflang="{{v:other_lang}}" lang="{{v:other_lang}}" data-setlang="{{v:other_lang}}">{{v:other_label}}</a>
+    </nav>
+    <p>© Erdem Software</p>
+  </div>
+</footer>
+
+<script src="{{v:p}}assets/site.js?v={{v:ver}}" defer></script>
+</body>
+</html>

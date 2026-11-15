@@ -1,10 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-root="1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portly: free local web server for PHP, MySQL and HTTPS</title>
-<meta name="description" content="Portly is a free, open-source and portable local development environment: Apache or Nginx, several PHP versions, MySQL, HTTPS for every project. A modern alternative to XAMPP and Laragon.">
+<meta name="description" content="Portly is a free, open-source and portable local development environment: Apache or Nginx, several PHP versions, MySQL and HTTPS for every project. A modern alternative to XAMPP and Laragon.">
 <link rel="canonical" href="https://portly.erdemsoftware.com/">
 <link rel="alternate" hreflang="en" href="https://portly.erdemsoftware.com/">
 <link rel="alternate" hreflang="tr" href="https://portly.erdemsoftware.com/tr/">
@@ -12,240 +12,248 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:site_name" content="Portly">
 <meta property="og:title" content="Portly: free local web server for PHP, MySQL and HTTPS">
 <meta property="og:description" content="Free, open-source and portable. Apache or Nginx, several PHP versions, MySQL and HTTPS for every project.">
 <meta property="og:url" content="https://portly.erdemsoftware.com/">
 <meta property="og:image" content="https://portly.erdemsoftware.com/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:site_name" content="Portly">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0c0e12">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="assets/lang.js?v=4"></script>
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="assets/lang.js?v=5"></script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=5">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Portly","operatingSystem":"Windows 10, Windows 11, macOS, Linux","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/erdemsoftware/portly/blob/main/LICENSE","url":"https://portly.erdemsoftware.com/","downloadUrl":"https://github.com/erdemsoftware/portly/releases/latest","author":{"@type":"Organization","name":"Erdem Software","url":"https://erdemsoftware.com/"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Portly","inLanguage":"en","description":"Portly is a free, open-source and portable local development environment: Apache or Nginx, several PHP versions, MySQL and HTTPS for every project. A modern alternative to XAMPP and Laragon.","operatingSystem":"Windows 10, Windows 11, macOS, Linux","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/erdemsoftware/portly/blob/main/LICENSE","url":"https://portly.erdemsoftware.com/","downloadUrl":"https://github.com/erdemsoftware/portly/releases/latest","screenshot":"https://portly.erdemsoftware.com/assets/img/2-projects.webp","author":{"@type":"Organization","name":"Erdem Software","url":"https://erdemsoftware.com/"}}
 </script>
 </head>
 <body>
 
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="assets/img/portly-192.png" alt="" width="30" height="30">Portly</a>
-    <nav class="nav">
-      <a class="hide-sm" href="#features">Features</a>
-      <a class="hide-sm" href="#download">Download</a>
-      <a class="hide-sm" href="https://github.com/erdemsoftware/portly">GitHub</a>
-      <a class="lang" href="tr/" hreflang="tr" data-setlang="tr" lang="tr">Türkçe</a>
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="assets/img/portly-192.png" alt="" width="26" height="26">Portly</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#download">Download</a>
+      <a href="#why">Why</a>
+      <a href="#app">App</a>
+      <a href="#features">Features</a>
     </nav>
+    <div class="top-end">
+      <a class="icon-link" href="https://github.com/erdemsoftware/portly" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+      <a class="lang" href="tr/" hreflang="tr" lang="tr" data-setlang="tr">Türkçe</a>
+      <a class="btn btn-light btn-sm" href="#download">Download</a>
+    </div>
   </div>
 </header>
 
 <main>
 <section class="hero">
-  <div class="wrap">
-    <span class="badge"><b>●</b> Free and open source · No ads · No account</span>
-    <h1>Your local web server, <span class="grad">ready in seconds</span></h1>
-    <p class="lead">Portly runs Apache or Nginx, PHP and MySQL on your own computer, and gives every project its own HTTPS address. A modern, portable alternative to XAMPP and Laragon.</p>
-    <div class="cta">
-      <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for Windows <small>v<span data-version>1.2.3</span></small>
-      </a>
-      <a class="btn btn-primary hero-dl for-mac" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for macOS <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-primary hero-dl for-linux" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for Linux <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-ghost" href="https://github.com/erdemsoftware/portly">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-        Source on GitHub
-      </a>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <a class="pill" href="#download"><i class="dot"></i>v<span data-version>1.2.3</span> · Windows 10 / 11<span class="pill-beta"> <span class="sep">·</span> macOS &amp; Linux beta</span></a>
+      <h1>Your local web server, ready in seconds.</h1>
+      <p class="lead">Portly runs Apache or Nginx, PHP and MySQL on your own computer and gives every project its own HTTPS address. No config files, no hosts file, no certificate warnings. A modern, portable alternative to XAMPP and Laragon.</p>
+      <div class="cta">
+        <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for Windows</a>
+        <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for macOS <span class="tag beta">Beta</span></a>
+        <a class="btn btn-primary hero-dl for-linux" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for Linux <span class="tag beta">Beta</span></a>
+        <a class="btn btn-ghost" href="https://github.com/erdemsoftware/portly">Source code</a>
+      </div>
+      <p class="fine">Free and open source (MIT) · No ads · No account · No tracking</p>
     </div>
-    <p class="meta">Windows 10 / 11 · Windows 7 / 8: <a href="https://github.com/erdemsoftware/portly/releases/latest">Legacy edition</a> · macOS &amp; Linux: <a href="#download">beta</a></p>
-  </div>
-  <div class="stage">
-    <div class="glow"><img class="shot" src="assets/img/1-services.webp" width="1180" height="800" alt="Portly: Apache, PHP, MySQL and Mailpit running"></div>
+
+    <div class="app" role="group" aria-label="The Portly window: Apache, PHP, MySQL and Mailpit start one after another, the log shows each start" data-app data-st-stopped="Stopped" data-st-starting="Starting" data-st-running="Running" data-count="{n} of {m} services running">
+      <div class="app-bar"><img src="assets/img/portly-192.png" alt="" width="14" height="14"><span>Portly</span><i class="win-ctl" aria-hidden="true"><b></b><b></b><b></b></i></div>
+      <div class="app-body">
+        <div class="app-side" aria-hidden="true">
+          <div class="app-brand"><img src="assets/img/portly-192.png" alt="" width="22" height="22"><span>Portly<small>Erdem Software</small></span></div>
+          <span class="on">Services</span><span>Projects</span><span>Log</span><span class="gap">Packages</span><span>Settings</span>
+          <small class="app-ver">v1.2.3 · Windows 10/11</small>
+        </div>
+        <div class="app-main">
+          <div class="app-head">
+            <div><b>Services</b><small data-app-count>4 of 4 services running</small></div>
+            <button class="app-start" type="button" data-app-replay>Start all</button>
+          </div>
+          <div class="svc" data-svc><i class="ic ic-a">A</i><div><b>Apache</b><small>Apache 2.4.69 · 127.0.0.1:80, 443</small></div><span class="st run" data-st>Running</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-p">php</i><div><b>PHP</b><small>PHP 8.5.12 · 127.0.0.1:9100</small></div><span class="st run" data-st>Running</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-m">My</i><div><b>MySQL</b><small>MySQL 8.4.11 · 127.0.0.1:3306</small></div><span class="st run" data-st>Running</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-x">M</i><div><b>Mailpit</b><small>Mailpit 1.31.6 · 127.0.0.1:8025</small></div><span class="st run" data-st>Running</span><i class="tg on" data-tg></i></div>
+          <div class="app-log" data-app-log>
+            <p data-line><time>10:41:02</time>Apache 2.4.69 started</p>
+            <p data-line><time>10:41:02</time>PHP 8.5.12 (127.0.0.1:9100) started</p>
+            <p data-line><time>10:41:03</time>MySQL 8.4.11 started</p>
+            <p data-line><time>10:41:03</time>Mailpit 1.31.6 started</p>
+            <p data-line class="ok"><time>10:41:04</time>https://shop.localhost is ready</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
-<section id="download">
-  <div class="wrap center">
+
+<section id="download" class="band">
+  <div class="wrap">
     <p class="kicker">Download</p>
-    <h2>Get Portly</h2>
+    <h2>Get Portly.</h2>
     <p class="sub">Free on every system. Windows is the stable version; macOS and Linux are in beta.</p>
     <div class="dl-grid">
       <div class="dl reveal" data-os="windows">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3zM11.3 4l9.7-1.4v8.7h-9.7zM3 12.6h7.4v7.2L3 18.8zM11.3 12.6H21v8.8l-9.7-1.4z"/></svg><h3>Windows</h3><span class="tag stable">Stable</span></div>
         <p class="dl-ver">Version <span data-version>1.2.3</span> · Windows 10 / 11</p>
-        <a class="btn btn-primary" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Download installer</a>
+        <a class="btn btn-primary btn-block" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download installer</a>
         <p class="dl-more"><a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11.zip">Portable .zip</a> · <a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win7-8-setup.exe">Windows 7 / 8 (Legacy)</a><br>New app for Windows 10 / 11: <a data-file="Portly-windows-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-windows-x64.zip">Portly 2 beta (.zip)</a></p>
         <p class="dl-note">Updates arrive inside the app. Unzip the portable version into a new folder.</p>
       </div>
       <div class="dl reveal" data-os="mac">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.83-1.22 1.18-2.41 1.2-2.47-.03-.01-2.29-.88-2.3-3.52zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.97-.49 2.57-1.21z"/></svg><h3>macOS</h3><span class="tag beta">Beta</span></div>
-        <p class="dl-ver">Version <span data-beta-version>2.0.0-beta.2</span> · Apple Silicon and Intel</p>
-        <a class="btn btn-primary" data-file="Portly-macos-arm64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Apple Silicon (M1 – M4)</a>
-        <a class="btn btn-ghost" data-file="Portly-macos-x64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Intel Mac</a>
+        <p class="dl-ver">Version <span data-beta-version>2.0.0-beta.2</span> · Apple Silicon · Intel</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-macos-arm64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Apple Silicon (M1 – M4)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-macos-x64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Intel Mac</a>
         <p class="dl-more">.zip instead of .dmg: <a data-file="Portly-macos-arm64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.zip">Apple Silicon</a> · <a data-file="Portly-macos-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.zip">Intel</a></p>
-        <p class="dl-note">Not notarized by Apple yet: the first time, right-click Portly.app and choose Open. The terminal command below does this for you.</p>
+        <p class="dl-note">Not notarized by Apple yet: the first time, right-click Portly.app and choose Open. The install command below does this for you.</p>
       </div>
       <div class="dl reveal" data-os="linux">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Linux</h3><span class="tag beta">Beta</span></div>
-        <p class="dl-ver">Version <span data-beta-version>2.0.0-beta.2</span> · Ubuntu, Debian, Fedora, Arch …</p>
-        <a class="btn btn-primary" data-file="Portly-linux-x64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> AppImage (x64)</a>
-        <a class="btn btn-ghost" data-file="Portly-linux-arm64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> AppImage (arm64)</a>
+        <p class="dl-ver">Version <span data-beta-version>2.0.0-beta.2</span> · x64 · arm64</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-linux-x64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>AppImage (x64)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-linux-arm64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>AppImage (arm64)</a>
         <p class="dl-more">.deb: <a data-file="Portly-linux-x64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.deb">x64</a> · <a data-file="Portly-linux-arm64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.deb">arm64</a> &nbsp; .tar.gz: <a data-file="Portly-linux-x64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.tar.gz">x64</a> · <a data-file="Portly-linux-arm64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.tar.gz">arm64</a></p>
-        <p class="dl-note">AppImage: allow it to run as a program (chmod +x) and start it. Or use the terminal command below.</p>
+        <p class="dl-note">AppImage: allow it to run as a program (chmod +x) and start it. Or use the install command below.</p>
       </div>
-    </div>
-    <div class="dl-cmd reveal">
-      <p>macOS and Linux in one line: no sudo, the download is checked with SHA-256 before anything is installed.</p>
-      <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh</code><button class="copy" type="button" data-copy="#install-cmd" data-done="Copied">Copy</button></div>
-      <p class="small-print">All files: <a href="https://github.com/erdemsoftware/portly/releases">releases on GitHub</a> · Problems: <a href="https://github.com/erdemsoftware/portly/issues">report an issue</a></p>
     </div>
   </div>
 </section>
 
+<section id="why">
+  <div class="wrap">
+    <p class="kicker">Why Portly</p>
+    <h2>Stop editing config files.</h2>
+    <p class="sub">A new project with HTTPS used to mean four files and an admin prompt. With Portly it is one folder.</p>
+    <div class="compare reveal" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Why Portly">
+        <button type="button" role="tab" id="tab-before" aria-controls="panel-before" aria-selected="false" data-tab="before">Without Portly</button>
+        <button type="button" role="tab" id="tab-after" aria-controls="panel-after" aria-selected="true" data-tab="after">With Portly</button>
+        <span class="tabs-note">One project, HTTPS, PHP and a database</span>
+      </div>
+      <div class="panel code" role="tabpanel" id="panel-before" aria-labelledby="tab-before" data-panel="before">
+<pre><span class="c"># 1. httpd-vhosts.conf</span>
+&lt;VirtualHost *:443&gt;
+  ServerName <b>shop.test</b>
+  DocumentRoot "C:/xampp/htdocs/shop"
+  SSLEngine on
+  SSLCertificateFile    "conf/ssl.crt/shop.crt"
+  SSLCertificateKeyFile "conf/ssl.key/shop.key"
+&lt;/VirtualHost&gt;
 
-<section>
-  <div class="wrap center">
-    <p class="kicker">Everything in one place</p>
-    <h2>The tools you already use</h2>
-    <p class="sub">Installed and updated from inside Portly, several versions side by side. Every download is checked with SHA-256.</p>
-    <div class="chips reveal">
-      <span class="chip">Apache</span><span class="chip">Nginx</span><span class="chip">Caddy</span><span class="chip">FrankenPHP</span>
-      <span class="chip">PHP 7.4 – 8.5</span><span class="chip">MySQL</span><span class="chip">MariaDB</span><span class="chip">PostgreSQL</span>
-      <span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Memcached</span><span class="chip">Mailpit</span>
-      <span class="chip">phpMyAdmin</span><span class="chip">Adminer</span><span class="chip">HeidiSQL</span><span class="chip">Composer</span>
-      <span class="chip">WP-CLI</span><span class="chip">Node.js</span><span class="chip">Bun</span><span class="chip">Python</span><span class="chip">Go</span><span class="chip">Java</span>
+<span class="c"># 2. C:\Windows\System32\drivers\etc\hosts  (needs administrator rights)</span>
+127.0.0.1   shop.test
+
+<span class="c"># 3. a certificate, and trust it by hand</span>
+openssl req -x509 -nodes -newkey rsa:2048 -keyout shop.key -out shop.crt ...
+
+<span class="c"># 4. restart Apache, open the browser</span>
+<span class="bad">⚠ Your connection is not private</span></pre>
+      </div>
+      <div class="panel code" role="tabpanel" id="panel-after" aria-labelledby="tab-after" data-panel="after">
+<pre><span class="c"># put the project folder into www, that is all</span>
+www/
+└── shop/
+
+<span class="ok">✓</span> https://<b>shop.localhost</b>   <span class="c">trusted local certificate</span>
+<span class="ok">✓</span> PHP 8.5.12            <span class="c">or any other version, per project</span>
+<span class="ok">✓</span> MySQL: shop           <span class="c">created with the project</span>
+<span class="ok">✓</span> Mailpit               <span class="c">emails stay on your computer</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="app" class="band">
+  <div class="wrap">
+    <p class="kicker">The app</p>
+    <h2>Everything on one screen.</h2>
+    <p class="sub">Services, projects, packages and settings in a quiet window that sits in the tray when you do not need it.</p>
+    <figure class="shot-wide reveal">
+      <img src="assets/img/2-projects.webp" width="1180" height="800" alt="Projects page with four sites, each with its HTTPS address and PHP version" loading="lazy">
+      <figcaption><b>Projects.</b> Every folder is a site: WordPress, Laravel and plain PHP are recognised, with their PHP version and database.</figcaption>
+    </figure>
+    <div class="shot-pair">
+      <figure class="reveal">
+        <img src="assets/img/3-packages.webp" width="900" height="600" alt="Packages window with web server and PHP versions" loading="lazy">
+        <figcaption><b>Packages.</b> Install and switch versions side by side, from PHP 7.4 to 8.5.</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="assets/img/4-settings.webp" width="656" height="659" alt="Settings window" loading="lazy">
+        <figcaption><b>Settings.</b> Ports, domain ending, project folder, theme and 31 languages.</figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
 <section id="features">
   <div class="wrap">
-    <div class="row reveal">
-      <div class="text">
-        <p class="kicker">Projects</p>
-        <h3>Drop a folder in, open it over HTTPS</h3>
-        <p>Every folder in <code>www</code> becomes a site with its own address, such as <code>https://shop.localhost</code>, signed by a local certificate authority your browser trusts.</p>
-        <ul>
-          <li>No virtual host files, no editing the hosts file by hand</li>
-          <li>Recognises WordPress, Laravel and other projects</li>
-          <li>A different PHP version for each project</li>
-        </ul>
-      </div>
-      <div class="frame"><img src="assets/img/2-projects.webp" width="1180" height="800" alt="Projects page with four sites and HTTPS" loading="lazy"></div>
-    </div>
-
-    <div class="row flip reveal">
-      <div class="text">
-        <p class="kicker">Packages</p>
-        <h3>Any version, one click away</h3>
-        <p>Install, switch and remove versions of PHP, web servers and databases without leaving the app. Old projects keep their PHP while new ones use the latest.</p>
-        <ul>
-          <li>Several versions installed side by side</li>
-          <li>Update notices for new releases of what you use</li>
-          <li>PHP extensions such as Xdebug in a few clicks</li>
-        </ul>
-      </div>
-      <div class="frame"><img src="assets/img/3-packages.webp" width="900" height="600" alt="Packages window with web server and PHP versions" loading="lazy"></div>
-    </div>
-
-    <div class="row reveal">
-      <div class="text">
-        <p class="kicker">Settings</p>
-        <h3>Portable, and yours to adjust</h3>
-        <p>Unzip Portly anywhere and run it, or use the installer. Ports, domain ending, document root, theme and language are one screen away.</p>
-        <ul>
-          <li>31 languages, light and dark theme</li>
-          <li>Settings can be exported and imported</li>
-          <li>Start with Windows and stay in the tray if you like</li>
-        </ul>
-      </div>
-      <div class="frame small"><img src="assets/img/4-settings.webp" width="656" height="659" alt="Settings window" loading="lazy"></div>
-    </div>
-
-    <div class="center">
-      <p class="kicker">And more</p>
-      <h2>Small things that save time</h2>
-    </div>
-    <div class="grid">
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
-        <h3>Moving from XAMPP or Laragon</h3>
-        <p>Imports projects and databases from XAMPP, Laragon, WampServer, MAMP and others.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
-        <h3>Emails stay local</h3>
-        <p>Mailpit catches every email your projects send and shows it in the browser.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-        <h3>Test on your phone</h3>
-        <p>Share a site with devices on the same network, or through a temporary internet link.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>Safe by default</h3>
-        <p>Everything listens on 127.0.0.1 only, and every download is checked before it is used.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
-        <h3>A terminal that knows</h3>
-        <p>php, mysql, composer and node of the active versions, ready in Portly's terminal.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
-        <h3>Free, for real</h3>
-        <p>MIT licensed. No ads, no account, no tracking, and no paid edition.</p>
-      </div>
+    <p class="kicker">Features</p>
+    <h2>What it actually does.</h2>
+    <p class="sub">No account, no subscription, no background service you did not ask for.</p>
+    <div class="feats">
+      <div class="feat reveal"><h3>One PHP version per project</h3><p>Old projects keep their PHP while new ones use the latest. Each version runs its own pool.</p><code>PHP 7.4 – 8.5 · side by side</code></div>
+      <div class="feat reveal"><h3>HTTPS without warnings</h3><p>A local certificate authority, trusted once, signs a certificate for every project and its aliases.</p><code>https://name.localhost</code></div>
+      <div class="feat reveal"><h3>Your web server</h3><p>Switch the web server with one click; Portly writes the configuration for every project.</p><code>Apache · Nginx · Caddy · FrankenPHP</code></div>
+      <div class="feat reveal"><h3>Databases</h3><p>Start the databases you need, with phpMyAdmin, Adminer or HeidiSQL ready to open.</p><code>MySQL · MariaDB · PostgreSQL · MongoDB · Redis</code></div>
+      <div class="feat reveal"><h3>Moving in is easy</h3><p>Imports projects and databases from the tool you use today.</p><code>XAMPP · Laragon · WampServer · MAMP</code></div>
+      <div class="feat reveal"><h3>Emails stay local</h3><p>Mailpit catches every email your projects send and shows it in the browser.</p><code>SMTP 127.0.0.1:1025 → http://127.0.0.1:8025</code></div>
+      <div class="feat reveal"><h3>Share a site</h3><p>Open a project on your phone in the same network, or send a temporary internet link.</p><code>QR code · temporary link</code></div>
+      <div class="feat reveal"><h3>Safe by default</h3><p>Everything listens on 127.0.0.1 only. Downloads and the package catalog are checked before use.</p><code>SHA-256 · signed catalog</code></div>
     </div>
   </div>
 </section>
 
-
-<section class="final">
+<section id="install">
   <div class="wrap">
-    <h2>Start building locally</h2>
-    <p class="sub mx-auto">A small download. Unzip or install, and your first site is online on your computer in a minute.</p>
-    <div class="cta">
-      <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for Windows <small>v<span data-version>1.2.3</span></small>
-      </a>
-      <a class="btn btn-primary hero-dl for-mac" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for macOS <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-primary hero-dl for-linux" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Download for Linux <span class="tag beta">Beta</span>
-      </a>
+    <div class="install reveal">
+      <div>
+        <p class="kicker">Install</p>
+        <h2>Download, run, start building.</h2>
+        <p class="sub">On Windows, run the installer or unzip the portable version. On macOS and Linux, one line in the terminal: no sudo, and the download is checked before anything is installed.</p>
+        <div class="cta">
+          <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for Windows</a>
+          <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for macOS <span class="tag beta">Beta</span></a>
+          <a class="btn btn-primary hero-dl for-linux" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Download for Linux <span class="tag beta">Beta</span></a>
+          <a class="btn btn-ghost" href="#download">All downloads</a>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span>macOS · Linux</span><button class="copy" type="button" data-copy="#install-cmd" data-done="Copied">Copy</button></div>
+<pre><span class="p">$</span> <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh</code>
+<span class="c">Downloading Portly-macos-arm64.zip ...</span>
+<span class="ok">✓</span> Checksum OK.
+<span class="ok">✓</span> Installed /Applications/Portly.app</pre>
+      </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© Erdem Software · Portly is open source under the MIT license</span>
-    <nav>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><img src="assets/img/portly-192.png" alt="" width="22" height="22"><span><b>Portly</b><small>Local web server for PHP, MySQL and HTTPS.</small></span></div>
+    <nav aria-label="Links">
       <a href="https://github.com/erdemsoftware/portly">GitHub</a>
       <a href="https://github.com/erdemsoftware/portly/releases">Releases</a>
-      <a href="https://github.com/erdemsoftware/portly/issues">Issues</a>
-      <a href="tr/" hreflang="tr" data-setlang="tr" lang="tr">Türkçe</a>
+      <a href="https://github.com/erdemsoftware/portly/issues">Report an issue</a>
+      <a href="https://github.com/erdemsoftware/portly/blob/main/LICENSE">MIT</a>
+      <a href="tr/" hreflang="tr" lang="tr" data-setlang="tr">Türkçe</a>
     </nav>
+    <p>© Erdem Software</p>
   </div>
 </footer>
 
-<script src="assets/site.js?v=4" defer></script>
+<script src="assets/site.js?v=5" defer></script>
 </body>
 </html>

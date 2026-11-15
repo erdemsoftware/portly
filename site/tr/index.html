@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -12,240 +12,248 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Portly">
 <meta property="og:title" content="Portly: PHP, MySQL ve HTTPS için ücretsiz yerel sunucu">
 <meta property="og:description" content="Ücretsiz, açık kaynak ve taşınabilir. Apache ya da Nginx, birden fazla PHP sürümü, MySQL ve her proje için HTTPS.">
 <meta property="og:url" content="https://portly.erdemsoftware.com/tr/">
 <meta property="og:image" content="https://portly.erdemsoftware.com/assets/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:site_name" content="Portly">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#0c0e12">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script src="../assets/lang.js?v=4"></script>
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="preload" href="../assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../assets/lang.js?v=5"></script>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=5">
+<link rel="stylesheet" href="../assets/style.css?v=5">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Portly","inLanguage":"tr","operatingSystem":"Windows 10, Windows 11, macOS, Linux","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"license":"https://github.com/erdemsoftware/portly/blob/main/LICENSE","url":"https://portly.erdemsoftware.com/tr/","downloadUrl":"https://github.com/erdemsoftware/portly/releases/latest","author":{"@type":"Organization","name":"Erdem Software","url":"https://erdemsoftware.com/"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Portly","inLanguage":"tr","description":"Portly ücretsiz, açık kaynak ve taşınabilir bir yerel geliştirme ortamıdır: Apache ya da Nginx, birden fazla PHP sürümü, MySQL ve her proje için HTTPS. XAMPP ve Laragon'a modern bir alternatif.","operatingSystem":"Windows 10, Windows 11, macOS, Linux","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"license":"https://github.com/erdemsoftware/portly/blob/main/LICENSE","url":"https://portly.erdemsoftware.com/tr/","downloadUrl":"https://github.com/erdemsoftware/portly/releases/latest","screenshot":"https://portly.erdemsoftware.com/assets/img/2-projects.webp","author":{"@type":"Organization","name":"Erdem Software","url":"https://erdemsoftware.com/"}}
 </script>
 </head>
 <body>
 
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="../assets/img/portly-192.png" alt="" width="30" height="30">Portly</a>
-    <nav class="nav">
-      <a class="hide-sm" href="#ozellikler">Özellikler</a>
-      <a class="hide-sm" href="#download">İndir</a>
-      <a class="hide-sm" href="https://github.com/erdemsoftware/portly">GitHub</a>
-      <a class="lang" href="../" hreflang="en" data-setlang="en" lang="en">English</a>
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="../assets/img/portly-192.png" alt="" width="26" height="26">Portly</a>
+    <nav class="nav" aria-label="Ana menü">
+      <a href="#download">İndir</a>
+      <a href="#why">Neden</a>
+      <a href="#app">Uygulama</a>
+      <a href="#features">Özellikler</a>
     </nav>
+    <div class="top-end">
+      <a class="icon-link" href="https://github.com/erdemsoftware/portly" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+      <a class="lang" href="../" hreflang="en" lang="en" data-setlang="en">English</a>
+      <a class="btn btn-light btn-sm" href="#download">İndir</a>
+    </div>
   </div>
 </header>
 
 <main>
 <section class="hero">
-  <div class="wrap">
-    <span class="badge"><b>●</b> Ücretsiz ve açık kaynak · Reklam yok · Üyelik yok</span>
-    <h1>Yerel web sunucunuz <span class="grad">saniyeler içinde hazır</span></h1>
-    <p class="lead">Portly; Apache ya da Nginx, PHP ve MySQL'i kendi bilgisayarınızda çalıştırır ve her projeye kendi HTTPS adresini verir. XAMPP ve Laragon'a modern, taşınabilir bir alternatif.</p>
-    <div class="cta">
-      <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Windows için indir <small>v<span data-version>1.2.3</span></small>
-      </a>
-      <a class="btn btn-primary hero-dl for-mac" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        macOS için indir <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-primary hero-dl for-linux" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Linux için indir <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-ghost" href="https://github.com/erdemsoftware/portly">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-        GitHub'da kaynak kod
-      </a>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <a class="pill" href="#download"><i class="dot"></i>v<span data-version>1.2.3</span> · Windows 10 / 11<span class="pill-beta"> <span class="sep">·</span> macOS ve Linux beta</span></a>
+      <h1>Yerel web sunucunuz, saniyeler içinde hazır.</h1>
+      <p class="lead">Portly; Apache ya da Nginx, PHP ve MySQL'i kendi bilgisayarınızda çalıştırır ve her projeye kendi HTTPS adresini verir. Ayar dosyası, hosts dosyası ve sertifika uyarısı yok. XAMPP ve Laragon'a modern, taşınabilir bir alternatif.</p>
+      <div class="cta">
+        <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Windows için indir</a>
+        <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>macOS için indir <span class="tag beta">Beta</span></a>
+        <a class="btn btn-primary hero-dl for-linux" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Linux için indir <span class="tag beta">Beta</span></a>
+        <a class="btn btn-ghost" href="https://github.com/erdemsoftware/portly">Kaynak kod</a>
+      </div>
+      <p class="fine">Ücretsiz ve açık kaynak (MIT) · Reklam yok · Üyelik yok · Veri toplama yok</p>
     </div>
-    <p class="meta">Windows 10 / 11 · Windows 7 / 8: <a href="https://github.com/erdemsoftware/portly/releases/latest">Legacy sürüm</a> · macOS ve Linux: <a href="#download">beta</a></p>
-  </div>
-  <div class="stage">
-    <div class="glow"><img class="shot" src="../assets/img/1-services.webp" width="1180" height="800" alt="Portly: Apache, PHP, MySQL ve Mailpit çalışıyor"></div>
+
+    <div class="app" role="group" aria-label="Portly penceresi: Apache, PHP, MySQL ve Mailpit sırayla başlıyor, günlükte her başlangıç görünüyor" data-app data-st-stopped="Durdu" data-st-starting="Başlıyor" data-st-running="Çalışıyor" data-count="{m} servisten {n} tanesi çalışıyor">
+      <div class="app-bar"><img src="../assets/img/portly-192.png" alt="" width="14" height="14"><span>Portly</span><i class="win-ctl" aria-hidden="true"><b></b><b></b><b></b></i></div>
+      <div class="app-body">
+        <div class="app-side" aria-hidden="true">
+          <div class="app-brand"><img src="../assets/img/portly-192.png" alt="" width="22" height="22"><span>Portly<small>Erdem Software</small></span></div>
+          <span class="on">Servisler</span><span>Projeler</span><span>Günlük</span><span class="gap">Paketler</span><span>Ayarlar</span>
+          <small class="app-ver">v1.2.3 · Windows 10/11</small>
+        </div>
+        <div class="app-main">
+          <div class="app-head">
+            <div><b>Servisler</b><small data-app-count>4 servisten 4 tanesi çalışıyor</small></div>
+            <button class="app-start" type="button" data-app-replay>Hepsini başlat</button>
+          </div>
+          <div class="svc" data-svc><i class="ic ic-a">A</i><div><b>Apache</b><small>Apache 2.4.69 · 127.0.0.1:80, 443</small></div><span class="st run" data-st>Çalışıyor</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-p">php</i><div><b>PHP</b><small>PHP 8.5.12 · 127.0.0.1:9100</small></div><span class="st run" data-st>Çalışıyor</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-m">My</i><div><b>MySQL</b><small>MySQL 8.4.11 · 127.0.0.1:3306</small></div><span class="st run" data-st>Çalışıyor</span><i class="tg on" data-tg></i></div>
+          <div class="svc" data-svc><i class="ic ic-x">M</i><div><b>Mailpit</b><small>Mailpit 1.31.6 · 127.0.0.1:8025</small></div><span class="st run" data-st>Çalışıyor</span><i class="tg on" data-tg></i></div>
+          <div class="app-log" data-app-log>
+            <p data-line><time>10:41:02</time>Apache 2.4.69 başladı</p>
+            <p data-line><time>10:41:02</time>PHP 8.5.12 (127.0.0.1:9100) başladı</p>
+            <p data-line><time>10:41:03</time>MySQL 8.4.11 başladı</p>
+            <p data-line><time>10:41:03</time>Mailpit 1.31.6 başladı</p>
+            <p data-line class="ok"><time>10:41:04</time>https://shop.localhost hazır</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
-<section id="download">
-  <div class="wrap center">
+
+<section id="download" class="band">
+  <div class="wrap">
     <p class="kicker">İndir</p>
-    <h2>Portly'yi indirin</h2>
+    <h2>Portly'yi indirin.</h2>
     <p class="sub">Her sistemde ücretsiz. Windows sürümü kararlı; macOS ve Linux beta aşamasında.</p>
     <div class="dl-grid">
       <div class="dl reveal" data-os="windows">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3zM11.3 4l9.7-1.4v8.7h-9.7zM3 12.6h7.4v7.2L3 18.8zM11.3 12.6H21v8.8l-9.7-1.4z"/></svg><h3>Windows</h3><span class="tag stable">Kararlı</span></div>
         <p class="dl-ver">Sürüm <span data-version>1.2.3</span> · Windows 10 / 11</p>
-        <a class="btn btn-primary" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Kurulum dosyasını indir</a>
+        <a class="btn btn-primary btn-block" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Kurulum dosyasını indir</a>
         <p class="dl-more"><a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11.zip">Taşınabilir .zip</a> · <a href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win7-8-setup.exe">Windows 7 / 8 (Legacy)</a><br>Windows 10 / 11 için yeni uygulama: <a data-file="Portly-windows-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-windows-x64.zip">Portly 2 beta (.zip)</a></p>
         <p class="dl-note">Güncellemeler uygulamanın içinden gelir. Taşınabilir sürümü yeni bir klasöre açın.</p>
       </div>
       <div class="dl reveal" data-os="mac">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.83-1.22 1.18-2.41 1.2-2.47-.03-.01-2.29-.88-2.3-3.52zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.97-.49 2.57-1.21z"/></svg><h3>macOS</h3><span class="tag beta">Beta</span></div>
-        <p class="dl-ver">Sürüm <span data-beta-version>2.0.0-beta.2</span> · Apple Silicon ve Intel</p>
-        <a class="btn btn-primary" data-file="Portly-macos-arm64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Apple Silicon (M1 – M4)</a>
-        <a class="btn btn-ghost" data-file="Portly-macos-x64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> Intel Mac</a>
+        <p class="dl-ver">Sürüm <span data-beta-version>2.0.0-beta.2</span> · Apple Silicon · Intel</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-macos-arm64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Apple Silicon (M1 – M4)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-macos-x64.dmg" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Intel Mac</a>
         <p class="dl-more">.dmg yerine .zip: <a data-file="Portly-macos-arm64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-arm64.zip">Apple Silicon</a> · <a data-file="Portly-macos-x64.zip" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-macos-x64.zip">Intel</a></p>
-        <p class="dl-note">Henüz Apple onaylı değil: ilk açılışta Portly.app'e sağ tıklayıp Aç'ı seçin. Aşağıdaki terminal komutu bunu sizin yerinize yapar.</p>
+        <p class="dl-note">Henüz Apple onaylı değil: ilk açılışta Portly.app'e sağ tıklayıp Aç'ı seçin. Aşağıdaki kurulum komutu bunu sizin yerinize yapar.</p>
       </div>
       <div class="dl reveal" data-os="linux">
         <div class="dl-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg><h3>Linux</h3><span class="tag beta">Beta</span></div>
-        <p class="dl-ver">Sürüm <span data-beta-version>2.0.0-beta.2</span> · Ubuntu, Debian, Fedora, Arch …</p>
-        <a class="btn btn-primary" data-file="Portly-linux-x64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> AppImage (x64)</a>
-        <a class="btn btn-ghost" data-file="Portly-linux-arm64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg> AppImage (arm64)</a>
+        <p class="dl-ver">Sürüm <span data-beta-version>2.0.0-beta.2</span> · x64 · arm64</p>
+        <a class="btn btn-primary btn-block" data-file="Portly-linux-x64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>AppImage (x64)</a>
+        <a class="btn btn-ghost btn-block" data-file="Portly-linux-arm64.AppImage" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.AppImage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>AppImage (arm64)</a>
         <p class="dl-more">.deb: <a data-file="Portly-linux-x64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.deb">x64</a> · <a data-file="Portly-linux-arm64.deb" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.deb">arm64</a> &nbsp; .tar.gz: <a data-file="Portly-linux-x64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-x64.tar.gz">x64</a> · <a data-file="Portly-linux-arm64.tar.gz" href="https://github.com/erdemsoftware/portly/releases/download/v2.0.0-beta.2/Portly-linux-arm64.tar.gz">arm64</a></p>
-        <p class="dl-note">AppImage: dosyaya çalıştırma izni verin (chmod +x) ve açın. Ya da aşağıdaki terminal komutunu kullanın.</p>
+        <p class="dl-note">AppImage: dosyaya çalıştırma izni verin (chmod +x) ve açın. Ya da aşağıdaki kurulum komutunu kullanın.</p>
       </div>
     </div>
-    <div class="dl-cmd reveal">
-      <p>macOS ve Linux'ta tek satır: sudo gerekmez, indirilen dosya kurulmadan önce SHA-256 ile denetlenir.</p>
-      <div class="cmd"><code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh</code><button class="copy" type="button" data-copy="#install-cmd" data-done="Kopyalandı">Kopyala</button></div>
-      <p class="small-print">Tüm dosyalar: <a href="https://github.com/erdemsoftware/portly/releases">GitHub sürümleri</a> · Sorunlar: <a href="https://github.com/erdemsoftware/portly/issues">bildirim açın</a></p>
-    </div>
   </div>
 </section>
 
-
-<section>
-  <div class="wrap center">
-    <p class="kicker">Hepsi tek yerde</p>
-    <h2>Zaten kullandığınız araçlar</h2>
-    <p class="sub">Portly'nin içinden kurulur ve güncellenir; birden fazla sürüm yan yana. Her indirme SHA-256 ile denetlenir.</p>
-    <div class="chips reveal">
-      <span class="chip">Apache</span><span class="chip">Nginx</span><span class="chip">Caddy</span><span class="chip">FrankenPHP</span>
-      <span class="chip">PHP 7.4 – 8.5</span><span class="chip">MySQL</span><span class="chip">MariaDB</span><span class="chip">PostgreSQL</span>
-      <span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Memcached</span><span class="chip">Mailpit</span>
-      <span class="chip">phpMyAdmin</span><span class="chip">Adminer</span><span class="chip">HeidiSQL</span><span class="chip">Composer</span>
-      <span class="chip">WP-CLI</span><span class="chip">Node.js</span><span class="chip">Bun</span><span class="chip">Python</span><span class="chip">Go</span><span class="chip">Java</span>
-    </div>
-  </div>
-</section>
-
-<section id="ozellikler">
+<section id="why">
   <div class="wrap">
-    <div class="row reveal">
-      <div class="text">
-        <p class="kicker">Projeler</p>
-        <h3>Klasörü bırakın, HTTPS ile açın</h3>
-        <p><code>www</code> içindeki her klasör kendi adresiyle bir site olur; örneğin <code>https://magaza.localhost</code>. Sertifikayı, tarayıcınızın güvendiği yerel bir sertifika yetkilisi imzalar.</p>
-        <ul>
-          <li>Sanal sunucu ayarı yok, hosts dosyasını elle düzenlemek yok</li>
-          <li>WordPress, Laravel ve diğer projeleri tanır</li>
-          <li>Her projeye ayrı PHP sürümü</li>
-        </ul>
+    <p class="kicker">Neden Portly</p>
+    <h2>Ayar dosyalarıyla uğraşmayın.</h2>
+    <p class="sub">HTTPS'li yeni bir proje eskiden dört dosya ve bir yönetici onayı demekti. Portly'de tek bir klasör.</p>
+    <div class="compare reveal" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Neden Portly">
+        <button type="button" role="tab" id="tab-before" aria-controls="panel-before" aria-selected="false" data-tab="before">Portly olmadan</button>
+        <button type="button" role="tab" id="tab-after" aria-controls="panel-after" aria-selected="true" data-tab="after">Portly ile</button>
+        <span class="tabs-note">Bir proje, HTTPS, PHP ve veritabanı</span>
       </div>
-      <div class="frame"><img src="../assets/img/2-projects.webp" width="1180" height="800" alt="Dört site ve HTTPS ile Projeler sayfası" loading="lazy"></div>
-    </div>
+      <div class="panel code" role="tabpanel" id="panel-before" aria-labelledby="tab-before" data-panel="before">
+<pre><span class="c"># 1. httpd-vhosts.conf</span>
+&lt;VirtualHost *:443&gt;
+  ServerName <b>shop.test</b>
+  DocumentRoot "C:/xampp/htdocs/shop"
+  SSLEngine on
+  SSLCertificateFile    "conf/ssl.crt/shop.crt"
+  SSLCertificateKeyFile "conf/ssl.key/shop.key"
+&lt;/VirtualHost&gt;
 
-    <div class="row flip reveal">
-      <div class="text">
-        <p class="kicker">Paketler</p>
-        <h3>İstediğiniz sürüm bir tık uzakta</h3>
-        <p>PHP, web sunucusu ve veritabanı sürümlerini uygulamadan çıkmadan kurun, değiştirin ve kaldırın. Eski projeler kendi PHP'sinde kalırken yeniler en güncelini kullanır.</p>
-        <ul>
-          <li>Birden fazla sürüm yan yana</li>
-          <li>Kullandıklarınızın yeni sürümleri için bildirim</li>
-          <li>Xdebug gibi PHP eklentileri birkaç tıkla</li>
-        </ul>
-      </div>
-      <div class="frame"><img src="../assets/img/3-packages.webp" width="900" height="600" alt="Web sunucusu ve PHP sürümleriyle Paketler penceresi" loading="lazy"></div>
-    </div>
+<span class="c"># 2. C:\Windows\System32\drivers\etc\hosts  (yönetici izni gerekir)</span>
+127.0.0.1   shop.test
 
-    <div class="row reveal">
-      <div class="text">
-        <p class="kicker">Ayarlar</p>
-        <h3>Taşınabilir ve size göre ayarlanabilir</h3>
-        <p>Portly'yi istediğiniz yere açıp çalıştırın ya da kurulum dosyasını kullanın. Portlar, alan adı sonu, proje klasörü, tema ve dil tek ekranda.</p>
-        <ul>
-          <li>31 dil, açık ve koyu tema</li>
-          <li>Ayarları dışa ve içe aktarma</li>
-          <li>İsterseniz Windows ile başlar, sistem tepsisinde bekler</li>
-        </ul>
-      </div>
-      <div class="frame small"><img src="../assets/img/4-settings.webp" width="656" height="659" alt="Ayarlar penceresi" loading="lazy"></div>
-    </div>
+<span class="c"># 3. bir sertifika üret, elle güvenilir yap</span>
+openssl req -x509 -nodes -newkey rsa:2048 -keyout shop.key -out shop.crt ...
 
-    <div class="center">
-      <p class="kicker">Dahası</p>
-      <h2>Zaman kazandıran ayrıntılar</h2>
-    </div>
-    <div class="grid">
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
-        <h3>XAMPP ya da Laragon'dan geçiş</h3>
-        <p>XAMPP, Laragon, WampServer, MAMP ve diğerlerinden projeleri ve veritabanlarını içe aktarır.</p>
+<span class="c"># 4. Apache'yi yeniden başlat, tarayıcıyı aç</span>
+<span class="bad">⚠ Bağlantınız gizli değil</span></pre>
       </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
-        <h3>E-postalar dışarı çıkmaz</h3>
-        <p>Mailpit, projelerinizin gönderdiği her e-postayı yakalar ve tarayıcıda gösterir.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-        <h3>Telefonda deneyin</h3>
-        <p>Bir siteyi aynı ağdaki cihazlarla ya da geçici bir internet bağlantısıyla paylaşın.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <h3>Varsayılan olarak güvenli</h3>
-        <p>Her şey yalnızca 127.0.0.1 adresinde dinler; her indirme kullanılmadan önce denetlenir.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
-        <h3>Hazır terminal</h3>
-        <p>Etkin sürümlerin php, mysql, composer ve node komutları Portly'nin terminalinde hazır.</p>
-      </div>
-      <div class="card reveal">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div>
-        <h3>Gerçekten ücretsiz</h3>
-        <p>MIT lisanslı. Reklam, üyelik, veri toplama ve ücretli sürüm yok.</p>
+      <div class="panel code" role="tabpanel" id="panel-after" aria-labelledby="tab-after" data-panel="after">
+<pre><span class="c"># proje klasörünü www içine koyun, bu kadar</span>
+www/
+└── shop/
+
+<span class="ok">✓</span> https://<b>shop.localhost</b>   <span class="c">güvenilir yerel sertifika</span>
+<span class="ok">✓</span> PHP 8.5.12            <span class="c">ya da projeye göre başka bir sürüm</span>
+<span class="ok">✓</span> MySQL: shop           <span class="c">projeyle birlikte oluşturulur</span>
+<span class="ok">✓</span> Mailpit               <span class="c">e-postalar bilgisayarınızda kalır</span></pre>
       </div>
     </div>
   </div>
 </section>
 
-
-<section class="final">
+<section id="app" class="band">
   <div class="wrap">
-    <h2>Yerelde geliştirmeye başlayın</h2>
-    <p class="sub mx-auto">Küçük bir indirme. Açın ya da kurun; ilk siteniz bir dakika içinde bilgisayarınızda çalışır.</p>
-    <div class="cta">
-      <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Windows için indir <small>v<span data-version>1.2.3</span></small>
-      </a>
-      <a class="btn btn-primary hero-dl for-mac" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        macOS için indir <span class="tag beta">Beta</span>
-      </a>
-      <a class="btn btn-primary hero-dl for-linux" href="#download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-        Linux için indir <span class="tag beta">Beta</span>
-      </a>
+    <p class="kicker">Uygulama</p>
+    <h2>Her şey tek ekranda.</h2>
+    <p class="sub">Servisler, projeler, paketler ve ayarlar; ihtiyacınız olmadığında sistem tepsisinde bekleyen sade bir pencerede.</p>
+    <figure class="shot-wide reveal">
+      <img src="../assets/img/2-projects.webp" width="1180" height="800" alt="Her biri HTTPS adresi ve PHP sürümüyle dört siteli Projeler sayfası" loading="lazy">
+      <figcaption><b>Projeler.</b> Her klasör bir site: WordPress, Laravel ve düz PHP projeleri PHP sürümü ve veritabanıyla birlikte tanınır.</figcaption>
+    </figure>
+    <div class="shot-pair">
+      <figure class="reveal">
+        <img src="../assets/img/3-packages.webp" width="900" height="600" alt="Web sunucusu ve PHP sürümleriyle Paketler penceresi" loading="lazy">
+        <figcaption><b>Paketler.</b> PHP 7.4'ten 8.5'e kadar sürümleri yan yana kurun ve aralarında geçiş yapın.</figcaption>
+      </figure>
+      <figure class="reveal">
+        <img src="../assets/img/4-settings.webp" width="656" height="659" alt="Ayarlar penceresi" loading="lazy">
+        <figcaption><b>Ayarlar.</b> Portlar, alan adı sonu, proje klasörü, tema ve 31 dil.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <p class="kicker">Özellikler</p>
+    <h2>Gerçekte ne yapıyor.</h2>
+    <p class="sub">Üyelik yok, abonelik yok, sizden habersiz çalışan arka plan servisi yok.</p>
+    <div class="feats">
+      <div class="feat reveal"><h3>Her projeye ayrı PHP sürümü</h3><p>Eski projeler kendi PHP'sinde kalırken yeniler en güncelini kullanır. Her sürüm kendi havuzunda çalışır.</p><code>PHP 7.4 – 8.5 · yan yana</code></div>
+      <div class="feat reveal"><h3>Uyarısız HTTPS</h3><p>Bir kez güvenilir yapılan yerel sertifika yetkilisi, her proje ve takma adları için sertifika imzalar.</p><code>https://ad.localhost</code></div>
+      <div class="feat reveal"><h3>Web sunucunuz</h3><p>Web sunucusunu tek tıkla değiştirin; Portly her projenin ayarını kendisi yazar.</p><code>Apache · Nginx · Caddy · FrankenPHP</code></div>
+      <div class="feat reveal"><h3>Veritabanları</h3><p>İhtiyacınız olan veritabanlarını başlatın; phpMyAdmin, Adminer ya da HeidiSQL açılmaya hazır.</p><code>MySQL · MariaDB · PostgreSQL · MongoDB · Redis</code></div>
+      <div class="feat reveal"><h3>Geçiş kolay</h3><p>Bugün kullandığınız araçtaki projeleri ve veritabanlarını içe aktarır.</p><code>XAMPP · Laragon · WampServer · MAMP</code></div>
+      <div class="feat reveal"><h3>E-postalar dışarı çıkmaz</h3><p>Mailpit, projelerinizin gönderdiği her e-postayı yakalar ve tarayıcıda gösterir.</p><code>SMTP 127.0.0.1:1025 → http://127.0.0.1:8025</code></div>
+      <div class="feat reveal"><h3>Siteyi paylaşın</h3><p>Bir projeyi aynı ağdaki telefonunuzda açın ya da geçici bir internet bağlantısı gönderin.</p><code>QR kod · geçici bağlantı</code></div>
+      <div class="feat reveal"><h3>Varsayılan olarak güvenli</h3><p>Her şey yalnızca 127.0.0.1 adresinde dinler. İndirmeler ve paket kataloğu kullanılmadan önce denetlenir.</p><code>SHA-256 · imzalı katalog</code></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="install reveal">
+      <div>
+        <p class="kicker">Kurulum</p>
+        <h2>İndirin, açın, geliştirmeye başlayın.</h2>
+        <p class="sub">Windows'ta kurulum dosyasını çalıştırın ya da taşınabilir sürümü açın. macOS ve Linux'ta terminalde tek satır: sudo gerekmez, indirilen dosya kurulmadan önce denetlenir.</p>
+        <div class="cta">
+          <a class="btn btn-primary hero-dl for-windows" href="https://github.com/erdemsoftware/portly/releases/latest/download/Portly-win10-11-setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Windows için indir</a>
+          <a class="btn btn-primary hero-dl for-mac" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>macOS için indir <span class="tag beta">Beta</span></a>
+          <a class="btn btn-primary hero-dl for-linux" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Linux için indir <span class="tag beta">Beta</span></a>
+          <a class="btn btn-ghost" href="#download">Tüm indirmeler</a>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span>macOS · Linux</span><button class="copy" type="button" data-copy="#install-cmd" data-done="Kopyalandı">Kopyala</button></div>
+<pre><span class="p">$</span> <code id="install-cmd">curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh</code>
+<span class="c">Downloading Portly-macos-arm64.zip ...</span>
+<span class="ok">✓</span> Checksum OK.
+<span class="ok">✓</span> Installed /Applications/Portly.app</pre>
+      </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© Erdem Software · Portly, MIT lisanslı açık kaynak bir yazılımdır</span>
-    <nav>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand"><img src="../assets/img/portly-192.png" alt="" width="22" height="22"><span><b>Portly</b><small>PHP, MySQL ve HTTPS için yerel web sunucusu.</small></span></div>
+    <nav aria-label="Bağlantılar">
       <a href="https://github.com/erdemsoftware/portly">GitHub</a>
       <a href="https://github.com/erdemsoftware/portly/releases">Sürümler</a>
       <a href="https://github.com/erdemsoftware/portly/issues">Sorun bildir</a>
-      <a href="../" hreflang="en" data-setlang="en" lang="en">English</a>
+      <a href="https://github.com/erdemsoftware/portly/blob/main/LICENSE">MIT</a>
+      <a href="../" hreflang="en" lang="en" data-setlang="en">English</a>
     </nav>
+    <p>© Erdem Software</p>
   </div>
 </footer>
 
-<script src="../assets/site.js?v=4" defer></script>
+<script src="../assets/site.js?v=5" defer></script>
 </body>
 </html>
