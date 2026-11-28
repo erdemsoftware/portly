@@ -172,7 +172,7 @@ jobs:
       - name: The setup installs silently and the installed app starts
         shell: pwsh
         run: |
-          $setup = Get-ChildItem dist -Filter 'Portly-[0-9]*-win10-11-setup.exe' | Select-Object -First 1
+          $setup = Get-ChildItem dist -Filter 'Portly-*-win10-11-setup.exe' | Where-Object Name -match '^Portly-\d' | Select-Object -First 1
           if (-not $setup) { throw "no setup in dist" }
           $dir = Join-Path $env:RUNNER_TEMP 'installed'
           $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$dir" -Wait -PassThru
