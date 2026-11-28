@@ -23,6 +23,7 @@
   "main.newProject": "Nowy projekt",
   "main.donate": "Wesprzyj",
   "main.stopping": "Zatrzymywanie usług...",
+  "log.shutdownCancelled": "Windows anulował wyłączanie: ponowne uruchamianie usług.",
   "main.webNotRunning": "Serwer WWW nie działa. Najpierw kliknij „Uruchom wszystko”.",
   "main.hint": "Każdy folder w {0} staje się projektem: E:\\...\\shop  ->  shop.{1}. Nowe foldery są wykrywane automatycznie.",
   "nav.services": "Usługi",

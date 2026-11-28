@@ -23,6 +23,7 @@
   "main.newProject": "Új projekt",
   "main.donate": "Támogatás",
   "main.stopping": "Szolgáltatások leállítása...",
+  "log.shutdownCancelled": "A Windows megszakította a leállítást: a szolgáltatások újraindítása.",
   "main.webNotRunning": "A webszerver nem fut. Előbb kattints az \"Összes indítása\" gombra.",
   "main.hint": "A(z) {0} minden mappája projekt lesz: E:\\...\\shop  ->  shop.{1}. Az új mappákat automatikusan felismeri.",
   "nav.services": "Szolgáltatások",

@@ -23,6 +23,7 @@
   "main.newProject": "Dự án mới",
   "main.donate": "Ủng hộ",
   "main.stopping": "Đang dừng các dịch vụ...",
+  "log.shutdownCancelled": "Windows đã hủy tắt máy: đang khởi động lại các dịch vụ.",
   "main.webNotRunning": "Máy chủ web chưa chạy. Hãy nhấn \"Chạy tất cả\" trước.",
   "main.hint": "Mỗi thư mục trong {0} trở thành một dự án: E:\\...\\shop  ->  shop.{1}. Thư mục mới được phát hiện tự động.",
   "nav.services": "Dịch vụ",

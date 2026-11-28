@@ -58,6 +58,12 @@ namespace Portly.Services
         }
 
         /// <summary>Start a hidden process, log its output to logs\&lt;logName&gt;.log, watch for crashes.</summary>
+        /// <summary>
+        /// Windows is shutting down or logging off (issue #5). Stops are kept short, and a program that ends now is neither
+        /// restarted nor reported as an error: Windows closes the console programs itself at the same time.
+        /// </summary>
+        public static volatile bool SystemEnding;
+
         protected Process Launch(string exe, string args, string workDir, IDictionary<string, string> env, string logName, Action<Process> onExit)
         {
             var psi = new ProcessStartInfo(exe, args)
@@ -79,7 +85,7 @@ namespace Portly.Services
             };
             p.OutputDataReceived += h;
             p.ErrorDataReceived += h;
-            p.Exited += (s, e) => { try { onExit(p); } catch { } };
+            p.Exited += (s, e) => { if (SystemEnding) return; try { onExit(p); } catch { } };
             p.Start();
             JobObject.Add(p);
             p.BeginOutputReadLine();
@@ -224,6 +230,8 @@ namespace Portly.Services
             try
             {
                 if (p.HasExited) return;
+                // shutting down: web servers and PHP get 2 s for a clean stop, databases (long waits) 8 s, then they are ended
+                if (SystemEnding) waitMs = Math.Min(waitMs, waitMs >= 15000 ? 8000 : 2000);
                 if (ctrlC && ProcessUtil.SendCtrlC(p, waitMs)) return;
                 ProcessUtil.KillTree(p.Id);
                 p.WaitForExit(5000);

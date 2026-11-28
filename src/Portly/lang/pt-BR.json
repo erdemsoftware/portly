@@ -23,6 +23,7 @@
   "main.newProject": "Novo projeto",
   "main.donate": "Doar",
   "main.stopping": "Parando os serviços...",
+  "log.shutdownCancelled": "O Windows cancelou o desligamento: iniciando os serviços novamente.",
   "main.webNotRunning": "O servidor web não está em execução. Clique em \"Iniciar tudo\" primeiro.",
   "main.hint": "Cada pasta em {0} vira um projeto: E:\\...\\shop  ->  shop.{1}. Novas pastas são detectadas automaticamente.",
   "nav.services": "Serviços",

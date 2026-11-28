@@ -23,6 +23,7 @@
   "main.newProject": "新規プロジェクト",
   "main.donate": "寄付",
   "main.stopping": "サービスを停止しています...",
+  "log.shutdownCancelled": "Windows がシャットダウンを取りやめました。サービスを再開しています。",
   "main.webNotRunning": "Web サーバーが起動していません。先に「すべて起動」をクリックしてください。",
   "main.hint": "{0} 内のすべてのフォルダーがプロジェクトになります: E:\\...\\shop  ->  shop.{1}。新しいフォルダーは自動的に検出されます。",
   "nav.services": "サービス",

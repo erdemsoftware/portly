@@ -23,6 +23,7 @@
   "main.newProject": "Neues Projekt",
   "main.donate": "Spenden",
   "main.stopping": "Dienste werden gestoppt...",
+  "log.shutdownCancelled": "Windows hat das Herunterfahren abgebrochen: Dienste werden erneut gestartet.",
   "main.webNotRunning": "Der Webserver läuft nicht. Klicken Sie zuerst auf \"Alle starten\".",
   "main.hint": "Jeder Ordner in {0} wird zu einem Projekt: E:\\...\\shop  ->  shop.{1}. Neue Ordner werden automatisch erkannt.",
   "nav.services": "Dienste",

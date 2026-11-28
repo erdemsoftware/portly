@@ -23,6 +23,7 @@
   "main.newProject": "Nuevo proyecto",
   "main.donate": "Donar",
   "main.stopping": "Deteniendo servicios...",
+  "log.shutdownCancelled": "Windows canceló el apagado: volviendo a iniciar los servicios.",
   "main.webNotRunning": "El servidor web no está en marcha. Haz clic primero en \"Iniciar todo\".",
   "main.hint": "Cada carpeta de {0} se convierte en un proyecto: E:\\...\\shop  ->  shop.{1}. Las carpetas nuevas se detectan automáticamente.",
   "nav.services": "Servicios",

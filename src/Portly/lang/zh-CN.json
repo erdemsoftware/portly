@@ -23,6 +23,7 @@
   "main.newProject": "新建项目",
   "main.donate": "捐助",
   "main.stopping": "正在停止服务...",
+  "log.shutdownCancelled": "Windows 取消了关机：正在重新启动服务。",
   "main.webNotRunning": "Web 服务器未运行。请先点击“全部启动”。",
   "main.hint": "{0} 中的每个文件夹都会成为一个项目：E:\\...\\shop  ->  shop.{1}。新文件夹会被自动检测。",
   "nav.services": "服务",

@@ -23,6 +23,7 @@
   "main.newProject": "Yangi loyiha",
   "main.donate": "Xayriya",
   "main.stopping": "Xizmatlar toʻxtatilmoqda...",
+  "log.shutdownCancelled": "Windows o‘chirishni bekor qildi: xizmatlar qayta ishga tushirilmoqda.",
   "main.webNotRunning": "Veb-server ishlamayapti. Avval \"Hammasini ishga tushirish\" tugmasini bosing.",
   "main.hint": "{0} ichidagi har bir papka loyihaga aylanadi: E:\\...\\shop  ->  shop.{1}. Yangi papkalar avtomatik aniqlanadi.",
   "nav.services": "Xizmatlar",

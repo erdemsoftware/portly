@@ -23,6 +23,7 @@
   "main.newProject": "Nytt projekt",
   "main.donate": "Donera",
   "main.stopping": "Stoppar tjänster...",
+  "log.shutdownCancelled": "Windows avbröt avstängningen: startar tjänsterna igen.",
   "main.webNotRunning": "Webbservern körs inte. Klicka först på \"Starta alla\".",
   "main.hint": "Varje mapp i {0} blir ett projekt: E:\\...\\shop  ->  shop.{1}. Nya mappar upptäcks automatiskt.",
   "nav.services": "Tjänster",

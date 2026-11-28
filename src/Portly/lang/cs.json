@@ -23,6 +23,7 @@
   "main.newProject": "Nový projekt",
   "main.donate": "Přispět",
   "main.stopping": "Zastavování služeb...",
+  "log.shutdownCancelled": "Windows zrušil vypnutí: služby se znovu spouštějí.",
   "main.webNotRunning": "Webový server neběží. Nejprve klikněte na „Spustit vše“.",
   "main.hint": "Každá složka v {0} se stane projektem: E:\\...\\shop  ->  shop.{1}. Nové složky se zjistí automaticky.",
   "nav.services": "Služby",

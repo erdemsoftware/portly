@@ -23,6 +23,7 @@
   "main.newProject": "Nouveau projet",
   "main.donate": "Faire un don",
   "main.stopping": "Arrêt des services...",
+  "log.shutdownCancelled": "Windows a annulé l'arrêt : redémarrage des services.",
   "main.webNotRunning": "Le serveur web n'est pas démarré. Cliquez d'abord sur \"Tout démarrer\".",
   "main.hint": "Chaque dossier de {0} devient un projet : E:\\...\\shop  ->  shop.{1}. Les nouveaux dossiers sont détectés automatiquement.",
   "nav.services": "Services",

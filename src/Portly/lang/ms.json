@@ -23,6 +23,7 @@
   "main.newProject": "Projek baharu",
   "main.donate": "Derma",
   "main.stopping": "Menghentikan perkhidmatan...",
+  "log.shutdownCancelled": "Windows membatalkan pemadaman: memulakan semula perkhidmatan.",
   "main.webNotRunning": "Pelayan web tidak berjalan. Klik \"Mulakan semua\" dahulu.",
   "main.hint": "Setiap folder dalam {0} menjadi projek: E:\\...\\shop  ->  shop.{1}. Folder baharu dikesan secara automatik.",
   "nav.services": "Perkhidmatan",

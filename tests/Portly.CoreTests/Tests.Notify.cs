@@ -102,19 +102,27 @@ namespace Portly.CoreTests
         // the hidden window of ShutdownGuard answers WM_QUERYENDSESSION with TRUE and stops the services on WM_ENDSESSION
         static void NotifySessionEnd()
         {
-            int stopped = 0;
-            ShutdownGuard.Start(() => Interlocked.Increment(ref stopped), () => { });
+            // issue #5: the services stop on the query already, before Windows reaches the hidden consoles of the programs
+            int stopped = 0, resumed = 0;
+            ShutdownGuard.Start(() => Interlocked.Increment(ref stopped), () => { }, () => Interlocked.Increment(ref resumed));
             var hwnd = OwnWindow("PortlyShutdownWindow");
             Check("hidden shutdown window exists", hwnd != IntPtr.Zero);
             if (hwnd == IntPtr.Zero) return;
-            Check("query end session is allowed", SendMessageW(hwnd, 0x11, IntPtr.Zero, IntPtr.Zero) != IntPtr.Zero);
-            Check("nothing stopped by the query", stopped == 0);
-            SendMessageW(hwnd, 0x16, IntPtr.Zero, IntPtr.Zero); // session end cancelled
-            Check("nothing stopped when the end is cancelled", stopped == 0);
-            ShutdownGuard.SetBlock(true);
-            ShutdownGuard.SetBlock(false);
-            SendMessageW(hwnd, 0x16, new IntPtr(1), IntPtr.Zero);
-            Check("services stopped at session end", stopped == 1);
+            try
+            {
+                Check("query end session is allowed", SendMessageW(hwnd, 0x11, IntPtr.Zero, IntPtr.Zero) != IntPtr.Zero);
+                Check("services stopped by the query", stopped == 1 && Portly.Services.Service.SystemEnding);
+                SendMessageW(hwnd, 0x16, IntPtr.Zero, IntPtr.Zero); // session end cancelled
+                Check("a cancelled shutdown starts them again", resumed == 1 && !Portly.Services.Service.SystemEnding);
+                SendMessageW(hwnd, 0x16, IntPtr.Zero, IntPtr.Zero); // a second "cancelled" without a query changes nothing
+                Check("no second restart without a new query", resumed == 1);
+                ShutdownGuard.SetBlock(true);
+                ShutdownGuard.SetBlock(false);
+                SendMessageW(hwnd, 0x11, IntPtr.Zero, IntPtr.Zero);
+                SendMessageW(hwnd, 0x16, new IntPtr(1), IntPtr.Zero);
+                Check("services stopped at session end", stopped >= 2 && resumed == 1);
+            }
+            finally { Portly.Services.Service.SystemEnding = false; }
         }
     }
 }

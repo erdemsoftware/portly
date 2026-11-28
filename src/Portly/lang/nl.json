@@ -23,6 +23,7 @@
   "main.newProject": "Nieuw project",
   "main.donate": "Doneren",
   "main.stopping": "Services worden gestopt...",
+  "log.shutdownCancelled": "Windows heeft het afsluiten geannuleerd: services worden opnieuw gestart.",
   "main.webNotRunning": "De webserver draait niet. Klik eerst op \"Alles starten\".",
   "main.hint": "Elke map in {0} wordt een project: E:\\...\\shop  ->  shop.{1}. Nieuwe mappen worden automatisch gedetecteerd.",
   "nav.services": "Services",

@@ -23,6 +23,7 @@
   "main.newProject": "Proiect nou",
   "main.donate": "Donează",
   "main.stopping": "Se opresc serviciile...",
+  "log.shutdownCancelled": "Windows a anulat oprirea: serviciile se pornesc din nou.",
   "main.webNotRunning": "Serverul web nu rulează. Apasă mai întâi „Pornește tot”.",
   "main.hint": "Fiecare folder din {0} devine un proiect: E:\\...\\shop  ->  shop.{1}. Folderele noi sunt detectate automat.",
   "nav.services": "Servicii",

@@ -260,14 +260,15 @@ namespace Portly.Services
                 }
                 else
                 {
-                    var r = Tools.Database.Admin("shutdown", 20000);
-                    // a wrong root password makes "shutdown" fail at once: do not wait the full 30 s then
-                    if (p.WaitForExit(r.Ok ? 30000 : 3000)) LastStopClean = r.Ok;
+                    var r = Tools.Database.Admin("shutdown", SystemEnding ? 6000 : 20000);
+                    // a wrong root password makes "shutdown" fail at once: do not wait the full 30 s then;
+                    // while Windows shuts down 8 s are enough for InnoDB, and Windows should not be kept waiting longer
+                    if (p.WaitForExit(r.Ok ? (SystemEnding ? 8000 : 30000) : 3000)) LastStopClean = r.Ok;
                     else StopProcess(p, false, 0);
                 }
-                p.WaitForExit(10000);
+                p.WaitForExit(SystemEnding ? 2000 : 10000);
                 // the next start (reset root, recovery, engine switch) needs the port really free
-                for (int i = 0; i < 50 && ProcessUtil.IsPortInUse(Settings.Current.MysqlPort); i++) System.Threading.Thread.Sleep(200);
+                for (int i = 0; i < 50 && !SystemEnding && ProcessUtil.IsPortInUse(Settings.Current.MysqlPort); i++) System.Threading.Thread.Sleep(200);
             });
             _p = null;
             SetState(ServiceState.Stopped);

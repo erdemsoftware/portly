@@ -23,6 +23,7 @@
   "main.newProject": "Nuovo progetto",
   "main.donate": "Dona",
   "main.stopping": "Arresto dei servizi...",
+  "log.shutdownCancelled": "Windows ha annullato l'arresto: riavvio dei servizi in corso.",
   "main.webNotRunning": "Il server web non è in esecuzione. Fai prima clic su \"Avvia tutto\".",
   "main.hint": "Ogni cartella in {0} diventa un progetto: E:\\...\\shop  ->  shop.{1}. Le nuove cartelle vengono rilevate automaticamente.",
   "nav.services": "Servizi",

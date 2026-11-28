@@ -8,8 +8,10 @@ namespace Portly.Desktop
 {
     /// <summary>
     /// Clean stop of the services when the operating system ends the session.
-    /// Windows: a hidden window of our own (there may be no main window at all while Portly sits in the tray) gets WM_ENDSESSION,
-    /// stops the services before it returns, and while services run it holds a shutdown block reason ("Portly is stopping ...").
+    /// Windows: a hidden window of our own (there may be no main window at all while Portly sits in the tray). Portly asks to be
+    /// told first (SetProcessShutdownParameters) and stops the services on WM_QUERYENDSESSION, before Windows reaches the
+    /// hidden consoles of nginx / php-cgi / mysqld: otherwise Windows listed them as apps that block the shutdown (issue #5).
+    /// While services run it holds a shutdown block reason ("Portly is stopping ..."). A cancelled shutdown starts them again.
     /// macOS / Linux: SIGTERM, SIGHUP and SIGINT (logout, "kill", Ctrl+C in the terminal) close Portly the normal way.
     /// </summary>
     static class ShutdownGuard
@@ -55,19 +57,27 @@ namespace Portly.Desktop
         [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool ShutdownBlockReasonCreate(IntPtr hWnd, string reason);
         [DllImport("user32.dll")] static extern bool ShutdownBlockReasonDestroy(IntPtr hWnd);
+        [DllImport("kernel32.dll")] static extern bool SetProcessShutdownParameters(uint level, uint flags);
+
+        /// <summary>Highest level an application may use: Windows asks the processes with the higher level first.</summary>
+        const uint ShutdownLevelFirst = 0x3FF;
 
         static WndProcDelegate _proc;
         static IntPtr _hwnd;
-        static Action _stop;
+        static Action _stop, _resume;
         static bool _blocked;
         static readonly ManualResetEventSlim Ready = new ManualResetEventSlim(false);
         static object _signals;
         static int _signalled;
 
-        /// <summary>stop = stops the services (and shares) and returns when done; it runs on a background thread.</summary>
-        public static void Start(Action stop, Action requestExit)
+        /// <summary>
+        /// stop = stops the services (and shares) and returns when done; it runs on a background thread.
+        /// resume = Windows cancelled the shutdown after stop ran: start again what was running.
+        /// </summary>
+        public static void Start(Action stop, Action requestExit, Action resume = null)
         {
             _stop = stop;
+            _resume = resume;
             if (OS.IsWindows) StartWindow();
             else StartSignals(requestExit);
         }
@@ -83,6 +93,7 @@ namespace Portly.Desktop
         // ---------------- Windows ----------------
         static void StartWindow()
         {
+            try { if (!SetProcessShutdownParameters(ShutdownLevelFirst, 0)) Log.Warn("SetProcessShutdownParameters failed"); } catch { }
             var t = new Thread(WindowThread) { IsBackground = true, Name = "Portly shutdown" };
             t.Start();
             Ready.Wait(3000);
@@ -113,7 +124,15 @@ namespace Portly.Desktop
         {
             try
             {
-                if (msg == WM_QUERYENDSESSION) return new IntPtr(1);
+                if (msg == WM_QUERYENDSESSION)
+                {
+                    // stop now, while Windows waits for this answer: the console programs are asked only after Portly
+                    Services.Service.SystemEnding = true;
+                    var stop = _stop;
+                    if (stop != null) try { stop(); } catch { }
+                    if (_blocked) { _blocked = false; ShutdownBlockReasonDestroy(hWnd); }
+                    return new IntPtr(1);
+                }
                 if (msg == WM_ENDSESSION)
                 {
                     if (wParam != IntPtr.Zero)
@@ -121,6 +140,13 @@ namespace Portly.Desktop
                         var stop = _stop;
                         if (stop != null) try { stop(); } catch { }
                         if (_blocked) { _blocked = false; ShutdownBlockReasonDestroy(hWnd); }
+                    }
+                    else if (Services.Service.SystemEnding)
+                    {
+                        // the shutdown was cancelled (an app refused, or the user chose Cancel)
+                        Services.Service.SystemEnding = false;
+                        var resume = _resume;
+                        if (resume != null) try { resume(); } catch { }
                     }
                     return IntPtr.Zero;
                 }

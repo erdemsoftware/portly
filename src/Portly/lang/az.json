@@ -23,6 +23,7 @@
   "main.newProject": "Yeni layihə",
   "main.donate": "İanə et",
   "main.stopping": "Xidmətlər dayandırılır...",
+  "log.shutdownCancelled": "Windows sistemin söndürülməsini ləğv etdi: xidmətlər yenidən başladılır.",
   "main.webNotRunning": "Veb server işləmir. Əvvəlcə \"Hamısını başlat\" düyməsini basın.",
   "main.hint": "{0} qovluğundakı hər qovluq layihə olur: E:\\...\\shop  ->  shop.{1}. Yeni qovluqlar avtomatik aşkarlanır.",
   "nav.services": "Xidmətlər",

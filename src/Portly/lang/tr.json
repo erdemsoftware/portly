@@ -23,6 +23,7 @@
   "main.newProject": "Yeni proje",
   "main.donate": "Bağış yap",
   "main.stopping": "Servisler durduruluyor...",
+  "log.shutdownCancelled": "Windows kapanmayı iptal etti: servisler yeniden başlatılıyor.",
   "main.webNotRunning": "Web sunucusu çalışmıyor. Önce \"Hepsini başlat\"a tıklayın.",
   "main.hint": "{0} içindeki her klasör bir proje olur: E:\\...\\magaza  ->  magaza.{1}. Yeni klasörler kendiliğinden algılanır.",
   "nav.services": "Servisler",

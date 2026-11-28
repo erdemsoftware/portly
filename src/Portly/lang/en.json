@@ -23,6 +23,7 @@
   "main.newProject": "New project",
   "main.donate": "Donate",
   "main.stopping": "Stopping services...",
+  "log.shutdownCancelled": "Windows cancelled the shutdown: starting the services again.",
   "main.webNotRunning": "The web server is not running. Click \"Start all\" first.",
   "main.hint": "Every folder in {0} becomes a project: E:\\...\\shop  ->  shop.{1}. New folders are detected automatically.",
   "nav.services": "Services",

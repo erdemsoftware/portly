@@ -23,6 +23,7 @@
   "main.newProject": "Proyek baru",
   "main.donate": "Donasi",
   "main.stopping": "Menghentikan layanan...",
+  "log.shutdownCancelled": "Windows membatalkan penutupan: memulai ulang layanan.",
   "main.webNotRunning": "Server web tidak berjalan. Klik \"Jalankan semua\" terlebih dahulu.",
   "main.hint": "Setiap folder di {0} menjadi proyek: E:\\...\\shop  ->  shop.{1}. Folder baru terdeteksi otomatis.",
   "nav.services": "Layanan",

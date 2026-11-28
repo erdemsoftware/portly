@@ -96,7 +96,7 @@ namespace Portly.Desktop
             _debounce = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             _debounce.Tick += async (s, e) => { _debounce.Stop(); try { await OnDocRootChanged(); } catch (Exception ex) { Log.Warn(ex.Message); } };
             CreateTray();
-            ShutdownGuard.Start(StopOnShutdown, () => Ui.Post(async () => await ExitAsync()));
+            ShutdownGuard.Start(StopOnShutdown, () => Ui.Post(async () => await ExitAsync()), ResumeAfterCancelledShutdown);
             if (Application.Current != null) Application.Current.ActualThemeVariantChanged += OnSystemThemeChanged;
             // startup work runs once the loop is up, whether the window is shown or not (tray start)
             DispatcherTimer.RunOnce(() => { var _ = RunStartup(); }, TimeSpan.FromMilliseconds(200));
@@ -355,6 +355,7 @@ namespace Portly.Desktop
             if (e.CloseReason == WindowCloseReason.OSShutdown || e.CloseReason == WindowCloseReason.ApplicationShutdown)
             {
                 _exiting = true;
+                if (e.CloseReason == WindowCloseReason.OSShutdown) Service.SystemEnding = true;
                 StopOnShutdown();
                 DisposeTray();
                 base.OnClosing(e);
@@ -386,6 +387,7 @@ namespace Portly.Desktop
             {
                 if (_stopped) return;
                 _stopped = true;
+                _runningBeforeStop = ServiceManager.Rows.Where(s => s.IsActive && s.Id != "php").ToList();
                 try
                 {
                     Share.StopAll();
@@ -396,6 +398,27 @@ namespace Portly.Desktop
                 if (!(OS.IsWindows && ServiceMode.IsController))
                     try { Task.Run(() => ServiceManager.StopAllAsync()).Wait(15000); } catch { }
             }
+        }
+
+        List<Service> _runningBeforeStop = new List<Service>();
+
+        /// <summary>Windows cancelled the shutdown after the services were stopped for it: start them again.</summary>
+        void ResumeAfterCancelledShutdown()
+        {
+            List<Service> list;
+            lock (_stopLock)
+            {
+                if (!_stopped || _exiting) return;
+                _stopped = false;
+                list = _runningBeforeStop;
+                _runningBeforeStop = new List<Service>();
+            }
+            if (list.Count == 0) return;
+            Log.Info(I18n.T("log.shutdownCancelled"));
+            Task.Run(async () =>
+            {
+                foreach (var s in list) try { await ServiceManager.StartAsync(s); } catch (Exception ex) { Log.Warn(s.Title + ": " + ex.Message); }
+            });
         }
 
         public async Task ExitAsync()
