@@ -77,7 +77,15 @@ get() {
     [ -f "$FROM/$1" ] || die "$FROM/$1 not found"
     cp "$FROM/$1" "$2"
   elif command -v curl >/dev/null 2>&1; then
-    curl -fsSL --retry 3 -o "$2" "$BASE/$1" || die "download failed: $BASE/$1"
+    # --retry covers timeouts and 5xx answers, not a connection that breaks in the middle (HTTP/2 stream errors on the
+    # GitHub download servers happen now and then): try the whole download up to three times
+    n=0
+    until curl -fsSL --retry 3 -o "$2" "$BASE/$1"; do
+      n=$((n + 1))
+      [ "$n" -lt 3 ] || die "download failed: $BASE/$1"
+      say "Download interrupted, trying again ..."
+      sleep 3
+    done
   elif command -v wget >/dev/null 2>&1; then
     wget -q -O "$2" "$BASE/$1" || die "download failed: $BASE/$1"
   else
