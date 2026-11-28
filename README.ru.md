@@ -54,33 +54,30 @@ Portly запускает Apache или Nginx, PHP, MySQL или MariaDB, Postgr
 
 ## Издания
 
-| Загрузка | Windows | Обновления | Пакеты |
+| Загрузка | Система | Обновления | Пакеты |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64-бит) | **Да**: приложение + каталог пакетов | Последние: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64-бит) | **Нет** (каталог заморожен) | Последние версии, работающие в Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Бета**: см. [бета-версию Portly 2](#portly-2-beta) ниже. |
+| `Portly-x.y.z-win10-11-setup.exe` или `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64-бит) | **Да**: приложение + каталог пакетов | Актуальные: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon и Intel) | **Да** | PHP с Xdebug, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 и arm64) | **Да** | Как в macOS, плюс MariaDB на x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64-бит) | **Нет** (замороженный каталог) | Последние версии для Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-Для версии Legacy нужен .NET Framework 4.8 (уже входит в Windows 10 / 11).
+Windows, macOS и Linux используют один номер версии. Издание Legacy остаётся на [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) и требует .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 (бета): macOS, Linux и новое приложение для Windows
+## macOS и Linux
 
-Portly 2 работает на **macOS (Apple Silicon и Intel), Linux (x64 и arm64) и Windows 10 / 11** с одним номером версии везде. Это бета-версия: Portly 1.x остаётся стабильным выпуском и не обновляется до 2 автоматически.
+Одна строка в терминале, без sudo. Она скачивает файл для вашей системы, проверяет его SHA-256 и устанавливает Portly (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly` с записью в меню):
 
-- **macOS / Linux**, одной строкой, без sudo (проверка SHA-256; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Или скачайте `.dmg`, `.AppImage`, `.deb` или `.tar.gz` со страницы [Releases](https://github.com/erdemsoftware/portly/releases).
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` с той же страницы, распакуйте в новую папку.
-- В macOS / Linux: PHP с Xdebug, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit и Node.js в `~/Portly`; проекты открываются по адресу `https://name.localhost`.
+Или скачайте `.dmg`, `.AppImage`, `.deb` или `.tar.gz` со страницы [Releases](https://github.com/erdemsoftware/portly/releases). Всё хранится в `~/Portly`, а проекты открываются по адресу `https://name.localhost` без изменения файла hosts. Приложение для macOS пока не нотариально заверено Apple: команда выше это учитывает; после открытия скачанного `.dmg` при первом запуске нажмите правой кнопкой на Portly.app и выберите «Открыть».
 
 ## Быстрый старт
 
-1. Скачайте zip-архив из [Releases](https://github.com/erdemsoftware/portly/releases) и распакуйте его в папку **без пробелов**, например `C:\Portly`.
+1. Скачайте установщик или zip-архив из [Releases](https://github.com/erdemsoftware/portly/releases) и установите его или распакуйте в папку **без пробелов**, например `C:\Portly`.
 2. Запустите `Portly.exe`. Рекомендуемые пакеты отмечены при первом запуске: нажмите **Установить выбранные**.
 3. Нажмите **Запустить все**.
 4. Создайте папку в `www`: `www\shop` становится `https://shop.portly`. Папка, названная как домен (`www\example.com`), открывается как `https://example.com`, поэтому адреса не меняются при публикации; переключатель Local / Live на её карточке возвращает на вашем ПК живой сайт, а локальная копия продолжает работать по адресу `https://example.com.portly`.

@@ -54,33 +54,30 @@ Portly menjalankan Apache atau Nginx, PHP, MySQL atau MariaDB, PostgreSQL, Mongo
 
 ## Edisi
 
-| Unduhan | Windows | Pembaruan | Paket |
+| Unduhan | Sistem | Pembaruan | Paket |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64-bit) | **Ya**: aplikasi + katalog paket | Terbaru: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64-bit) | **Tidak** (katalog dibekukan) | Versi terakhir yang berjalan di Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Beta**: lihat [Portly 2 beta](#portly-2-beta) di bawah. |
+| `Portly-x.y.z-win10-11-setup.exe` atau `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64-bit) | **Ya**: aplikasi + katalog paket | Terbaru: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon dan Intel) | **Ya** | PHP dengan Xdebug, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 dan arm64) | **Ya** | Sama seperti macOS, ditambah MariaDB di x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64-bit) | **Tidak** (katalog beku) | Versi terakhir yang berjalan di Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-Edisi Legacy memerlukan .NET Framework 4.8 (sudah menjadi bagian dari Windows 10 / 11).
+Windows, macOS, dan Linux memakai satu nomor versi yang sama. Edisi Legacy tetap di [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) dan memerlukan .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 beta: macOS, Linux, dan aplikasi Windows baru
+## macOS dan Linux
 
-Portly 2 berjalan di **macOS (Apple Silicon dan Intel), Linux (x64 dan arm64), dan Windows 10 / 11** dengan nomor versi yang sama di semua platform. Ini masih beta: Portly 1.x tetap menjadi rilis stabil dan tidak diperbarui otomatis ke versi ini.
+Satu baris di terminal, tanpa sudo. Perintah ini mengunduh berkas untuk sistem Anda, memeriksa SHA-256-nya, dan memasang Portly (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly` dengan entri menu):
 
-- **macOS / Linux**, satu baris, tanpa sudo (diperiksa dengan SHA-256; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Atau unduh `.dmg`, `.AppImage`, `.deb`, atau `.tar.gz` dari [Releases](https://github.com/erdemsoftware/portly/releases).
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` dari halaman yang sama, diekstrak ke folder baru.
-- Di macOS / Linux: PHP dengan Xdebug, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, dan Node.js di `~/Portly`; proyek dibuka di `https://name.localhost`.
+Atau unduh `.dmg`, `.AppImage`, `.deb` atau `.tar.gz` dari [Releases](https://github.com/erdemsoftware/portly/releases). Semuanya berada di `~/Portly`, dan proyek terbuka di `https://name.localhost` tanpa mengubah berkas hosts. Aplikasi macOS belum dinotarisasi oleh Apple: perintah di atas menanganinya; setelah membuka `.dmg` yang diunduh, klik kanan Portly.app > Buka untuk pertama kali.
 
 ## Mulai cepat
 
-1. Unduh zip dari [Releases](https://github.com/erdemsoftware/portly/releases) dan ekstrak ke folder **tanpa spasi**, mis. `C:\Portly`.
+1. Unduh setup atau zip dari [Releases](https://github.com/erdemsoftware/portly/releases) dan pasang atau ekstrak ke folder **tanpa spasi**, mis. `C:\Portly`.
 2. Jalankan `Portly.exe`. Paket yang direkomendasikan sudah dipilih saat pertama kali dijalankan: klik **Install selected**.
 3. Klik **Start all**.
 4. Buat folder di `www`: `www\shop` menjadi `https://shop.portly`. Folder yang bernama seperti domain (`www\example.com`) dibuka sebagai `https://example.com`, sehingga URL tetap sama saat Anda online; sakelar Local / Live pada kartunya mengembalikan situs live di PC Anda, sedangkan salinan lokal tetap berfungsi di `https://example.com.portly`.

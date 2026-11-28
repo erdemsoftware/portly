@@ -54,33 +54,30 @@ Portly betreibt Apache oder Nginx, PHP, MySQL oder MariaDB, PostgreSQL, MongoDB,
 
 ## Editionen
 
-| Download | Windows | Updates | Pakete |
+| Download | System | Updates | Pakete |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64-Bit) | **Ja**: App + Paketkatalog | Aktuell: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64-Bit) | **Nein** (eingefrorener Katalog) | Letzte Versionen, die unter Windows 7 laufen: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Beta**: siehe [Portly 2 Beta](#portly-2-beta) weiter unten. |
+| `Portly-x.y.z-win10-11-setup.exe` oder `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64-Bit) | **Ja**: App + Paketkatalog | Aktuell: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon und Intel) | **Ja** | PHP mit Xdebug, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 und arm64) | **Ja** | Wie macOS, zusätzlich MariaDB auf x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64-Bit) | **Nein** (eingefrorener Katalog) | Letzte Versionen für Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-Die Legacy-Edition benötigt .NET Framework 4.8 (ist bereits Teil von Windows 10 / 11).
+Windows, macOS und Linux teilen sich eine Versionsnummer. Die Legacy-Edition bleibt bei [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) und benötigt .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 Beta: macOS, Linux und eine neue Windows-App
+## macOS und Linux
 
-Portly 2 läuft auf **macOS (Apple Silicon und Intel), Linux (x64 und arm64) und Windows 10 / 11** mit überall derselben Versionsnummer. Es ist in der Beta-Phase: Portly 1.x bleibt die stabile Version, und auf Portly 2 wird nicht automatisch aktualisiert.
+Eine Zeile im Terminal, ohne sudo. Sie lädt die Datei für dein System herunter, prüft ihre SHA-256-Summe und installiert Portly (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly` mit Menüeintrag):
 
-- **macOS / Linux**, eine Zeile, ohne sudo (SHA-256-geprüft; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Oder lade die `.dmg`, `.AppImage`, `.deb` oder `.tar.gz` von [Releases](https://github.com/erdemsoftware/portly/releases) herunter.
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` von derselben Seite, in einen neuen Ordner entpackt.
-- Unter macOS / Linux: PHP mit Xdebug, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit und Node.js in `~/Portly`; Projekte öffnen sich unter `https://name.localhost`.
+Oder lade die `.dmg`, `.AppImage`, `.deb` oder `.tar.gz` von [Releases](https://github.com/erdemsoftware/portly/releases) herunter. Alles liegt in `~/Portly`, und Projekte öffnen sich unter `https://name.localhost`, ohne die hosts-Datei anzufassen. Die macOS-App ist noch nicht von Apple notarisiert: Der Befehl oben kümmert sich darum; nach dem Öffnen einer heruntergeladenen `.dmg` beim ersten Mal Portly.app mit der rechten Maustaste anklicken > Öffnen.
 
 ## Schnellstart
 
-1. Lade eine ZIP-Datei von [Releases](https://github.com/erdemsoftware/portly/releases) herunter und entpacke sie in einen Ordner **ohne Leerzeichen**, z. B. `C:\Portly`.
+1. Lade das Setup oder die ZIP-Datei von [Releases](https://github.com/erdemsoftware/portly/releases) herunter und installiere bzw. entpacke sie in einen Ordner **ohne Leerzeichen**, z. B. `C:\Portly`.
 2. Starte `Portly.exe`. Die empfohlenen Pakete sind beim ersten Start vorausgewählt: Klicke auf **Ausgewählte installieren**.
 3. Klicke auf **Alle starten**.
 4. Erstelle einen Ordner in `www`: `www\shop` wird zu `https://shop.portly`. Ein Ordner mit einem Domainnamen (`www\example.com`) öffnet sich als `https://example.com`, sodass die URLs beim Livegang gleich bleiben; ein Umschalter Lokal / Live auf seiner Karte holt die Live-Seite auf deinen PC, während die lokale Kopie weiter unter `https://example.com.portly` funktioniert.

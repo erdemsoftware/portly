@@ -54,33 +54,30 @@ Portly executa Apache ou Nginx, PHP, MySQL ou MariaDB, PostgreSQL, MongoDB, Redi
 
 ## Edições
 
-| Download | Windows | Atualizações | Pacotes |
+| Download | Sistema | Atualizações | Pacotes |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64 bits) | **Sim**: aplicativo + catálogo de pacotes | Mais recentes: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64 bits) | **Não** (catálogo congelado) | Últimas versões que rodam no Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Beta**: veja [Portly 2 beta](#portly-2-beta) abaixo. |
+| `Portly-x.y.z-win10-11-setup.exe` ou `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64 bits) | **Sim**: app + catálogo de pacotes | Mais recentes: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon e Intel) | **Sim** | PHP com Xdebug, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 e arm64) | **Sim** | Igual ao macOS, mais MariaDB no x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64 bits) | **Não** (catálogo congelado) | Últimas versões que rodam no Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-A edição Legacy precisa do .NET Framework 4.8 (já incluído no Windows 10 / 11).
+Windows, macOS e Linux compartilham o mesmo número de versão. A edição Legacy permanece na [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) e precisa do .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 beta: macOS, Linux e um novo aplicativo para Windows
+## macOS e Linux
 
-O Portly 2 roda em **macOS (Apple Silicon e Intel), Linux (x64 e arm64) e Windows 10 / 11**, com o mesmo número de versão em todos. Está em beta: o Portly 1.x continua sendo a versão estável e não é atualizado para esta automaticamente.
+Uma linha no terminal, sem sudo. Ela baixa o arquivo para o seu sistema, verifica o SHA-256 e instala o Portly (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly` com entrada no menu):
 
-- **macOS / Linux**, uma linha, sem sudo (verificado por SHA-256; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Ou baixe o `.dmg`, `.AppImage`, `.deb` ou `.tar.gz` em [Releases](https://github.com/erdemsoftware/portly/releases).
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` da mesma página, descompactado em uma nova pasta.
-- No macOS / Linux: PHP com Xdebug, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit e Node.js em `~/Portly`; os projetos abrem em `https://nome.localhost`.
+Ou baixe o `.dmg`, `.AppImage`, `.deb` ou `.tar.gz` em [Releases](https://github.com/erdemsoftware/portly/releases). Tudo fica em `~/Portly`, e os projetos abrem em `https://name.localhost` sem alterar o arquivo hosts. O aplicativo para macOS ainda não foi notarizado pela Apple: o comando acima cuida disso; depois de abrir um `.dmg` baixado, clique com o botão direito em Portly.app > Abrir na primeira vez.
 
 ## Início rápido
 
-1. Baixe um zip em [Releases](https://github.com/erdemsoftware/portly/releases) e descompacte-o em uma pasta **sem espaços**, por exemplo `C:\Portly`.
+1. Baixe o instalador ou o zip em [Releases](https://github.com/erdemsoftware/portly/releases) e instale-o ou descompacte-o em uma pasta **sem espaços**, por exemplo `C:\Portly`.
 2. Execute `Portly.exe`. Os pacotes recomendados já vêm marcados na primeira execução: clique em **Instalar selecionados**.
 3. Clique em **Iniciar tudo**.
 4. Crie uma pasta em `www`: `www\shop` vira `https://shop.portly`. Uma pasta com nome de domínio (`www\example.com`) abre como `https://example.com`, então os endereços permanecem os mesmos ao publicar; um seletor Local / Live no cartão alterna para o site publicado no seu PC, enquanto a cópia local continua funcionando em `https://example.com.portly`.

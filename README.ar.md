@@ -54,33 +54,30 @@
 
 ## الإصدارات
 
-| التنزيل | Windows | التحديثات | الحزم |
+| التنزيل | النظام | التحديثات | الحزم |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64 بت) | **نعم**: التطبيق + كتالوج الحزم | الأحدث: PHP 8.5، MySQL 8.4 LTS / 26.x، Apache 2.4، Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64 بت) | **لا** (كتالوج مجمّد) | آخر الإصدارات التي تعمل على Windows 7: PHP 8.2، MySQL 5.7، Apache 2.4 VS16، Node 13 |
-| macOS / Linux | — | — | **بيتا**: راجع [بيتا Portly 2](#portly-2-beta) أدناه. |
+| `Portly-x.y.z-win10-11-setup.exe` أو `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64 بت) | **نعم**: التطبيق + كتالوج الحزم | الأحدث: PHP 8.5 وMySQL 8.4 LTS / 26.x وApache 2.4 وNode 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon وIntel) | **نعم** | PHP مع Xdebug وCaddy وApache وNginx وMySQL وPostgreSQL وMongoDB وRedis وMemcached وMailpit وNode.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 وarm64) | **نعم** | مثل macOS، مع MariaDB على x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64 بت) | **لا** (كتالوج مجمّد) | آخر الإصدارات التي تعمل على Windows 7: PHP 8.2 وMySQL 5.7 وApache 2.4 VS16 وNode 13 |
 
-تحتاج نسخة Legacy إلى .NET Framework 4.8 (وهو موجود أصلاً في Windows 10 / 11).
+تشترك Windows وmacOS وLinux في رقم إصدار واحد. تبقى نسخة Legacy على [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) وتحتاج إلى .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 بيتا: macOS وLinux وتطبيق Windows جديد
+## macOS وLinux
 
-يعمل Portly 2 على **macOS (Apple Silicon وIntel) وLinux (x64 وarm64) وWindows 10 / 11** برقم إصدار واحد في كل مكان. وهو في مرحلة بيتا: يبقى Portly 1.x هو الإصدار المستقر ولا يُحدَّث إلى 2 تلقائياً.
+سطر واحد في الطرفية، دون sudo. يُنزّل الملف المناسب لنظامك ويتحقق من SHA-256 ويثبّت Portly (macOS: `/Applications/Portly.app`، وLinux: `~/.local/share/portly` مع مدخل في القائمة):
 
-- **macOS / Linux**، بسطر واحد، دون sudo (مع التحقق من SHA-256؛ macOS: `/Applications/Portly.app`، Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  أو نزّل `.dmg` أو `.AppImage` أو `.deb` أو `.tar.gz` من [Releases](https://github.com/erdemsoftware/portly/releases).
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` من الصفحة نفسها، ويُفك ضغطه في مجلد جديد.
-- على macOS / Linux: PHP مع Xdebug وCaddy وApache وNginx وMySQL وMariaDB وPostgreSQL وMongoDB وRedis وMemcached وMailpit وNode.js في `~/Portly`، وتُفتح المشاريع على `https://name.localhost`.
+أو نزّل ملف `.dmg` أو `.AppImage` أو `.deb` أو `.tar.gz` من [Releases](https://github.com/erdemsoftware/portly/releases). تُحفظ كل الملفات في `~/Portly`، وتُفتح المشاريع على `https://name.localhost` دون تعديل ملف hosts. تطبيق macOS غير موثّق بعد من Apple: يتولى الأمر أعلاه ذلك؛ بعد فتح ملف `.dmg` المنزّل، انقر بزر الفأرة الأيمن على Portly.app واختر فتح في المرة الأولى.
 
 ## البدء السريع
 
-1. نزّل ملف zip من [Releases](https://github.com/erdemsoftware/portly/releases) وفكّ ضغطه في مجلد **بدون مسافات**، مثل `C:\Portly`.
+1. نزّل ملف الإعداد أو zip من [Releases](https://github.com/erdemsoftware/portly/releases) وثبّته أو فُكّ ضغطه في مجلد **بدون مسافات**، مثل `C:\Portly`.
 2. شغّل `Portly.exe`. تُحدَّد الحزم الموصى بها تلقائياً عند أول تشغيل: انقر **تثبيت المحدد**.
 3. انقر **تشغيل الكل**.
 4. أنشئ مجلداً في `www`: يصبح `www\shop` هو `https://shop.portly`. يُفتح المجلد الذي يحمل اسم نطاق (`www\example.com`) على `https://example.com`، فتبقى العناوين كما هي عند النشر على الإنترنت؛ ويعيد مفتاح Local / Live على بطاقته الموقع الحي إلى جهازك، بينما تستمر النسخة المحلية في العمل على `https://example.com.portly`.

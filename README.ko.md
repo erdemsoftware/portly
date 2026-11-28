@@ -54,33 +54,30 @@ Portly는 하나의 폴더에서 Apache 또는 Nginx, PHP, MySQL 또는 MariaDB,
 
 ## 에디션
 
-| 다운로드 | Windows | 업데이트 | 패키지 |
+| 다운로드 | 시스템 | 업데이트 | 패키지 |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64비트) | **예**: 앱 + 패키지 카탈로그 | 최신: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64비트) | **아니요** (고정된 카탈로그) | Windows 7에서 실행되는 마지막 버전: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **베타**: 아래 [Portly 2 베타](#portly-2-beta) 섹션을 참고하세요. |
+| `Portly-x.y.z-win10-11-setup.exe` 또는 `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64비트) | **예**: 앱 + 패키지 카탈로그 | 최신: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon 및 Intel) | **예** | Xdebug 포함 PHP, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 및 arm64) | **예** | macOS와 같으며, x64에는 MariaDB 추가 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64비트) | **아니요** (고정된 카탈로그) | Windows 7에서 실행되는 마지막 버전: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-Legacy 에디션은 .NET Framework 4.8이 필요합니다 (Windows 10 / 11에는 이미 포함되어 있습니다).
+Windows, macOS, Linux는 하나의 버전 번호를 공유합니다. Legacy 에디션은 [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3)에 머무르며 .NET Framework 4.8이 필요합니다.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 베타: macOS, Linux 및 새로운 Windows 앱
+## macOS 및 Linux
 
-Portly 2는 **macOS(Apple Silicon 및 Intel), Linux(x64 및 arm64), Windows 10 / 11**에서 실행되며, 모든 플랫폼에서 같은 버전 번호를 사용합니다. 현재 베타 버전이며, Portly 1.x가 계속 안정 버전으로 유지되고 자동으로 2로 업데이트되지 않습니다.
+터미널에서 한 줄이면 됩니다. sudo는 필요 없습니다. 시스템에 맞는 파일을 내려받아 SHA-256을 확인하고 Portly를 설치합니다 (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`, 메뉴 항목 포함):
 
-- **macOS / Linux**: 한 줄 명령, sudo 불필요 (SHA-256 검사; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  또는 [Releases](https://github.com/erdemsoftware/portly/releases)에서 `.dmg`, `.AppImage`, `.deb` 또는 `.tar.gz`를 내려받으세요.
-- **Windows 10 / 11**: 같은 페이지의 `Portly-2.x.y-beta.n-windows-x64.zip`을 새 폴더에 압축 해제합니다.
-- macOS / Linux: Xdebug 포함 PHP, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js가 `~/Portly`에 설치되며, 프로젝트는 `https://name.localhost`에서 열립니다.
+또는 [Releases](https://github.com/erdemsoftware/portly/releases)에서 `.dmg`, `.AppImage`, `.deb`, `.tar.gz`를 내려받으세요. 모든 파일은 `~/Portly`에 저장되며, 프로젝트는 hosts 파일을 건드리지 않고 `https://name.localhost`에서 열립니다. macOS 앱은 아직 Apple의 공증을 받지 않았습니다. 위 명령이 이를 처리합니다. 내려받은 `.dmg`를 연 뒤 처음에는 Portly.app을 우클릭하고 열기를 선택하세요.
 
 ## 빠른 시작
 
-1. [Releases](https://github.com/erdemsoftware/portly/releases)에서 zip 파일을 내려받아 **공백이 없는** 폴더에 압축을 풉니다. 예: `C:\Portly`.
+1. [Releases](https://github.com/erdemsoftware/portly/releases)에서 설치 파일 또는 zip을 내려받아 **공백이 없는** 폴더에 설치하거나 압축을 풉니다. 예: `C:\Portly`.
 2. `Portly.exe`를 실행합니다. 처음 시작할 때 권장 패키지가 미리 선택되어 있습니다. **Install selected**를 클릭하세요.
 3. **Start all**을 클릭합니다.
 4. `www` 안에 폴더를 만듭니다: `www\shop`은 `https://shop.portly`가 됩니다. 도메인처럼 이름 붙인 폴더(`www\example.com`)는 `https://example.com`으로 열리므로, 실제 서비스로 올릴 때도 주소가 그대로 유지됩니다. 카드의 Local / Live 전환으로 PC에서 실제 사이트를 다시 불러올 수 있고, 로컬 사본은 `https://example.com.portly`에서 계속 동작합니다.

@@ -54,33 +54,30 @@ Portly 可以从单个文件夹运行 Apache 或 Nginx、PHP、MySQL 或 MariaDB
 
 ## 版本
 
-| 下载 | Windows | 更新 | 软件包 |
+| 下载 | 系统 | 更新 | 软件包 |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11(64 位) | **支持**：应用 + 软件包目录 | 最新版：PHP 8.5、MySQL 8.4 LTS / 26.x、Apache 2.4、Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip`(Legacy) | 7 SP1 / 8 / 8.1(64 位) | **不支持**(目录已冻结) | 可在 Windows 7 上运行的最后版本：PHP 8.2、MySQL 5.7、Apache 2.4 VS16、Node 13 |
-| macOS / Linux | — | — | **测试版**：见下文 [Portly 2 测试版](#portly-2-beta)。 |
+| `Portly-x.y.z-win10-11-setup.exe` 或 `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11（64 位） | **支持**：应用 + 软件包目录 | 最新：PHP 8.5、MySQL 8.4 LTS / 26.x、Apache 2.4、Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS（Apple Silicon 和 Intel） | **支持** | 带 Xdebug 的 PHP、Caddy、Apache、Nginx、MySQL、PostgreSQL、MongoDB、Redis、Memcached、Mailpit、Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux（x64 和 arm64） | **支持** | 与 macOS 相同，x64 上另加 MariaDB |
+| `Portly-1.2.3-win7-8.zip`（Legacy） | Windows 7 SP1 / 8 / 8.1（64 位） | **不支持**（目录已冻结） | 最后能在 Windows 7 上运行的版本：PHP 8.2、MySQL 5.7、Apache 2.4 VS16、Node 13 |
 
-Legacy 版需要 .NET Framework 4.8(已包含在 Windows 10 / 11 中)。
+Windows、macOS 和 Linux 共用同一个版本号。Legacy 版本停留在 [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3)，需要 .NET Framework 4.8。
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 测试版：macOS、Linux 与全新的 Windows 应用
+## macOS 和 Linux
 
-Portly 2 可在 **macOS（Apple Silicon 与 Intel）、Linux（x64 与 arm64）以及 Windows 10 / 11** 上运行，所有平台使用同一版本号。目前处于测试阶段：Portly 1.x 仍是稳定版，不会自动升级到 2。
+在终端中运行一行命令，无需 sudo。它会下载适合你系统的文件，校验 SHA-256，并安装 Portly（macOS：`/Applications/Portly.app`；Linux：`~/.local/share/portly`，并添加菜单项）：
 
-- **macOS / Linux**，一行命令，无需 sudo（校验 SHA-256；macOS：`/Applications/Portly.app`，Linux：`~/.local/share/portly`）：
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  或从 [Releases](https://github.com/erdemsoftware/portly/releases) 下载 `.dmg`、`.AppImage`、`.deb` 或 `.tar.gz`。
-- **Windows 10 / 11**：同一页面中的 `Portly-2.x.y-beta.n-windows-x64.zip`，解压到一个新文件夹中。
-- 在 macOS / Linux 上：带 Xdebug 的 PHP、Caddy、Apache、Nginx、MySQL、MariaDB、PostgreSQL、MongoDB、Redis、Memcached、Mailpit 和 Node.js 安装在 `~/Portly` 中；项目在 `https://name.localhost` 打开。
+或者从 [Releases](https://github.com/erdemsoftware/portly/releases) 下载 `.dmg`、`.AppImage`、`.deb` 或 `.tar.gz`。所有内容都保存在 `~/Portly` 中，项目通过 `https://name.localhost` 打开，无需修改 hosts 文件。macOS 应用尚未通过 Apple 公证：上面的命令会处理这一点；首次打开下载的 `.dmg` 后，请右键点击 Portly.app，选择“打开”。
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/erdemsoftware/portly/releases) 下载 zip 文件，并解压到一个**不含空格**的文件夹中，例如 `C:\Portly`。
+1. 从 [Releases](https://github.com/erdemsoftware/portly/releases) 下载安装程序或 zip 文件，安装或解压到一个**不含空格**的文件夹中，例如 `C:\Portly`。
 2. 运行 `Portly.exe`。首次启动时会预选推荐的软件包：点击 **安装所选**。
 3. 点击 **全部启动**。
 4. 在 `www` 中创建一个文件夹：`www\shop` 会变成 `https://shop.portly`。像域名一样命名的文件夹(`www\example.com`)会以 `https://example.com` 打开，因此上线后地址保持不变；其卡片上的“本地 / 线上”切换开关可以恢复电脑上的线上站点，而本地副本仍可通过 `https://example.com.portly` 访问。
