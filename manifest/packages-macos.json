@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "macos",
-  "updated": "2026-11-12",
+  "updated": "2026-11-28",
   "comment": "Portly package catalog for macOS (x64 and arm64; entries carry an arch). Served from GitHub (main branch) and embedded in Portly as a fallback. PHP comes as static builds (php-fpm + php-cli archives extracted into one folder) from dl.static-php.dev. Redis (Redis Stack server), MongoDB and PostgreSQL (EDB universal binaries) come from their vendors; MariaDB publishes no macOS binaries. Portly's own builds (nginx, Apache httpd, memcached, PHP with Xdebug) come from github.com/erdemsoftware/portly-builds.",
   "packages": [
     {
@@ -110,10 +110,10 @@
     },
     {
       "type": "php",
-      "version": "8.5.12",
-      "folder": "php-8.5.12-xdebug",
-      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.5.12/php-8.5.12-macos-arm64.tar.gz",
-      "sha256": "8e216a403ae13e7f195190cee210c85b715a36c40a474732d475a30899a560a2",
+      "version": "8.5.13",
+      "folder": "php-8.5.13-xdebug",
+      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.5.13/php-8.5.13-macos-arm64.tar.gz",
+      "sha256": "2641f4c78c6076505836be53c1cfdd57f1d0d41f4e6369676f93329d996b8364",
       "kind": "tar.gz",
       "arch": "arm64",
       "note": "php-fpm + php-cli with Xdebug (ext/xdebug.so), built by Portly",
@@ -121,10 +121,10 @@
     },
     {
       "type": "php",
-      "version": "8.5.12",
-      "folder": "php-8.5.12-xdebug",
-      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.5.12/php-8.5.12-macos-x64.tar.gz",
-      "sha256": "fee3cf1d18be36809879fe23485971c4595a9b7898ccef234a6a9a3626e50808",
+      "version": "8.5.13",
+      "folder": "php-8.5.13-xdebug",
+      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.5.13/php-8.5.13-macos-x64.tar.gz",
+      "sha256": "f0c95a627064395be179b4120566ba58a8854cc933538677b975f3351e1c50b7",
       "kind": "tar.gz",
       "arch": "x64",
       "note": "php-fpm + php-cli with Xdebug (ext/xdebug.so), built by Portly",
@@ -132,20 +132,20 @@
     },
     {
       "type": "php",
-      "version": "8.4.27",
-      "folder": "php-8.4.27-xdebug",
-      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.4.27/php-8.4.27-macos-arm64.tar.gz",
-      "sha256": "b7a832769ce11a1ae42c2747aff04800c4674f524ec470c163418d9efc56891f",
+      "version": "8.4.28",
+      "folder": "php-8.4.28-xdebug",
+      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.4.28/php-8.4.28-macos-arm64.tar.gz",
+      "sha256": "f3fa78d4e33e82b495b3b2e1e3aa441a3aef2ec74b03c4120cffeaaec8ec1598",
       "kind": "tar.gz",
       "arch": "arm64",
       "note": "php-fpm + php-cli with Xdebug (ext/xdebug.so), built by Portly"
     },
     {
       "type": "php",
-      "version": "8.4.27",
-      "folder": "php-8.4.27-xdebug",
-      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.4.27/php-8.4.27-macos-x64.tar.gz",
-      "sha256": "e12820644f1e1030d2dc03f9de815eddd784571454289f1b93a2764b8f2116ac",
+      "version": "8.4.28",
+      "folder": "php-8.4.28-xdebug",
+      "url": "https://github.com/erdemsoftware/portly-builds/releases/download/php-8.4.28/php-8.4.28-macos-x64.tar.gz",
+      "sha256": "e5772025f6fc6074826a7cf4a002388ab5f1682c1f3486170f787350cdf10537",
       "kind": "tar.gz",
       "arch": "x64",
       "note": "php-fpm + php-cli with Xdebug (ext/xdebug.so), built by Portly"
