@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-10-23",
+  "updated": "2026-11-28",
   "comment": "End-of-life dates and security advisories for the packages Portly installs. Served from GitHub (main branch) and embedded in Portly.exe (the Legacy edition only uses the embedded copy). Branch = major.minor (Node.js and PostgreSQL: major). An advisory applies when the installed version is in 'branch' and older than 'fixedIn'. 'iniHotfixes' are applied to every php.ini, but Portly ignores every key/value that is not on its built-in whitelist.",
   "sources": {
     "php": "https://www.php.net/supported-versions.php , https://endoflife.date/php",
@@ -89,6 +89,10 @@
     { "type": "mongodb", "branch": "5.0", "eol": "2024-10-31" }
   ],
   "advisories": [
+    { "type": "php", "branch": "8.5", "fixedIn": "8.5.13", "cve": "CVE-2026-129289", "severity": "critical", "url": "https://www.php.net/ChangeLog-8.php#8.5.13", "note": "security release of 19 November 2026: 18 fixes (PHP-FPM request smuggling, use-after-free in the timezone cache, Phar signature bypass ...)" },
+    { "type": "php", "branch": "8.4", "fixedIn": "8.4.28", "cve": "CVE-2026-129289", "severity": "critical", "url": "https://www.php.net/ChangeLog-8.php#8.4.28", "note": "security release of 19 November 2026: 18 fixes (PHP-FPM request smuggling, use-after-free in the timezone cache, Phar signature bypass ...)" },
+    { "type": "php", "branch": "8.3", "fixedIn": "8.3.37", "cve": "CVE-2026-129289", "severity": "critical", "url": "https://www.php.net/ChangeLog-8.php#8.3.37", "note": "security release of 19 November 2026: 18 fixes (PHP-FPM request smuggling, use-after-free in the timezone cache, Phar signature bypass ...)" },
+    { "type": "php", "branch": "8.2", "fixedIn": "8.2.36", "cve": "CVE-2026-129289", "severity": "critical", "url": "https://www.php.net/ChangeLog-8.php#8.2.36", "note": "security release of 19 November 2026: 18 fixes (PHP-FPM request smuggling, use-after-free in the timezone cache, Phar signature bypass ...)" },
     { "type": "php", "branch": "8.3", "fixedIn": "8.3.8", "cve": "CVE-2024-4577", "severity": "critical", "url": "https://github.com/php/php-src/security/advisories/GHSA-3qgc-jrrr-25jv", "note": "php-cgi argument injection on Windows" },
     { "type": "php", "branch": "8.2", "fixedIn": "8.2.20", "cve": "CVE-2024-4577", "severity": "critical", "url": "https://github.com/php/php-src/security/advisories/GHSA-3qgc-jrrr-25jv", "note": "php-cgi argument injection on Windows" },
     { "type": "php", "branch": "8.1", "fixedIn": "8.1.29", "cve": "CVE-2024-4577", "severity": "critical", "url": "https://github.com/php/php-src/security/advisories/GHSA-3qgc-jrrr-25jv", "note": "php-cgi argument injection on Windows" },

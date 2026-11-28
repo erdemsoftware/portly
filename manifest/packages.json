@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "modern",
-  "updated": "2026-10-23",
+  "updated": "2026-11-28",
   "comment": "Portly package catalog for Windows 10/11. Served from GitHub (main branch) and embedded in Portly.exe as a fallback. PHP versions are also refreshed live from windows.php.net/downloads/releases/releases.json.",
   "vcredist": {
     "url": "https://aka.ms/vc14/vc_redist.x64.exe",
@@ -119,38 +119,48 @@
     },
     {
       "type": "php",
-      "version": "8.5.12",
-      "folder": "php-8.5.12-nts-Win32-vs17-x64",
-      "url": "https://windows.php.net/downloads/releases/php-8.5.12-nts-Win32-vs17-x64.zip",
-      "sha256": "2ab242af38d76bdf417cde5ec048b1bcd76a5a40f39a3d15d5f046f38571c477",
+      "version": "8.6.0",
+      "folder": "php-8.6.0-nts-Win32-vs18-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.6.0-nts-Win32-vs18-x64.zip",
+      "sha256": "d4783fffe1f4ab072600daff1622a7a2df936957a787a338c59e3dbd4d846d98",
+      "vc": 50,
+      "note": "new: some extensions (Xdebug, Imagick ...) may not support it yet",
+      "minOs": "10.0"
+    },
+    {
+      "type": "php",
+      "version": "8.5.13",
+      "folder": "php-8.5.13-nts-Win32-vs17-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.5.13-nts-Win32-vs17-x64.zip",
+      "sha256": "4ae6c72bc0ca4f6b8f3e9b107874bae0135699f3aabe6c26a1f6103d040eea97",
       "vc": 30,
       "recommended": true,
       "minOs": "10.0"
     },
     {
       "type": "php",
-      "version": "8.4.27",
-      "folder": "php-8.4.27-nts-Win32-vs17-x64",
-      "url": "https://windows.php.net/downloads/releases/php-8.4.27-nts-Win32-vs17-x64.zip",
-      "sha256": "93bd8a815a52156606fb906d0573437908c61f96e2cc52c03a51e36a41bf5236",
+      "version": "8.4.28",
+      "folder": "php-8.4.28-nts-Win32-vs17-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.4.28-nts-Win32-vs17-x64.zip",
+      "sha256": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed",
       "vc": 30,
       "minOs": "10.0"
     },
     {
       "type": "php",
-      "version": "8.3.36",
-      "folder": "php-8.3.36-nts-Win32-vs16-x64",
-      "url": "https://windows.php.net/downloads/releases/php-8.3.36-nts-Win32-vs16-x64.zip",
-      "sha256": "3c9242622c7402b47c38d2ec2ed779cef3a290fd6f2bde6c35f9c482699e7900",
+      "version": "8.3.37",
+      "folder": "php-8.3.37-nts-Win32-vs16-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.3.37-nts-Win32-vs16-x64.zip",
+      "sha256": "38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6",
       "vc": 20,
       "minOs": "10.0"
     },
     {
       "type": "php",
-      "version": "8.2.35",
-      "folder": "php-8.2.35-nts-Win32-vs16-x64",
-      "url": "https://windows.php.net/downloads/releases/php-8.2.35-nts-Win32-vs16-x64.zip",
-      "sha256": "798ffa4b9ce22a820d57048e9695df7245bf917ed067917f256942a10918a8cc",
+      "version": "8.2.36",
+      "folder": "php-8.2.36-nts-Win32-vs16-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.2.36-nts-Win32-vs16-x64.zip",
+      "sha256": "0b541b7e9db3c55b9324f3f1f30f084a340657d1b57ca4f7a3acaca6b2e8a799",
       "vc": 20,
       "minOs": "10.0"
     },

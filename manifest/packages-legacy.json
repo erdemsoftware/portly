@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "legacy",
-  "updated": "2026-10-22",
+  "updated": "2026-11-28",
   "comment": "FROZEN catalog of Portly Legacy (Windows 7 / 8 / 8.1). Embedded in the exe, never downloaded. Only builds known to run on Windows 7 SP1 x64 (VC++ 2015-2022 runtime).",
   "vcredist": {
     "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
@@ -38,10 +38,10 @@
     },
     {
       "type": "php",
-      "version": "8.2.35",
-      "folder": "php-8.2.35-nts-Win32-vs16-x64",
-      "url": "https://windows.php.net/downloads/releases/php-8.2.35-nts-Win32-vs16-x64.zip",
-      "sha256": "798ffa4b9ce22a820d57048e9695df7245bf917ed067917f256942a10918a8cc",
+      "version": "8.2.36",
+      "folder": "php-8.2.36-nts-Win32-vs16-x64",
+      "url": "https://windows.php.net/downloads/releases/php-8.2.36-nts-Win32-vs16-x64.zip",
+      "sha256": "0b541b7e9db3c55b9324f3f1f30f084a340657d1b57ca4f7a3acaca6b2e8a799",
       "vc": 20,
       "recommended": true,
       "minOs": "6.1"
