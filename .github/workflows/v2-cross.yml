@@ -179,8 +179,10 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "setup ended with $($p.ExitCode)" }
           foreach ($f in 'Portly.exe', 'lang\en.json', 'templates', 'README.txt') { if (-not (Test-Path (Join-Path $dir $f))) { throw "$f was not installed" } }
           $env:PORTLY_HOME = Join-Path $env:RUNNER_TEMP 'portly-setup-home'
-          & (Join-Path $dir 'Portly.exe') --screenshot shots/installed.png 1100 760
-          if (-not (Test-Path shots/installed.png)) { throw "the installed app did not start" }
+          # Portly.exe is a windowed program: PowerShell does not wait for it on its own
+          $shot = Join-Path (Get-Location) 'shots/installed.png'
+          Start-Process (Join-Path $dir 'Portly.exe') -ArgumentList '--screenshot', "`"$shot`"", '1100', '760' -Wait
+          if (-not (Test-Path $shot)) { throw "the installed app did not start" }
       - uses: actions/upload-artifact@v5
         with:
           name: portly-win-x64
