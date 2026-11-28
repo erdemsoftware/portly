@@ -54,33 +54,30 @@ Portly; Apache ya da Nginx, PHP, MySQL ya da MariaDB, PostgreSQL, MongoDB, Redis
 
 ## Sürümler
 
-| İndirme | Windows | Güncelleme | Paketler |
+| İndirme | Sistem | Güncelleme | Paketler |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64 bit) | **Var**: uygulama + paket kataloğu | En güncel: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64 bit) | **Yok** (sabit katalog) | Windows 7'de çalışan son sürümler: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Beta**: aşağıdaki [Portly 2 beta](#portly-2-beta) bölümüne bakın. |
+| `Portly-x.y.z-win10-11-setup.exe` ya da `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64 bit) | **Var**: uygulama + paket kataloğu | En güncel: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon ve Intel) | **Var** | Xdebug'lı PHP, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 ve arm64) | **Var** | macOS ile aynı, x64'te ayrıca MariaDB |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64 bit) | **Yok** (sabit katalog) | Windows 7'de çalışan son sürümler: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-Legacy sürüm için .NET Framework 4.8 gerekir (Windows 10 / 11'de zaten yüklüdür).
+Windows, macOS ve Linux aynı sürüm numarasını kullanır. Legacy sürüm [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3)'te kalır ve .NET Framework 4.8 gerektirir.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 beta: macOS, Linux ve yeni Windows uygulaması
+## macOS ve Linux
 
-Portly 2 **macOS (Apple Silicon ve Intel), Linux (x64 ve arm64) ve Windows 10 / 11** üzerinde, her yerde aynı sürüm numarasıyla çalışır. Şu an beta aşamasında: kararlı sürüm Portly 1.x olarak kalır ve kendiliğinden bu sürüme güncellenmez.
+Terminalde tek satır, sudo gerekmez. Sisteminize uygun dosyayı indirir, SHA-256 özetini denetler ve Portly'yi kurar (macOS: `/Applications/Portly.app`, Linux: menü kaydıyla `~/.local/share/portly`):
 
-- **macOS / Linux**: tek satır, sudo gerekmez (SHA-256 denetlenir; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Ya da [Sürümler](https://github.com/erdemsoftware/portly/releases) sayfasından `.dmg`, `.AppImage`, `.deb` veya `.tar.gz` dosyasını indirin.
-- **Windows 10 / 11**: aynı sayfadaki `Portly-2.x.y-beta.n-windows-x64.zip` dosyasını yeni bir klasöre açın.
-- macOS / Linux'ta: Xdebug'lı PHP, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit ve Node.js `~/Portly` klasöründe; projeler `https://ad.localhost` adresinde açılır.
+Ya da [Sürümler](https://github.com/erdemsoftware/portly/releases) sayfasından `.dmg`, `.AppImage`, `.deb` veya `.tar.gz` dosyasını indirin. Her şey `~/Portly` klasöründe durur; projeler hosts dosyasına dokunmadan `https://ad.localhost` adresinde açılır. macOS uygulaması henüz Apple onaylı değil: yukarıdaki komut bunu kendisi halleder; indirilen `.dmg` ile kurduysanız ilk açılışta Portly.app'e sağ tıklayıp Aç'ı seçin.
 
 ## Hızlı başlangıç
 
-1. [Sürümler](https://github.com/erdemsoftware/portly/releases) sayfasından zip'i indirip `C:\Portly` gibi **boşluksuz** bir klasöre açın.
+1. [Sürümler](https://github.com/erdemsoftware/portly/releases) sayfasından kurulum dosyasını ya da zip'i indirip `C:\Portly` gibi **boşluksuz** bir klasöre kurun veya açın.
 2. `Portly.exe`'yi çalıştırın. İlk açılışta önerilen paketler seçili gelir: **Seçilenleri kur**'a tıklayın.
 3. **Hepsini başlat**'a tıklayın.
 4. `www` içinde bir klasör açın: `www\magaza` otomatik olarak `https://magaza.portly` olur. Alan adı gibi adlandırılan bir klasör (`www\ornek.com`) `https://ornek.com` olarak açılır; canlıya alırken adresler değişmez. Kartındaki Yerel / Canlı anahtarı bilgisayarınızda canlı siteyi yeniden gösterir; yerel kopya bu sırada `https://ornek.com.portly` adresinde çalışmaya devam eder.

@@ -110,35 +110,14 @@
     });
   });
 
-  // ---- downloads. Every link already works without this: Windows uses .../releases/latest/download/<file> (always the
-  // newest stable file), macOS / Linux point to the current beta. When GitHub answers, the version numbers are filled in
-  // and macOS / Linux move to the newest release that has their files; once that is a stable release, the "beta" tags go.
+  // ---- downloads: every link goes to .../releases/latest/download/<file>, which is always the newest stable file. When
+  // GitHub answers, the version number shown on the page is the one of that release.
   if (!window.fetch) return;
-  var REPO = "https://github.com/erdemsoftware/portly/releases/download/";
-  var api = "https://api.github.com/repos/erdemsoftware/portly/releases";
-  var get = function (url) {
-    return fetch(url, { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : null; });
-  };
-  var safeTag = function (t) { return /^v\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/.test(t || ""); };
-
-  get(api + "/latest").then(function (rel) {
-    if (!rel || !safeTag(rel.tag_name)) return;
-    each(document.querySelectorAll("[data-version]"), function (el) { el.textContent = rel.tag_name.slice(1); });
-  }).catch(function () {});
-
-  get(api + "?per_page=15").then(function (list) {
-    if (!list || !list.length) return;
-    var rel = list.filter(function (r) {
-      return !r.draft && safeTag(r.tag_name) && (r.assets || []).some(function (a) { return a.name === "Portly-macos-arm64.dmg"; });
-    })[0];
-    if (!rel) return;
-    var names = {};
-    rel.assets.forEach(function (a) { names[a.name] = true; });
-    each(document.querySelectorAll("[data-file]"), function (a) {
-      var f = a.getAttribute("data-file");
-      if (names[f]) a.href = REPO + rel.tag_name + "/" + f;
-    });
-    each(document.querySelectorAll("[data-beta-version]"), function (el) { el.textContent = rel.tag_name.slice(1); });
-    if (!rel.prerelease) each(document.querySelectorAll(".tag.beta"), function (el) { el.hidden = true; });
-  }).catch(function () {});
+  fetch("https://api.github.com/repos/erdemsoftware/portly/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !/^v\d+\.\d+\.\d+$/.test(rel.tag_name || "")) return;
+      each(document.querySelectorAll("[data-version]"), function (el) { el.textContent = rel.tag_name.slice(1); });
+    })
+    .catch(function () {});
 })();

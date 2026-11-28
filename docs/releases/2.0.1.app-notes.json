@@ -1,0 +1,4 @@
+{
+  "en": "Portly 2: a new app for Windows 10 / 11, now also on macOS and Linux. Your packages, databases, projects and settings stay as they are. Fixed: shutting Windows down while services run no longer shows nginx, PHP and MySQL as apps that block the shutdown.",
+  "tr": "Portly 2: Windows 10 / 11 için yeni uygulama; artık macOS ve Linux'ta da. Paketleriniz, veritabanlarınız, projeleriniz ve ayarlarınız olduğu gibi kalır. Düzeltme: Servisler açıkken Windows kapatılınca nginx, PHP ve MySQL artık kapanmayı engelleyen uygulama olarak görünmüyor."
+}

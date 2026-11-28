@@ -1,0 +1,63 @@
+name: app-update
+
+# Points the in-app updater (manifest/app.json) at a published Portly 2 release, by hand, a few days after release.yml
+# published it: then Portly 1.x on Windows 10 / 11 and earlier Portly 2 versions offer the update. The release files are
+# downloaded from GitHub, their SHA-256 written into app.json ("assets" for every system, the top-level url / sha256 for
+# Portly 1.x = the Windows x64 zip), and the manifests are signed and pushed to main.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published release to offer, e.g. 2.0.1'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  app-json:
+    name: point app.json at v${{ inputs.version }}
+    runs-on: windows-latest
+    # the same protected environment (required reviewer) that holds the manifest signing key
+    environment: manifest-signing
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check the version and the signing key
+        shell: pwsh
+        env:
+          PORTLY_MANIFEST_KEY: ${{ secrets.PORTLY_MANIFEST_KEY }}
+          PORTLY_MANIFEST_KEY_2: ${{ secrets.PORTLY_MANIFEST_KEY_2 }}
+          V: ${{ inputs.version }}
+        run: |
+          if ($env:V -notmatch '^\d+\.\d+\.\d+$') { throw "version must look like 2.0.1" }
+          if (-not (Test-Path "docs/releases/$env:V.app-notes.json")) { throw "docs/releases/$env:V.app-notes.json is missing" }
+          ./tools/sign-manifests.ps1 -CheckKey
+      - name: Download the release files
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.version }}
+        run: |
+          New-Item -ItemType Directory -Force rel | Out-Null
+          gh release view "v$env:V" --json isPrerelease,isDraft --jq '.isPrerelease, .isDraft' | Tee-Object -Variable flags
+          if ($flags -contains 'true') { throw "v$env:V is a pre-release or a draft: only a published stable release is offered" }
+          gh release download "v$env:V" --dir rel --pattern "Portly-$env:V-*"
+          if ($LASTEXITCODE -ne 0) { throw "download failed" }
+          Get-ChildItem rel | Format-Table Name, Length -AutoSize
+      - name: Write app.json and push the signed manifests
+        shell: pwsh
+        env:
+          PORTLY_MANIFEST_KEY: ${{ secrets.PORTLY_MANIFEST_KEY }}
+          PORTLY_MANIFEST_KEY_2: ${{ secrets.PORTLY_MANIFEST_KEY_2 }}
+          V: ${{ inputs.version }}
+        run: |
+          $notes = Get-Content "docs/releases/$env:V.app-notes.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          ./tools/make-app-manifest-v2.ps1 -Version $env:V -Dist rel -Manifest manifest/app.json -Out "$env:RUNNER_TEMP/app.json" -NotesEn $notes.en -NotesTr $notes.tr
+          Get-Content "$env:RUNNER_TEMP/app.json"
+          ./tools/push-signed-manifests.ps1 -Message "Release v$($env:V): offer it in the in-app updater" -AppJson "$env:RUNNER_TEMP/app.json"

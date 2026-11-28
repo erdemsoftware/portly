@@ -54,33 +54,30 @@ Portly runs Apache or Nginx, PHP, MySQL or MariaDB, PostgreSQL, MongoDB, Redis, 
 
 ## Editions
 
-| Download | Windows | Updates | Packages |
+| Download | System | Updates | Packages |
 |---|---|---|---|
-| `Portly-x.y.z-win10-11.zip` | 10 / 11 (64-bit) | **Yes**: app + package catalog | Latest: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
-| `Portly-x.y.z-win7-8.zip` (Legacy) | 7 SP1 / 8 / 8.1 (64-bit) | **No** (frozen catalog) | Last versions that run on Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
-| macOS / Linux | — | — | **Beta**: see [Portly 2 beta](#portly-2-beta) below. |
+| `Portly-x.y.z-win10-11-setup.exe` or `Portly-x.y.z-windows-x64.zip` | Windows 10 / 11 (64-bit) | **Yes**: app + package catalog | Latest: PHP 8.5, MySQL 8.4 LTS / 26.x, Apache 2.4, Node 24 LTS ... |
+| `.dmg` / `.zip` | macOS (Apple Silicon and Intel) | **Yes** | PHP with Xdebug, Caddy, Apache, Nginx, MySQL, PostgreSQL, MongoDB, Redis, Memcached, Mailpit, Node.js |
+| `.AppImage` / `.deb` / `.tar.gz` | Linux (x64 and arm64) | **Yes** | The same as macOS, plus MariaDB on x64 |
+| `Portly-1.2.3-win7-8.zip` (Legacy) | Windows 7 SP1 / 8 / 8.1 (64-bit) | **No** (frozen catalog) | Last versions that run on Windows 7: PHP 8.2, MySQL 5.7, Apache 2.4 VS16, Node 13 |
 
-The Legacy edition needs .NET Framework 4.8 (already part of Windows 10 / 11).
+Windows, macOS and Linux share one version number. The Legacy edition stays on [1.2.3](https://github.com/erdemsoftware/portly/releases/tag/v1.2.3) and needs .NET Framework 4.8.
 
-<a id="portly-2-beta"></a>
+<a id="macos-linux"></a><a id="portly-2-beta"></a>
 
-## Portly 2 beta: macOS, Linux and a new Windows app
+## macOS and Linux
 
-Portly 2 runs on **macOS (Apple Silicon and Intel), Linux (x64 and arm64) and Windows 10 / 11** with one version number everywhere. It is in beta: Portly 1.x stays the stable release and does not update to it on its own.
+One line in the terminal, no sudo. It downloads the file for your system, checks its SHA-256 and installs Portly (macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly` with a menu entry):
 
-- **macOS / Linux**, one line, no sudo (SHA-256 checked; macOS: `/Applications/Portly.app`, Linux: `~/.local/share/portly`):
+```sh
+curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
+```
 
-  ```sh
-  curl -fsSL https://raw.githubusercontent.com/erdemsoftware/portly/main/tools/install.sh | sh
-  ```
-
-  Or download the `.dmg`, `.AppImage`, `.deb` or `.tar.gz` from [Releases](https://github.com/erdemsoftware/portly/releases).
-- **Windows 10 / 11**: `Portly-2.x.y-beta.n-windows-x64.zip` from the same page, unzipped into a new folder.
-- On macOS / Linux: PHP with Xdebug, Caddy, Apache, Nginx, MySQL, MariaDB, PostgreSQL, MongoDB, Redis, Memcached, Mailpit and Node.js in `~/Portly`; projects open at `https://name.localhost`.
+Or download the `.dmg`, `.AppImage`, `.deb` or `.tar.gz` from [Releases](https://github.com/erdemsoftware/portly/releases). Everything lives in `~/Portly`, and projects open at `https://name.localhost` without touching the hosts file. The macOS app is not notarized by Apple yet: the command above handles this; after opening a downloaded `.dmg`, right-click Portly.app > Open the first time.
 
 ## Quick start
 
-1. Download a zip from [Releases](https://github.com/erdemsoftware/portly/releases) and unzip it to a folder **without spaces**, e.g. `C:\Portly`.
+1. Download the setup or the zip from [Releases](https://github.com/erdemsoftware/portly/releases) and install or unzip it to a folder **without spaces**, e.g. `C:\Portly`.
 2. Run `Portly.exe`. The recommended packages are preselected on the first start: click **Install selected**.
 3. Click **Start all**.
 4. Create a folder in `www`: `www\shop` becomes `https://shop.portly`. A folder named like a domain (`www\example.com`) opens as `https://example.com`, so URLs stay the same when you go live; a Local / Live switch on its card brings back the live site on your PC, while the local copy keeps working at `https://example.com.portly`.

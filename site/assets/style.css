@@ -97,7 +97,7 @@ html[data-os="mac"] .hero-dl.for-mac, html[data-os="linux"] .hero-dl.for-linux {
 }
 .pill:hover { color: var(--text); }
 .pill .sep { color: var(--dim); }
-@media (max-width: 560px) { .pill-beta { display: none; } }
+@media (max-width: 560px) { .pill-more { display: none; } }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgb(34 197 94 / .18); }
 h1 { margin: 22px 0 18px; font-size: clamp(38px, 4.6vw, 56px); line-height: 1.04; letter-spacing: -.045em; font-weight: 650; }
 .lead { margin: 0; max-width: 520px; color: var(--muted); font-size: 17.5px; line-height: 1.62; }

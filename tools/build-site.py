@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "site-src"
 OUT = ROOT / "site"
-VERSION = "6"  # bump when style.css / site.js / lang.js / fonts.css change (they are cached for 7 days)
+VERSION = "7"  # bump when style.css / site.js / lang.js / fonts.css change (they are cached for 7 days)
 
 ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>'
 ICON_WIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3zM11.3 4l9.7-1.4v8.7h-9.7zM3 12.6h7.4v7.2L3 18.8zM11.3 12.6H21v8.8l-9.7-1.4z"/></svg>'

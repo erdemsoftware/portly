@@ -4,12 +4,15 @@
   Result: dist\Portly-<v>-windows-<arch>.zip with a "Portly" folder (Portly.exe single file, lang\, templates\), the same
   layout as the 1.x zip so the in-app updater of either version can install it; a version-less copy
   (Portly-windows-<arch>.zip) and dist\SHA256SUMS (rewritten for every Portly-* file in dist\).
+  -Installer (x64 only) also builds Portly-<v>-win10-11-setup.exe with Inno Setup (installer\portly.iss, the same AppId as
+  1.x, so it installs over a 1.x setup) and its version-less copy Portly-win10-11-setup.exe.
 #>
 param(
     [string]$Rid = 'win-x64',
     [string]$Version,
     # beta.1 -> file names and the label shown become 2.0.0-beta.1; the assembly version (updates compare it) stays 2.0.0
-    [string]$Prerelease = $env:PORTLY_PRERELEASE
+    [string]$Prerelease = $env:PORTLY_PRERELEASE,
+    [switch]$Installer
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -45,6 +48,7 @@ $stage = Join-Path $stageRoot 'Portly'
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item -Recurse -Force (Join-Path $pub '*') $stage
 Copy-Item -Force (Join-Path $root 'LICENSE') $stage -ErrorAction SilentlyContinue
+Copy-Item -Force (Join-Path $root 'installer\README-win10.txt') (Join-Path $stage 'README.txt') -ErrorAction SilentlyContinue
 
 $name = "Portly-$label-windows-$arch.zip"
 $zip = Join-Path $dist $name
@@ -53,6 +57,19 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 # includeBaseDirectory = true: entries start with "Portly/" (forward slashes on .NET Framework 4.6.1+ and .NET)
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
 Copy-Item -Force $zip (Join-Path $dist "Portly-windows-$arch.zip")
+
+if ($Installer) {
+    if ($arch -ne 'x64') { throw "the installer is built for x64 only" }
+    $iscc = foreach ($v in '7', '6') { "${env:ProgramFiles(x86)}\Inno Setup $v\ISCC.exe", "$env:ProgramFiles\Inno Setup $v\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup $v\ISCC.exe" }
+    $iscc = $iscc | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) { throw "Inno Setup (ISCC.exe) is not installed" }
+    # "win10-11" keeps the names of the 1.x setup: links to .../latest/download/Portly-win10-11-setup.exe keep working
+    & $iscc /Q "/DAppVersion=$label" "/DEdition=win10" "/DAsset=win10-11" "/DSourceDir=$stage" "/DOutputDir=$dist" (Join-Path $root 'installer\portly.iss')
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed ($LASTEXITCODE)" }
+    $setup = Join-Path $dist "Portly-$label-win10-11-setup.exe"
+    if (-not (Test-Path $setup)) { throw "no $setup" }
+    Copy-Item -Force $setup (Join-Path $dist 'Portly-win10-11-setup.exe')
+}
 
 # SHA256SUMS for every Portly-* file in dist (sha256sum format: two spaces), the file tools/install.sh and users verify against
 $utf8 = New-Object System.Text.UTF8Encoding($false)

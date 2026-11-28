@@ -1,102 +1,156 @@
 name: release
 
+# Portly 2 stable release (tag v2.0.1, no suffix): packages for Windows (zip + setup), macOS and Linux, a GitHub release
+# marked "latest", then the one-line installer is tried against it. It does NOT point the in-app updater at the release:
+# that is app-update.yml, run by hand once the release has been out for a few days (Portly 1.x users are then offered it).
+# Pre-releases (v2.0.1-beta.1) are release-beta.yml. Portly 1.x Legacy fixes come from the release-1.2 branch, whose own
+# release.yml builds them.
 on:
   push:
-    # a tag with a suffix (v2.0.0-beta.1) is a pre-release: release-beta.yml, which never touches manifest/app.json
     tags: ['v*', '!v*-*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: windows-latest
-    # protect this environment with a required reviewer so that a tag alone cannot get a signature
-    environment: manifest-signing
-    env:
-      # empty when the secret is not set: then signing is skipped
-      SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+  check:
+    name: tag and version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: main
-          fetch-depth: 0
+      - id: v
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "tag must look like v2.0.1"; exit 1; }
+          version="${BASH_REMATCH[1]}"
+          app="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Portly.Desktop/Portly.Desktop.csproj | head -1)"
+          [ "$app" = "$version" ] || { echo "the tag says $version but Portly.Desktop.csproj says $app"; exit 1; }
+          test -s "docs/releases/$version.md" || { echo "release notes docs/releases/$version.md are missing"; exit 1; }
+          test -s "docs/releases/$version.app-notes.json" || { echo "in-app notes docs/releases/$version.app-notes.json are missing"; exit 1; }
+          git fetch -q origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "the tagged commit is not on main"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    name: package ${{ matrix.rid }}
+    needs: check
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-24.04 }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-arm64, os: macos-15 }
+          - { rid: osx-x64, os: macos-15-intel }
+          - { rid: win-x64, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - name: Use the tagged sources
+      - name: Package (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: bash tools/package-unix.sh ${{ matrix.rid }} ${{ needs.check.outputs.version }}
+      - name: Package (Windows, zip and setup)
+        if: runner.os == 'Windows'
         shell: pwsh
+        run: ./tools/package-windows.ps1 -Rid ${{ matrix.rid }} -Version ${{ needs.check.outputs.version }} -Installer
+      - name: The packaged app starts
+        shell: bash
         run: |
-          git checkout ${{ github.ref_name }}
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-      # Not optional, unlike code signing: stop here, before anything is published, when the manifests could not be
-      # signed at the end. The check also fails while ManifestKeys.cs holds the placeholder or another key.
-      - name: Check the manifest signing key
-        shell: pwsh
-        env:
-          PORTLY_MANIFEST_KEY: ${{ secrets.PORTLY_MANIFEST_KEY }}
-          PORTLY_MANIFEST_KEY_2: ${{ secrets.PORTLY_MANIFEST_KEY_2 }}
-        run: ./tools/sign-manifests.ps1 -CheckKey
-      - name: Security tests
-        shell: pwsh
-        timeout-minutes: 10
-        run: ./tools/run-security-tests.ps1
-      # Optional code signing. Add the repository secrets SIGN_PFX_BASE64 (the .pfx file, base64) and
-      # SIGN_PFX_PASSWORD to sign Portly.exe and the setup programs with signtool; without them this is skipped.
-      # (SignPath Foundation: see docs/03-yayinlama.md.)
-      - name: Prepare code signing certificate
-        if: ${{ env.SIGN_PFX_BASE64 != '' }}
-        shell: pwsh
+          set -euo pipefail
+          export PORTLY_HOME="$RUNNER_TEMP/portly-pkg"
+          v="${{ needs.check.outputs.version }}"
+          mkdir -p shots
+          case "${{ matrix.rid }}" in
+            osx-*)
+              mkdir -p "$RUNNER_TEMP/x" && ditto -x -k dist/Portly-$v-macos-*.zip "$RUNNER_TEMP/x"
+              codesign --verify --deep --strict "$RUNNER_TEMP/x/Portly.app"
+              exe="$RUNNER_TEMP/x/Portly.app/Contents/MacOS/Portly" ;;
+            linux-*)
+              mkdir -p "$RUNNER_TEMP/x" && tar -xzf dist/Portly-$v-linux-*.tar.gz -C "$RUNNER_TEMP/x"
+              exe="$(ls "$RUNNER_TEMP"/x/Portly-*/Portly)" ;;
+            win-*)
+              mkdir -p "$RUNNER_TEMP/x" && unzip -q dist/Portly-$v-windows-*.zip -d "$RUNNER_TEMP/x"
+              exe="$RUNNER_TEMP/x/Portly/Portly.exe"
+              test -s "dist/Portly-$v-win10-11-setup.exe" ;;
+          esac
+          "$exe" --screenshot shots/packaged.png 1100 760
+          test -s shots/packaged.png
+          ls -la dist
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            dist/Portly-*
+            shots/
+
+  release:
+    name: publish release
+    needs: [check, package]
+    runs-on: ubuntu-24.04
+    # protected environment with a required reviewer: a tag alone cannot publish
+    environment: manifest-signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: release-*
+          path: parts
+      - name: Collect the files and one SHA256SUMS
+        shell: bash
         run: |
-          $pfx = Join-Path $env:RUNNER_TEMP 'portly-sign.pfx'
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
-          "PORTLY_SIGN_PFX=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Build
-        shell: pwsh
-        env:
-          PORTLY_SIGN_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
-        run: |
-          $version = '${{ github.ref_name }}'.TrimStart('v')
-          ./build.ps1 -Version $version -UpdateManifest
-          Copy-Item manifest/app.json $env:RUNNER_TEMP/app.json
-      # copies without the version (Portly-win10-11-setup.exe ...): .../releases/latest/download/<name> then always
-      # gives the newest stable file, which is what the website's download buttons link to
-      - name: Version-less copies
-        shell: pwsh
-        run: |
-          $version = '${{ github.ref_name }}'.TrimStart('v')
-          $lines = @()
-          foreach ($f in Get-ChildItem dist -File | Where-Object Name -like "Portly-$version-*") {
-            $plain = 'Portly-' + $f.Name.Substring("Portly-$version-".Length)
-            Copy-Item $f.FullName (Join-Path 'dist' $plain)
-            $lines += "$((Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower())  $plain"
-          }
-          if ($lines.Count -eq 0) { throw 'no release files found in dist' }
-          Add-Content dist/SHA256SUMS.txt $lines -Encoding ascii
-      - name: Publish GitHub release
-        shell: pwsh
+          set -euo pipefail
+          mkdir -p out
+          find parts -path '*/dist/*' -name 'Portly-*' -type f -exec cp {} out/ \;
+          cd out
+          ls -la
+          n=$(ls | wc -l)
+          # 4 macOS (dmg + zip, x2) + 6 Linux (tar.gz, deb, AppImage, x2) + Windows zip + Windows setup, each also version-less
+          [ "$n" -eq 24 ] || { echo "expected 24 files, found $n"; exit 1; }
+          sha256sum Portly-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Create the GitHub release (latest)
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          $notes = (Get-Content $env:RUNNER_TEMP/app.json -Raw | ConvertFrom-Json).notes
-          $body = "$($notes.en)`n`n$($notes.tr)`n`n- **Portly-*-win10-11.zip**: Windows 10 / 11 (updates)`n- **Portly-*-win7-8.zip**: Windows 7 SP1 / 8 / 8.1 (Legacy, no updates)`n`nSHA-256: see SHA256SUMS.txt"
-          gh release create '${{ github.ref_name }}' dist/* --title "Portly ${{ github.ref_name }}" --notes "$body"
-      # winget / Scoop manifests filled with this release's URLs and SHA-256 (see docs/03-yayinlama.md)
-      - name: Keep package manager manifests
-        uses: actions/upload-artifact@v5
-        with:
-          name: package-manifests
-          path: build/manifests
-          if-no-files-found: ignore
-      - name: Point the in-app updater to this release
-        shell: pwsh
-        env:
-          PORTLY_MANIFEST_KEY: ${{ secrets.PORTLY_MANIFEST_KEY }}
-          PORTLY_MANIFEST_KEY_2: ${{ secrets.PORTLY_MANIFEST_KEY_2 }}
+          set -euo pipefail
+          v="${{ needs.check.outputs.version }}"
+          gh release create "$GITHUB_REF_NAME" out/* --latest \
+            --title "Portly $v" --notes-file "docs/releases/$v.md" --verify-tag
+
+  verify:
+    name: install.sh from the release (${{ matrix.os }})
+    needs: [check, release]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: The one-line installer installs this release
+        shell: bash
         run: |
-          git checkout -- .
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          git checkout -f -B main origin/main
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          # the newest main (it may have moved since the checkout at the start), signed after app.json is in place
-          ./tools/push-signed-manifests.ps1 -Message "Release ${{ github.ref_name }}: update manifest/app.json" -AppJson $env:RUNNER_TEMP/app.json
+          set -euo pipefail
+          export PORTLY_HOME="$RUNNER_TEMP/portly-home"
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/tools/install.sh" -o install.sh
+          if [ "$RUNNER_OS" = macOS ]; then
+            PORTLY_APPS_DIR="$RUNNER_TEMP/apps" sh install.sh | tee log.txt
+            exe="$RUNNER_TEMP/apps/Portly.app/Contents/MacOS/Portly"
+          else
+            PORTLY_PREFIX="$RUNNER_TEMP/inst" sh install.sh | tee log.txt
+            exe="$RUNNER_TEMP/inst/bin/portly"
+          fi
+          grep -q "Checksum OK" log.txt
+          # the latest release itself has the file now: no fallback to an older one
+          ! grep -q "has no" log.txt
+          "$exe" --screenshot installed.png 1100 760
+          test -s installed.png
