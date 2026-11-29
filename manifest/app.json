@@ -1,10 +1,61 @@
 {
-  "version": "1.2.3",
-  "url": "https://github.com/erdemsoftware/portly/releases/download/v1.2.3/Portly-1.2.3-win10-11.zip",
-  "sha256": "08d756170efd29fad3a89fc301b378e75a5edf496bdc3ae7467992d12bd9301f",
+  "version": "2.0.2",
+  "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-windows-x64.zip",
+  "sha256": "46f047f7eb9feb57f86ae107754be1bc747c241f95cb25805e8c939b6e13ea60",
+  "assets": {
+    "windows-x64": {
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-windows-x64.zip",
+      "sha256": "46f047f7eb9feb57f86ae107754be1bc747c241f95cb25805e8c939b6e13ea60",
+      "size": 45884712
+    },
+    "macos-arm64": {
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-macos-arm64.zip",
+      "sha256": "bfda502c163b6db8fc37cc57d237562f7bc5e3e60e634ffea051b22093afd576",
+      "size": 44483207
+    },
+    "macos-x64": {
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-macos-x64.zip",
+      "sha256": "eb1ed6d15f40c523f661be0548b4ec3e8b7e0263c367a030dd10b807bb900bd1",
+      "size": 46463019
+    },
+    "linux-x64": {
+      "tarball": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.tar.gz",
+        "sha256": "4fd07e707ae0ace7ec1aeb4e627594434959297c445113ba8b092822c0d3ec01",
+        "size": 43565414
+      },
+      "appimage": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.AppImage",
+        "sha256": "c3028798c8080104ad65f0c9585c1ee9928752ea405bc8550475ec10ede3d173",
+        "size": 44075512
+      },
+      "deb": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.deb",
+        "sha256": "7612530a7661501a4958e47a798fa5a083d70b6848e9f59c51a04b61e6917ab1",
+        "size": 42397918
+      }
+    },
+    "linux-arm64": {
+      "tarball": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.tar.gz",
+        "sha256": "a4238fd3cf891b1c48e83ac6ac37bafb24b63bc1bbe8413c448aac7c15e8064d",
+        "size": 41431195
+      },
+      "appimage": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.AppImage",
+        "sha256": "1910b7cbe6df7edf5111228bda8c140f69ca332551c91edd0927108fc5783e84",
+        "size": 41945608
+      },
+      "deb": {
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.deb",
+        "sha256": "79a70a34f13fd1f0fe6b7f9cf7fb2fa934731ef95e15c288912531965814277b",
+        "size": 40296712
+      }
+    }
+  },
   "notes": {
-    "tr": "Düzeltme: Bazı Windows bilgisayarlarda PHP çalıştığı hâlde Portly \"zamanında yanıt vermedi\" deyip PHP'yi kapatıyordu (MySQL de aynı şekilde \"başlıyor\"da bekleyebiliyordu). Windows'un açık port listesi portu geç gösteriyordu; Portly artık 2 saniye sonra porta doğrudan bağlanarak kontrol ediyor.",
-    "en": "Fix: on some Windows PCs Portly said PHP \"did not answer in time\" and closed it although PHP was running (MySQL could wait on \"starting\" the same way). Windows' list of open ports showed the port late; after 2 seconds Portly now checks the port with a direct connection."
+    "tr": "Portly 2: Windows 10 / 11 için yeni uygulama; artık macOS ve Linux'ta da. Paketleriniz, veritabanlarınız, projeleriniz ve ayarlarınız olduğu gibi kalır. Düzeltmeler: Servisler açıkken Windows kapanması (engelleyen uygulama ve hata penceresi yok), Redis durdurulurken verisini koruyor, Apache indirmesi (kritik güvenlik düzeltmeli Apache 2.4.71), MySQL / MariaDB geçişi; güncelleme bildirimleri 30 gün gizlenebiliyor.",
+    "en": "Portly 2: a new app for Windows 10 / 11, now also on macOS and Linux. Your packages, databases, projects and settings stay as they are. Fixed: shutting Windows down while services run (no blocking apps, no error boxes), Redis keeps its data when stopped, Apache downloads (Apache 2.4.71 with a critical security fix), MySQL / MariaDB engine switch, and update notices can be hidden for 30 days."
   },
   "donateUrl": ""
 }
