@@ -134,7 +134,8 @@ namespace Portly.Packages
 
         /// <summary>
         /// A server that removed a file often answers with a web page and "200 OK" (Apache Lounge keeps only its newest
-        /// builds, issue #6): an archive that does not start like one is such a page. Unknown kinds are not checked.
+        /// builds, issue #6): an archive that does not start like one, but like an HTML page, is such a page. Other wrong bytes
+        /// are left to the SHA-256 check. Unknown kinds are not checked.
         /// </summary>
         static bool NotTheArchive(string url, string file)
         {
@@ -144,15 +145,19 @@ namespace Portly.Packages
                 : n.EndsWith(".tar.xz") || n.EndsWith(".txz") ? new byte[] { 0xFD, 0x37, 0x7A, 0x58, 0x5A }
                 : null;
             if (magic == null) return false;
-            var head = new byte[magic.Length];
+            var head = new byte[512];
+            int read = 0;
             try
             {
-                int read = 0;
                 using (var f = File.OpenRead(file))
                     while (read < head.Length) { int r = f.Read(head, read, head.Length - read); if (r <= 0) break; read += r; }
-                return read < head.Length || !head.SequenceEqual(magic);
             }
             catch { return false; }
+            if (read >= magic.Length && head.Take(magic.Length).SequenceEqual(magic)) return false;
+            // the first visible character of a web page is "<" (after a possible UTF-8 BOM and white space)
+            int i = read >= 3 && head[0] == 0xEF && head[1] == 0xBB && head[2] == 0xBF ? 3 : 0;
+            while (i < read && (head[i] == 32 || head[i] == 9 || head[i] == 13 || head[i] == 10)) i++;
+            return i < read && head[i] == (byte)'<';
         }
 
         static bool IsTarName(string file)

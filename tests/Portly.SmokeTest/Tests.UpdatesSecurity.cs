@@ -198,7 +198,8 @@ namespace Portly.SmokeTest
             Check("hash: no SHA-256 logs a warning", warned.Contains("WARN"), warned);
 
             // the whole install path, against a local server handing out other bytes than the catalog promises
-            using (var web = new FakeWeb(req => "HTTP/1.1 200 OK\r\nContent-Length: 4\r\nConnection: close\r\n\r\nevil"))
+            // ("PK" first: it starts like a zip, so the SHA-256 check is what refuses it)
+            using (var web = new FakeWeb(req => "HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: close\r\n\r\nPKevil"))
             {
                 var mode = Settings.Current.ProxyMode;
                 Settings.Current.ProxyMode = "none";
@@ -215,6 +216,22 @@ namespace Portly.SmokeTest
                     try { await Installer.InstallAsync(e, null, CancellationToken.None); }
                     catch (Exception ex) { error = ex.Message; }
                     Check("install: no SHA-256 and no HTTPS is refused", error != null && !error.Contains("evil") && error == I18n.T("err.noHashHttp", e.TypeName + " " + e.Version) && !Directory.Exists(e.InstallDir), error ?? "installed");
+
+                    // a server that removed the file answers with a web page (Apache Lounge, issue #6): refused with a clear
+                    // message even when the hash would match, and nothing is extracted
+                    const string html = "<html></html>";
+                    using (var page = new FakeWeb(req => "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: " + html.Length + "\r\nConnection: close\r\n\r\n" + html))
+                    {
+                        e.Url = "http://127.0.0.1:" + page.Port + "/gone.zip";
+                        using (var sha = System.Security.Cryptography.SHA256.Create())
+                            e.Sha256 = BitConverter.ToString(sha.ComputeHash(Encoding.ASCII.GetBytes(html))).Replace("-", "").ToLowerInvariant();
+                        error = null;
+                        try { await Installer.InstallAsync(e, null, CancellationToken.None); }
+                        catch (Exception ex) { error = ex.Message; }
+                        var gone = I18n.TOr("err.notTheFile", "The server no longer has this file");
+                        Check("install: a web page instead of the archive is refused with a clear message",
+                            error != null && error.Contains(gone.Substring(0, Math.Min(20, gone.Length))) && !Directory.Exists(e.InstallDir), error ?? "installed");
+                    }
                 }
                 finally
                 {

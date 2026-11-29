@@ -89,8 +89,14 @@ namespace Portly.CoreTests
         static void ExtraMariaDb()
         {
             var s = Settings.Current;
-            s.DbEngine = "mariadb";
             var svc = ServiceManager.MySql;
+            // without MariaDB the card uses the engine that is installed (issue #6), so there is nothing to test here
+            if (PackageTypes.Installed("mariadb").Count == 0)
+            {
+                Console.WriteLine("  SKIP mariadb: not installed on " + OS.Name + " " + OS.Arch + " (the catalog offers none)");
+                return;
+            }
+            s.DbEngine = "mariadb";
             if (!ExtraInstalled(svc, "mariadb")) return;
             svc.StartAsync().GetAwaiter().GetResult();
             Check("extra: MariaDB running", svc.State == ServiceState.Running, svc.LastError);
