@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "modern",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "comment": "Portly package catalog for Windows 10/11. Served from GitHub (main branch) and embedded in Portly.exe as a fallback. PHP versions are also refreshed live from windows.php.net/downloads/releases/releases.json.",
   "vcredist": {
     "url": "https://aka.ms/vc14/vc_redist.x64.exe",
@@ -14,9 +14,11 @@
   "packages": [
     {
       "type": "apache",
-      "version": "2.4.69",
-      "folder": "httpd-2.4.69-261002-Win64-VS18",
-      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.69-261002-Win64-VS18.zip",
+      "version": "2.4.71",
+      "folder": "httpd-2.4.71-261112-Win64-VS18",
+      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.71-261112-Win64-VS18.zip",
+      "mirror": "https://github.com/erdemsoftware/portly-builds/releases/download/apache-windows/httpd-2.4.71-261112-Win64-VS18.zip",
+      "sha256": "44961a929dff16b767b3adbcea55760a942a00239b2891dc55806be34029e1fc",
       "subdir": "Apache24",
       "vc": 50,
       "recommended": true,
@@ -25,17 +27,10 @@
     {
       "type": "apache",
       "version": "2.4.66",
-      "folder": "httpd-2.4.66-260223-Win64-VS18",
-      "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.66-260223-Win64-VS18.zip",
-      "subdir": "Apache24",
-      "vc": 50,
-      "minOs": "10.0"
-    },
-    {
-      "type": "apache",
-      "version": "2.4.65",
-      "folder": "httpd-2.4.65-250724-Win64-VS17",
-      "url": "https://www.apachelounge.com/download/VS17/binaries/httpd-2.4.65-250724-Win64-VS17.zip",
+      "folder": "httpd-2.4.66-251206-Win64-VS17",
+      "url": "https://www.apachelounge.com/download/VS17/binaries/httpd-2.4.66-251206-Win64-VS17.zip",
+      "mirror": "https://github.com/erdemsoftware/portly-builds/releases/download/apache-windows/httpd-2.4.66-251206-Win64-VS17.zip",
+      "sha256": "2cd1f349b6705e43e784e876a233eeb1a859fa6b8abc693a91f87b35a368f7f9",
       "subdir": "Apache24",
       "vc": 30,
       "minOs": "10.0"
@@ -45,6 +40,8 @@
       "version": "2.4.57",
       "folder": "httpd-2.4.57-win64-VS16",
       "url": "https://www.apachelounge.com/download/VS16/binaries/httpd-2.4.57-win64-VS16.zip",
+      "mirror": "https://github.com/erdemsoftware/portly-builds/releases/download/apache-windows/httpd-2.4.57-win64-VS16.zip",
+      "sha256": "210b8d3610729b5da8b223ce914eaf5f553d77f8eee106b5804e6271c3ab15e2",
       "subdir": "Apache24",
       "vc": 20,
       "tag": "old",

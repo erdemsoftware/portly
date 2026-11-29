@@ -233,7 +233,8 @@ namespace Portly.Services
             // on a thread-pool thread: Windows shutdown waits on this with .Wait() from the UI thread
             return Task.Run(async () =>
             {
-                bool any = AnyActive;
+                // hooks are programs too: they cannot start while Windows shuts down (issue #5)
+                bool any = AnyActive && !(OS.IsWindows && Service.SystemEnding);
                 if (any) await Tools.Hooks.RunAsync("before-stop");
                 await Tools.Jobs.StopAllAsync();
                 // the active web server is stopped by StopWebAsync (with its PHP pools); stopping it a second time in parallel

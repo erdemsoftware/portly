@@ -160,7 +160,7 @@ namespace Portly.Packages
             // a hidden sibling folder (names starting with "." are never listed as versions)
             var tmpEntry = new PackageEntry
             {
-                Type = entry.Type, Version = entry.Version, Folder = ".repair-" + entry.Folder, Url = entry.Url, Sha256 = entry.Sha256,
+                Type = entry.Type, Version = entry.Version, Folder = ".repair-" + entry.Folder, Url = entry.Url, Mirror = entry.Mirror, Sha256 = entry.Sha256,
                 Subdir = entry.Subdir, Kind = entry.Kind, FileName = entry.FileName, MinOs = entry.MinOs, Vc = entry.Vc,
                 Arch = entry.Arch, Parts = entry.Parts,
             };

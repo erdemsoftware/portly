@@ -1,0 +1,4 @@
+{
+  "en": "Portly 2: a new app for Windows 10 / 11, now also on macOS and Linux. Your packages, databases, projects and settings stay as they are. Fixed: shutting Windows down while services run (no blocking apps, no error boxes), Redis keeps its data when stopped, Apache downloads (Apache 2.4.71 with a critical security fix), MySQL / MariaDB engine switch, and update notices can be hidden for 30 days.",
+  "tr": "Portly 2: Windows 10 / 11 için yeni uygulama; artık macOS ve Linux'ta da. Paketleriniz, veritabanlarınız, projeleriniz ve ayarlarınız olduğu gibi kalır. Düzeltmeler: Servisler açıkken Windows kapanması (engelleyen uygulama ve hata penceresi yok), Redis durdurulurken verisini koruyor, Apache indirmesi (kritik güvenlik düzeltmeli Apache 2.4.71), MySQL / MariaDB geçişi; güncelleme bildirimleri 30 gün gizlenebiliyor."
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "comment": "End-of-life dates and security advisories for the packages Portly installs. Served from GitHub (main branch) and embedded in Portly.exe (the Legacy edition only uses the embedded copy). Branch = major.minor (Node.js and PostgreSQL: major). An advisory applies when the installed version is in 'branch' and older than 'fixedIn'. 'iniHotfixes' are applied to every php.ini, but Portly ignores every key/value that is not on its built-in whitelist.",
   "sources": {
     "php": "https://www.php.net/supported-versions.php , https://endoflife.date/php",
@@ -99,6 +99,15 @@
     { "type": "php", "branch": "8.3", "fixedIn": "8.3.12", "cve": "CVE-2024-8926", "severity": "high", "url": "https://github.com/php/php-src/security/advisories/GHSA-p99j-rfp4-xqvq", "note": "bypass of the CVE-2024-4577 fix" },
     { "type": "php", "branch": "8.2", "fixedIn": "8.2.24", "cve": "CVE-2024-8926", "severity": "high", "url": "https://github.com/php/php-src/security/advisories/GHSA-p99j-rfp4-xqvq", "note": "bypass of the CVE-2024-4577 fix" },
     { "type": "php", "branch": "8.1", "fixedIn": "8.1.30", "cve": "CVE-2024-8926", "severity": "high", "url": "https://github.com/php/php-src/security/advisories/GHSA-p99j-rfp4-xqvq", "note": "bypass of the CVE-2024-4577 fix" },
+    {
+      "type": "apache",
+      "branch": "2.4",
+      "fixedIn": "2.4.71",
+      "cve": "CVE-2026-119618",
+      "severity": "critical",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "note": "mod_http2: heap corruption, remote code execution (2.4.55 to 2.4.70)"
+    },
     { "type": "apache", "branch": "2.4", "fixedIn": "2.4.60", "cve": "CVE-2024-38476", "severity": "critical", "url": "https://httpd.apache.org/security/vulnerabilities_24.html", "note": "backend output can trigger internal redirects / information disclosure" },
     { "type": "nginx", "branch": "1.26", "fixedIn": "1.26.2", "cve": "CVE-2024-7347", "severity": "medium", "url": "https://nginx.org/en/security_advisories.html", "note": "ngx_http_mp4_module memory over-read" }
   ],

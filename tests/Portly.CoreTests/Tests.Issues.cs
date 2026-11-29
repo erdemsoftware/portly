@@ -1,0 +1,95 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Portly.Core;
+using Portly.Packages;
+
+namespace Portly.CoreTests
+{
+    static partial class Program
+    {
+        /// <summary>Fixes for reported issues: #5 (Windows shutdown) and #6 (MariaDB alone, "Later" notices).</summary>
+        static void Suite_Issues()
+        {
+            var s = Settings.Current;
+
+            // ---- #6: "Later" hides a notice for days, not only until the next start ----
+            var key = "php/99.0.0";
+            Check("later: not hidden before", !s.IsLater(key));
+            s.Later(key);
+            Check("later: hidden after Later", s.IsLater(key) && !s.IsLater("php/99.0.1"));
+            s.Raw.Set("updates", "Later", "php/99.0.0@2000-01-01|mysql/99.0.0@2999-01-01");
+            Check("later: an expired day no longer hides it", !s.IsLater(key) && s.IsLater("mysql/99.0.0"));
+            s.Later("redis/99.0.0");
+            Check("later: expired entries are dropped when saving", !s.Raw.Get("updates", "Later", "").Contains("2000-01-01"), s.Raw.Get("updates", "Later", ""));
+            s.Raw.Set("updates", "Later", "");
+
+            // ---- #6: only MariaDB installed -> the database card uses MariaDB ----
+            var engine = s.Raw.Get("services", "DbEngine", "");
+            string fake = null;
+            if (PackageTypes.Installed("mysql").Count == 0 && PackageTypes.Installed("mariadb").Count == 0)
+            {
+                try
+                {
+                    s.DbEngine = "mysql";
+                    Check("engine: nothing installed keeps the choice", s.DbEngine == "mysql");
+                    fake = Path.Combine(Paths.BinOf("mariadb"), "mariadb-99.0.0");
+                    var detect = Path.Combine(fake, PackageTypes.Get("mariadb").DetectFile);
+                    Directory.CreateDirectory(Path.GetDirectoryName(detect));
+                    File.WriteAllText(detect, "");
+                    Check("engine: MySQL chosen but only MariaDB installed -> MariaDB", s.DbEngine == "mariadb" && ServiceMarker());
+                }
+                finally
+                {
+                    if (fake != null) try { Directory.Delete(fake, true); } catch { }
+                    s.Raw.Set("services", "DbEngine", engine);
+                }
+                Check("engine: back to the stored choice when MariaDB is gone", s.DbEngine == (engine == "mariadb" ? "mariadb" : "mysql"));
+            }
+
+            if (!OS.IsWindows) return;
+
+            // ---- #5: stopping without starting another program (a new program fails while Windows shuts down) ----
+            var name = "portly-test-" + Guid.NewGuid().ToString("N");
+            using (var ev = new EventWaitHandle(false, EventResetMode.ManualReset, name))
+            {
+                Check("named event: set by name", ProcessUtil.SetNamedEvent(name) && ev.WaitOne(0));
+            }
+            Check("named event: a missing one is reported", !ProcessUtil.SetNamedEvent(name + "-missing"));
+            Check("postgres signal: no server, no pipe", !ProcessUtil.SendPgSignal(999999, 2));
+
+            // a parent with a child: both end, and no taskkill.exe is started for it
+            var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+            var p = Process.Start(new ProcessStartInfo(cmd, "/c ping -n 60 127.0.0.1 >nul") { CreateNoWindow = true, UseShellExecute = false });
+            int child = 0;
+            for (int i = 0; i < 50 && child == 0; i++)
+            {
+                child = ProcessUtil.Processes().Where(e => e.ParentPid == p.Id && e.Exe.Equals("PING.EXE", StringComparison.OrdinalIgnoreCase)).Select(e => e.Pid).FirstOrDefault();
+                if (child == 0) Thread.Sleep(100);
+            }
+            Check("process list: the child is found with its parent", child != 0);
+            var before = ProcessUtil.Processes().Select(e => e.Pid).ToList();
+            ProcessUtil.KillTree(p.Id);
+            bool parentGone = p.WaitForExit(5000);
+            bool childGone = child != 0 && WaitGone(child, 5000);
+            Check("kill tree: parent and child ended", parentGone && childGone);
+            Check("kill tree: no helper program started", !ProcessUtil.Processes().Any(e => !before.Contains(e.Pid) && e.Exe.Equals("taskkill.exe", StringComparison.OrdinalIgnoreCase)));
+        }
+
+        static bool ServiceMarker() { return PackageTypes.Installed("mariadb").Count == 1; }
+
+        static bool WaitGone(int pid, int ms)
+        {
+            var until = DateTime.Now.AddMilliseconds(ms);
+            while (DateTime.Now < until)
+            {
+                try { using (var x = Process.GetProcessById(pid)) if (x.HasExited) return true; }
+                catch (ArgumentException) { return true; }
+                Thread.Sleep(50);
+            }
+            return false;
+        }
+    }
+}

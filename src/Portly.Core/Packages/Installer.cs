@@ -106,8 +106,8 @@ namespace Portly.Packages
         /// <summary>Download one file (or take it from the download cache) and check its SHA-256 before anything uses it.</summary>
         static async Task DownloadVerifiedAsync(PackageEntry e, string url, string sha256, string file, Action<InstallProgress> progress, CancellationToken ct)
         {
-            var one = new PackageEntry { Type = e.Type, Version = e.Version, Folder = e.Folder, Url = url, Sha256 = sha256 };
-            bool cached = File.Exists(file) && (!HasHash(one) || HashMatches(one, file));
+            var one = new PackageEntry { Type = e.Type, Version = e.Version, Folder = e.Folder, Url = url, Sha256 = sha256, Mirror = url == e.Url ? e.Mirror ?? "" : "" };
+            bool cached = File.Exists(file) && !NotTheArchive(url, file) && (!HasHash(one) || HashMatches(one, file));
             if (!cached)
             {
                 string lastError = null;
@@ -116,6 +116,11 @@ namespace Portly.Packages
                     try
                     {
                         await Net.DownloadFileAsync(u, file, (p, b) => Report(progress, "download", p, b), ct);
+                        if (NotTheArchive(u, file))
+                        {
+                            TryDelete(file);
+                            throw new Exception(I18n.TOr("err.notTheFile", "The server no longer has this file (it sent a web page instead). Choose another version, or try again after Portly has updated its package list."));
+                        }
                         lastError = null;
                         break;
                     }
@@ -125,6 +130,29 @@ namespace Portly.Packages
                 if (lastError != null) throw new Exception(I18n.T("err.download", lastError));
             }
             VerifyDownload(one, file);
+        }
+
+        /// <summary>
+        /// A server that removed a file often answers with a web page and "200 OK" (Apache Lounge keeps only its newest
+        /// builds, issue #6): an archive that does not start like one is such a page. Unknown kinds are not checked.
+        /// </summary>
+        static bool NotTheArchive(string url, string file)
+        {
+            var n = UrlFileName(url).ToLowerInvariant();
+            byte[] magic = n.EndsWith(".zip") || n.EndsWith(".jar") ? new byte[] { 0x50, 0x4B }
+                : n.EndsWith(".tar.gz") || n.EndsWith(".tgz") ? new byte[] { 0x1F, 0x8B }
+                : n.EndsWith(".tar.xz") || n.EndsWith(".txz") ? new byte[] { 0xFD, 0x37, 0x7A, 0x58, 0x5A }
+                : null;
+            if (magic == null) return false;
+            var head = new byte[magic.Length];
+            try
+            {
+                int read = 0;
+                using (var f = File.OpenRead(file))
+                    while (read < head.Length) { int r = f.Read(head, read, head.Length - read); if (r <= 0) break; read += r; }
+                return read < head.Length || !head.SequenceEqual(magic);
+            }
+            catch { return false; }
         }
 
         static bool IsTarName(string file)
@@ -346,6 +374,8 @@ namespace Portly.Packages
             // the Apache CDN keeps only the newest releases; archive.apache.org keeps all of them
             if (e.Url.StartsWith("https://dlcdn.apache.org/", StringComparison.OrdinalIgnoreCase))
                 yield return "https://archive.apache.org/dist/" + e.Url.Substring("https://dlcdn.apache.org/".Length);
+            // our copy of the same file (the SHA-256 check still applies)
+            if (!string.IsNullOrEmpty(e.Mirror) && e.Mirror.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) yield return e.Mirror;
         }
 
         static string UrlFileName(string url)

@@ -100,14 +100,99 @@ namespace Portly.Core
                 return;
             }
 #endif
+            // the process first (an nginx master or a php-cgi parent would start new children), then everything it started.
+            // In this process, not with taskkill.exe: a new program fails while Windows shuts down (issue #5).
+            var tree = new List<int> { pid };
+            var started = new Dictionary<int, DateTime>();
+            Func<int, DateTime?> startOf = id =>
+            {
+                DateTime t;
+                if (started.TryGetValue(id, out t)) return t;
+                try { using (var p = Process.GetProcessById(id)) started[id] = t = p.StartTime; return t; }
+                catch { return null; }
+            };
+            var all = Processes();
+            for (int i = 0; i < tree.Count; i++)
+            {
+                var parentStart = startOf(tree[i]);
+                if (parentStart == null) continue;
+                foreach (var e in all)
+                {
+                    if (e.ParentPid != tree[i] || e.Pid == tree[i] || tree.Contains(e.Pid)) continue;
+                    // a parent id can belong to a process that ended long ago: a real child started after its parent
+                    var childStart = startOf(e.Pid);
+                    if (childStart != null && childStart.Value >= parentStart.Value) tree.Add(e.Pid);
+                }
+            }
+            foreach (var id in tree)
+                try { using (var p = Process.GetProcessById(id)) p.Kill(); } catch { }
+        }
+
+        public struct ProcessEntryInfo { public int Pid, ParentPid; public string Exe; }
+
+        /// <summary>Windows: every running process with its parent id and exe name (a Toolhelp snapshot).</summary>
+        public static List<ProcessEntryInfo> Processes()
+        {
+            var list = new List<ProcessEntryInfo>();
+            if (!OS.IsWindows) return list;
+            var snap = CreateToolhelp32Snapshot(2 /* processes */, 0);
+            if (snap == IntPtr.Zero || snap == new IntPtr(-1)) return list;
             try
             {
-                var psi = new ProcessStartInfo("taskkill.exe", "/T /F /PID " + pid) { CreateNoWindow = true, UseShellExecute = false };
-                using (var p = Process.Start(psi)) p.WaitForExit(10000);
+                var e = new ProcessEntry { Size = (uint)Marshal.SizeOf(typeof(ProcessEntry)) };
+                for (bool more = Process32First(snap, ref e); more; more = Process32Next(snap, ref e))
+                    list.Add(new ProcessEntryInfo { Pid = (int)e.Pid, ParentPid = (int)e.ParentPid, Exe = e.Exe });
             }
-            catch { }
-            try { using (var p = Process.GetProcessById(pid)) p.Kill(); } catch { }
+            finally { CloseHandle(snap); }
+            return list;
         }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct ProcessEntry
+        {
+            public uint Size, Usage, Pid;
+            public IntPtr Heap;
+            public uint Module, Threads, ParentPid;
+            public int Priority;
+            public uint Flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Exe;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "Process32FirstW")] static extern bool Process32First(IntPtr snapshot, ref ProcessEntry e);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "Process32NextW")] static extern bool Process32Next(IntPtr snapshot, ref ProcessEntry e);
+
+        // ---------------- stopping a server without starting another program ----------------
+        // While Windows shuts down, a program started then fails with 0xc0000142 and shows an "Application Error" box
+        // (issue #5: "nginx -s quit", mysqladmin): these talk to the running server directly, the way those tools do.
+
+        /// <summary>
+        /// Windows: set the named event a server waits on, e.g. nginx "Global\ngx_quit_&lt;pid&gt;" or MySQL "mysqld&lt;pid&gt;_shutdown".
+        /// False when the process has no such event.
+        /// </summary>
+        public static bool SetNamedEvent(string name)
+        {
+            if (!OS.IsWindows) return false;
+            var h = OpenEvent(2 /* EVENT_MODIFY_STATE */, false, name);
+            if (h == IntPtr.Zero) return false;
+            try { return SetEvent(h); }
+            finally { CloseHandle(h); }
+        }
+
+        /// <summary>Windows: send a signal to a PostgreSQL server the way pg_ctl does (one byte into \\.\pipe\pgsignal_&lt;pid&gt;). SIGINT (2) = fast shutdown.</summary>
+        public static bool SendPgSignal(int pid, byte signal)
+        {
+            if (!OS.IsWindows) return false;
+            var reply = new byte[1];
+            int read;
+            try { return CallNamedPipe(@"\\.\pipe\pgsignal_" + pid, new[] { signal }, 1, reply, 1, out read, 3000); }
+            catch { return false; }
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "OpenEventW")] static extern IntPtr OpenEvent(uint access, bool inherit, string name);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetEvent(IntPtr h);
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "CallNamedPipeW")]
+        static extern bool CallNamedPipe(string name, byte[] inBuffer, int inSize, byte[] outBuffer, int outSize, out int read, int timeout);
 
         // ---------------- graceful stop with Ctrl+C ----------------
         [DllImport("kernel32.dll", SetLastError = true)] static extern bool AttachConsole(uint pid);

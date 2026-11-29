@@ -81,7 +81,15 @@ namespace Portly.Services
             {
                 // fast shutdown: active transactions are rolled back, data stays consistent
                 var t = SystemEnding ? 6 : 20; // Windows shutting down: do not keep it waiting
-                ProcessUtil.Run(Path.Combine(_bin, OS.Exe("pg_ctl")), "stop -D \"" + _data + "\" -m fast -w -t " + t, _bin, null, (t + 10) * 1000);
+                // Windows: send SIGINT (= fast) through the server's signal pipe, as pg_ctl does; pg_ctl as a new program fails
+                // while Windows shuts down (issue #5)
+                if (ProcessUtil.SendPgSignal(p.Id, 2))
+                {
+                    if (!p.WaitForExit(t * 1000)) StopProcess(p, false, 0);
+                    return;
+                }
+                if (!(OS.IsWindows && SystemEnding))
+                    ProcessUtil.Run(Path.Combine(_bin, OS.Exe("pg_ctl")), "stop -D \"" + _data + "\" -m fast -w -t " + t, _bin, null, (t + 10) * 1000);
                 if (!p.WaitForExit(SystemEnding ? 2000 : 10000)) StopProcess(p, false, 0);
             });
             _p = null;

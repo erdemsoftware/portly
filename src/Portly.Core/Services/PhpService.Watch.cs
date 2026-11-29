@@ -309,36 +309,12 @@ namespace Portly.Services
 
         static int NetPort(int v) { return ((v & 0xFF) << 8) | ((v >> 8) & 0xFF); }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct ProcessEntry
-        {
-            public uint Size, Usage, Pid;
-            public IntPtr Heap;
-            public uint Module, Threads, ParentPid;
-            public int Priority;
-            public uint Flags;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Exe;
-        }
-
-        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "Process32FirstW")] static extern bool First(IntPtr snapshot, ref ProcessEntry e);
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "Process32NextW")] static extern bool Next(IntPtr snapshot, ref ProcessEntry e);
-        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
-
         /// <summary>The php-cgi.exe children of the pool's parent process. The parent itself only keeps them running.</summary>
         public static List<int> Workers(int parent)
         {
-            var list = new List<int>();
-            var snap = CreateToolhelp32Snapshot(2 /* processes */, 0);
-            if (snap == IntPtr.Zero || snap == new IntPtr(-1)) return list;
-            try
-            {
-                var e = new ProcessEntry { Size = (uint)Marshal.SizeOf(typeof(ProcessEntry)) };
-                for (bool more = First(snap, ref e); more; more = Next(snap, ref e))
-                    if (e.ParentPid == parent && string.Equals(e.Exe, "php-cgi.exe", StringComparison.OrdinalIgnoreCase)) list.Add((int)e.Pid);
-            }
-            finally { CloseHandle(snap); }
-            return list;
+            return ProcessUtil.Processes()
+                .Where(e => e.ParentPid == parent && string.Equals(e.Exe, "php-cgi.exe", StringComparison.OrdinalIgnoreCase))
+                .Select(e => e.Pid).ToList();
         }
 
         [StructLayout(LayoutKind.Sequential)]

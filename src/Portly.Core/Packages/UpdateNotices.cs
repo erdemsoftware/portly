@@ -30,6 +30,8 @@ namespace Portly.Packages
     public static class UpdateNotices
     {
         public static List<UpdateNotice> Current = new List<UpdateNotice>();
+        /// <summary>Notices hidden by "Later" / "Hide updates" (they show again after <see cref="Settings.LaterDays"/> days, or at "Check for updates").</summary>
+        public static int Hidden;
         /// <summary>Types whose data folder needs a migration between branches.</summary>
         public static readonly string[] DataTypes = { "mysql", "mariadb", "postgresql", "mongodb", "tomcat" }; // Tomcat: web apps live per branch (data\tomcat\<branch>), 9 -> 10 also moves javax.* to jakarta.*
         /// <summary>Tags of builds that are not meant as the next stable step.</summary>
@@ -50,12 +52,14 @@ namespace Portly.Packages
         /// <summary>Rebuild Current from the local catalog and the installed folders.</summary>
         public static List<UpdateNotice> Recompute()
         {
-            if (!AppInfo.UpdatesSupported) { Current = new List<UpdateNotice>(); return Current; }
+            if (!AppInfo.UpdatesSupported) { Current = new List<UpdateNotice>(); Hidden = 0; return Current; }
             try
             {
                 var s = Settings.Current;
-                Current = Compute(Catalog.Available().ToList(), PackageTypes.Installed, PackageTypes.ActiveFolder,
-                    (t, v) => s.IsSkipped(t, v) || Settings.LaterThisSession.Contains(t + "/" + v));
+                var catalog = Catalog.Available().ToList();
+                Current = Compute(catalog, PackageTypes.Installed, PackageTypes.ActiveFolder,
+                    (t, v) => s.IsSkipped(t, v) || s.IsLater(t + "/" + v));
+                Hidden = Compute(catalog, PackageTypes.Installed, PackageTypes.ActiveFolder, (t, v) => s.IsSkipped(t, v)).Count - Current.Count;
             }
             catch (Exception ex) { Log.Warn("Update notices: " + ex.Message); }
             return Current;

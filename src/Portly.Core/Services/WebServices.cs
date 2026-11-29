@@ -200,8 +200,11 @@ namespace Portly.Services
             {
                 // macOS / Linux: SIGQUIT = graceful shutdown (the same as "nginx -s quit", without needing the pid file)
                 if (!OS.IsWindows) { if (!StopWithSignal(p, 3, 10000) && !StopWithSignal(p, 15, 5000)) StopProcess(p, false, 0); return; }
-                ProcessUtil.Run(Path.Combine(_dir, OS.Exe("nginx")), Args(" -s quit"), _dir, null, 10000);
-                if (!p.WaitForExit(5000)) StopProcess(p, false, 0);
+                // "nginx -s quit" only sets the event the master waits on: set it directly. A new nginx.exe fails while Windows
+                // shuts down (issue #5); then "stop" (close at once) instead of "quit" (let open requests finish).
+                if (!ProcessUtil.SetNamedEvent("Global\\ngx_" + (SystemEnding ? "stop" : "quit") + "_" + p.Id) && !SystemEnding)
+                    ProcessUtil.Run(Path.Combine(_dir, OS.Exe("nginx")), Args(" -s quit"), _dir, null, 10000);
+                if (!p.WaitForExit(SystemEnding ? 2000 : 5000)) StopProcess(p, false, 0);
             });
             _p = null;
             SetState(ServiceState.Stopped);

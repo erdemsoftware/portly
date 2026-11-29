@@ -28,6 +28,8 @@ namespace Portly.Desktop.Forms
         public Action<string> OpenPackages;
         /// <summary>Versions changed: refresh the service cards.</summary>
         public Action Changed;
+        /// <summary>The cards were drawn again (shown, hidden, changed): the header button follows.</summary>
+        public Action Rebuilt;
         bool _busy;
         readonly List<Button> _buttons = new List<Button>();
 
@@ -72,6 +74,14 @@ namespace Portly.Desktop.Forms
                     Ui.Button(I18n.T(patches.Count == 1 ? "notice.skip" : "notice.skipAll"), () => Dismiss(patches, true)));
             }
             IsVisible = Children.Count > 0;
+            if (Rebuilt != null) Rebuilt();
+        }
+
+        /// <summary>"Hide updates": every card goes away for <see cref="Settings.LaterDays"/> days ("Check for updates" brings them back).</summary>
+        public void HideAll()
+        {
+            if (_busy) return;
+            Dismiss(UpdateNotices.Current.ToList(), false);
         }
 
         TextBlock AddCard(string message, params Button[] buttons)
@@ -117,9 +127,9 @@ namespace Portly.Desktop.Forms
             foreach (var n in list)
             {
                 if (skip) Settings.Current.Skip(n.Type, n.Entry.Version);
-                else Settings.LaterThisSession.Add(n.Key);
+                else Settings.Current.Later(n.Key);
             }
-            if (skip) Settings.Current.Save();
+            Settings.Current.Save();
             Reload();
         }
 

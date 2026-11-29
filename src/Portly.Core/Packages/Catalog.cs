@@ -15,6 +15,8 @@ namespace Portly.Packages
         public string Version;
         public string Folder;
         public string Url;
+        /// <summary>A copy of the same file, tried when Url fails (Apache Lounge removes old builds; ours stay on GitHub).</summary>
+        public string Mirror = "";
         public string Sha256 = "";
         public string Subdir = "";
         public string Kind = "zip";        // zip | file | sfx (Windows), tar.gz | tar.xz (macOS, Linux)
@@ -143,6 +145,7 @@ namespace Portly.Packages
                     Version = p.Str("version"),
                     Folder = p.Str("folder"),
                     Url = p.Str("url"),
+                    Mirror = p.Str("mirror"),
                     Sha256 = p.Str("sha256"),
                     Subdir = p.Str("subdir"),
                     Kind = p.Str("kind", "zip"),

@@ -260,10 +260,14 @@ namespace Portly.Services
                 }
                 else
                 {
-                    var r = Tools.Database.Admin("shutdown", SystemEnding ? 6000 : 20000);
-                    // a wrong root password makes "shutdown" fail at once: do not wait the full 30 s then;
+                    // the server waits on a named event for a clean shutdown: MySQL 8 "mysqld<pid>_shutdown" (pid of the process
+                    // Portly started, the monitor), MariaDB and MySQL 5.x "MySQLShutdown<pid>". No root password needed, and no
+                    // new program: mysqladmin fails while Windows shuts down (issue #5). mysqladmin only for a server without them.
+                    bool ok = ProcessUtil.SetNamedEvent("mysqld" + p.Id + "_shutdown") || ProcessUtil.SetNamedEvent("MySQLShutdown" + p.Id);
+                    if (!ok && !SystemEnding) ok = Tools.Database.Admin("shutdown", 20000).Ok;
+                    // a failed request (wrong root password) ends at once: do not wait the full 30 s then;
                     // while Windows shuts down 8 s are enough for InnoDB, and Windows should not be kept waiting longer
-                    if (p.WaitForExit(r.Ok ? (SystemEnding ? 8000 : 30000) : 3000)) LastStopClean = r.Ok;
+                    if (p.WaitForExit(ok ? (SystemEnding ? 8000 : 30000) : 3000)) LastStopClean = ok;
                     else StopProcess(p, false, 0);
                 }
                 p.WaitForExit(SystemEnding ? 2000 : 10000);
@@ -332,9 +336,37 @@ namespace Portly.Services
             var p = _p;
             if (p == null || p.HasExited) { _p = null; SetState(ServiceState.Stopped); return; }
             SetState(ServiceState.Stopping);
-            await Task.Run(() => StopProcess(p, true, 5000));
+            await Task.Run(() =>
+            {
+                // Windows: the Redis builds ignore Ctrl+C, so they were ended and lost what was not saved yet (save 900 1).
+                // SHUTDOWN SAVE over its own port writes the data and exits, without starting a program (Windows shutdown).
+                if (OS.IsWindows && SendShutdown(Settings.Current.RedisPort) && p.WaitForExit(SystemEnding ? 4000 : 15000)) return;
+                StopProcess(p, true, 5000);
+            });
             _p = null;
             SetState(ServiceState.Stopped);
+        }
+
+        /// <summary>"SHUTDOWN SAVE" as an inline command; true when Redis took it (it closes the connection without an answer).</summary>
+        static bool SendShutdown(int port)
+        {
+            try
+            {
+                using (var c = new TcpClient())
+                {
+                    if (!c.ConnectAsync(IPAddress.Loopback, port).Wait(2000)) return false;
+                    var s = c.GetStream();
+                    s.ReadTimeout = 3000;
+                    var cmd = Encoding.ASCII.GetBytes("SHUTDOWN SAVE\r\n");
+                    s.Write(cmd, 0, cmd.Length);
+                    // an error ("-ERR ...") comes back as text; a shutdown just closes the connection
+                    var buf = new byte[256];
+                    int n;
+                    try { n = s.Read(buf, 0, buf.Length); } catch (IOException) { return true; }
+                    return n == 0 || buf[0] != (byte)'-';
+                }
+            }
+            catch { return false; }
         }
     }
 

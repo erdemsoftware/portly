@@ -78,12 +78,16 @@ namespace Portly.Desktop
             _updateTop.IsVisible = false;
             var hosts = HostsButton(true);
             hosts.MinHeight = 40;
-            var header = Ui.PageHeader(I18n.T("nav.services"), out _servicesSub, _startAll, choose, hosts, _updateTop);
+            // "Check for updates" / "Updates (3)" / "Hide updates": the new package versions are shown or hidden from here (issue #6)
+            _checkUpdates = Ui.Button(I18n.T("menu.checkUpdates"), async () => await OnCheckUpdatesClick(), null, "refresh");
+            _checkUpdates.MinHeight = 40;
+            _checkUpdates.IsVisible = AppInfo.UpdatesSupported;
+            var header = Ui.PageHeader(I18n.T("nav.services"), out _servicesSub, _startAll, choose, hosts, _checkUpdates, _updateTop);
             header.Margin = new Thickness(0, 0, 0, -10);
             page.Children.Add(header);
 
             // "PHP 8.6.0 is out" cards between the header and the services
-            _notices = new UpdateNoticeBar { ApplyVersionChange = ApplyVersionChange, OpenPackages = t => { var _ = OpenPackages(t); }, Changed = () => { RefreshVersions(); UpdateBanner(); } };
+            _notices = new UpdateNoticeBar { ApplyVersionChange = ApplyVersionChange, OpenPackages = t => { var _ = OpenPackages(t); }, Changed = () => { RefreshVersions(); UpdateBanner(); }, Rebuilt = UpdateCheckButton };
             page.Children.Add(_notices);
             page.Children.Add(new RootPasswordNotice());
 
@@ -305,6 +309,34 @@ namespace Portly.Desktop
         // =====================================================================
         // versions
         // =====================================================================
+        Button _checkUpdates;
+
+        /// <summary>Cards shown: "Hide updates". Hidden by "Later": "Updates (3)". Nothing new: "Check for updates".</summary>
+        void UpdateCheckButton()
+        {
+            if (_checkUpdates == null || _notices == null) return;
+            if (_notices.IsVisible)
+            {
+                _checkUpdates.Content = I18n.T("notice.hideAll");
+                Avalonia.Automation.AutomationProperties.SetName(_checkUpdates, I18n.T("notice.hideAll"));
+                ToolTip.SetTip(_checkUpdates, I18n.T("notice.hideTip", Settings.LaterDays));
+                return;
+            }
+            SetButton(_checkUpdates, UpdateNotices.Hidden > 0 ? I18n.T("notice.hiddenCount", UpdateNotices.Hidden) : I18n.T("menu.checkUpdates"), "refresh");
+            ToolTip.SetTip(_checkUpdates, null);
+        }
+
+        async Task OnCheckUpdatesClick()
+        {
+            if (_notices.IsVisible) { _notices.HideAll(); return; }
+            // everything hidden by "Later" shows again at once, then the servers are asked for news
+            Settings.Current.ClearLater();
+            Settings.Current.Save();
+            _notices.Reload();
+            await BackgroundChecks(true, true);
+            _notices.Reload();
+        }
+
         void FillVersions(Row row)
         {
             row.Filling = true;

@@ -124,6 +124,8 @@ namespace Portly.Desktop
                 if (imported.Missing.Count > 0) await OpenPackages(null, false, imported.Missing);
             }
             await r.Applying;
+            // a running database switches its engine only now, after the cards were built: show the new engine (issue #6)
+            RefreshVersions();
             if (imported != null) await ServiceManager.ReloadWebAsync();
         }
 

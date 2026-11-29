@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "edition": "legacy",
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "comment": "FROZEN catalog of Portly Legacy (Windows 7 / 8 / 8.1). Embedded in the exe, never downloaded. Only builds known to run on Windows 7 SP1 x64 (VC++ 2015-2022 runtime).",
   "vcredist": {
     "url": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
@@ -13,6 +13,8 @@
       "version": "2.4.57",
       "folder": "httpd-2.4.57-win64-VS16",
       "url": "https://www.apachelounge.com/download/VS16/binaries/httpd-2.4.57-win64-VS16.zip",
+      "mirror": "https://github.com/erdemsoftware/portly-builds/releases/download/apache-windows/httpd-2.4.57-win64-VS16.zip",
+      "sha256": "210b8d3610729b5da8b223ce914eaf5f553d77f8eee106b5804e6271c3ab15e2",
       "subdir": "Apache24",
       "vc": 20,
       "recommended": true,
@@ -20,9 +22,11 @@
     },
     {
       "type": "apache",
-      "version": "2.4.65",
-      "folder": "httpd-2.4.65-250724-Win64-VS17",
-      "url": "https://www.apachelounge.com/download/VS17/binaries/httpd-2.4.65-250724-Win64-VS17.zip",
+      "version": "2.4.66",
+      "folder": "httpd-2.4.66-251206-Win64-VS17",
+      "url": "https://www.apachelounge.com/download/VS17/binaries/httpd-2.4.66-251206-Win64-VS17.zip",
+      "mirror": "https://github.com/erdemsoftware/portly-builds/releases/download/apache-windows/httpd-2.4.66-251206-Win64-VS17.zip",
+      "sha256": "2cd1f349b6705e43e784e876a233eeb1a859fa6b8abc693a91f87b35a368f7f9",
       "subdir": "Apache24",
       "vc": 30,
       "note": "Windows 8.1 recommended",

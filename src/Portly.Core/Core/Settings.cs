@@ -106,7 +106,14 @@ namespace Portly.Core
         /// <summary>Database engine: "mysql" or "mariadb".</summary>
         public string DbEngine
         {
-            get { return _ini.Get("services", "DbEngine", "mysql").ToLowerInvariant() == "mariadb" ? "mariadb" : "mysql"; }
+            get
+            {
+                var v = _ini.Get("services", "DbEngine", "mysql").ToLowerInvariant() == "mariadb" ? "mariadb" : "mysql";
+                // only the other engine is installed (MariaDB alone, say): use it, or the card has nothing to start (issue #6)
+                var other = v == "mysql" ? "mariadb" : "mysql";
+                if (global::Portly.Packages.PackageTypes.Installed(v).Count == 0 && global::Portly.Packages.PackageTypes.Installed(other).Count > 0) return other;
+                return v;
+            }
             set { _ini.Set("services", "DbEngine", value); }
         }
         public int PostgresPort { get { return _ini.GetInt("services", "PostgresPort", 5432); } set { _ini.Set("services", "PostgresPort", value); } }
