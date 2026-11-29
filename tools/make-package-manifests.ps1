@@ -18,7 +18,7 @@ $base = "https://github.com/erdemsoftware/portly/releases/download/v$Version"
 function Hash([string]$file) { if (Test-Path $file) { (Get-FileHash $file -Algorithm SHA256).Hash } else { $null } }
 
 $setup = Join-Path $Dist "Portly-$Version-win10-11-setup.exe"
-$zip = Join-Path $Dist "Portly-$Version-win10-11.zip"
+$zip = Join-Path $Dist "Portly-$Version-windows-x64.zip"   # Portly 2 (1.x: -win10-11.zip)
 $setupHash = Hash $setup
 $zipHash = Hash $zip
 
@@ -39,7 +39,7 @@ if ($zipHash) {
     $scoopOut = Join-Path $Out 'scoop'
     New-Item -ItemType Directory -Force $scoopOut | Out-Null
     $text = Get-Content (Join-Path $root 'manifests\scoop\portly.json') -Raw -Encoding UTF8
-    $text = $text.Replace('{{VERSION}}', $Version).Replace('{{ZIP_URL}}', "$base/Portly-$Version-win10-11.zip").Replace('{{ZIP_SHA256}}', $zipHash.ToLower())
+    $text = $text.Replace('{{VERSION}}', $Version).Replace('{{ZIP_URL}}', "$base/Portly-$Version-windows-x64.zip").Replace('{{ZIP_SHA256}}', $zipHash.ToLower())
     [IO.File]::WriteAllText((Join-Path $scoopOut 'portly.json'), $text, (New-Object Text.UTF8Encoding($false)))
     Write-Host "  Scoop manifest: $scoopOut\portly.json" -ForegroundColor Green
 } else { Write-Host "  Scoop skipped: $zip not found" -ForegroundColor Yellow }

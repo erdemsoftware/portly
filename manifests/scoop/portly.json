@@ -29,11 +29,11 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/erdemsoftware/portly/releases/download/v$version/Portly-$version-win10-11.zip"
+                "url": "https://github.com/erdemsoftware/portly/releases/download/v$version/Portly-$version-windows-x64.zip"
             }
         },
         "hash": {
-            "url": "$baseurl/SHA256SUMS.txt"
+            "url": "$baseurl/SHA256SUMS"
         }
     }
 }
