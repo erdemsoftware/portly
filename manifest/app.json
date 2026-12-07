@@ -1,61 +1,61 @@
 {
-  "version": "2.0.2",
-  "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-windows-x64.zip",
-  "sha256": "46f047f7eb9feb57f86ae107754be1bc747c241f95cb25805e8c939b6e13ea60",
+  "version": "2.0.3",
+  "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-windows-x64.zip",
+  "sha256": "f1560f6d954748d075fede8756e914df2f35c820f992c4b49c71fe395d587cf6",
   "assets": {
     "windows-x64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-windows-x64.zip",
-      "sha256": "46f047f7eb9feb57f86ae107754be1bc747c241f95cb25805e8c939b6e13ea60",
-      "size": 45884712
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-windows-x64.zip",
+      "sha256": "f1560f6d954748d075fede8756e914df2f35c820f992c4b49c71fe395d587cf6",
+      "size": 45896867
     },
     "macos-arm64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-macos-arm64.zip",
-      "sha256": "bfda502c163b6db8fc37cc57d237562f7bc5e3e60e634ffea051b22093afd576",
-      "size": 44483207
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-macos-arm64.zip",
+      "sha256": "3cda0e3ec202ffe8037077cec79585ef2544966e917475c5e576a62d8b8a957e",
+      "size": 44499544
     },
     "macos-x64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-macos-x64.zip",
-      "sha256": "eb1ed6d15f40c523f661be0548b4ec3e8b7e0263c367a030dd10b807bb900bd1",
-      "size": 46463019
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-macos-x64.zip",
+      "sha256": "ae194d6e669430e04acd98db9ab129fc1ce8ca49c80b74474f9bb419648ba307",
+      "size": 46475991
     },
     "linux-x64": {
       "tarball": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.tar.gz",
-        "sha256": "4fd07e707ae0ace7ec1aeb4e627594434959297c445113ba8b092822c0d3ec01",
-        "size": 43565414
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-x64.tar.gz",
+        "sha256": "69be7d3a26f547ffb6dbf49c98232c50ac8341feebe0095569016a98094473e4",
+        "size": 43574129
       },
       "appimage": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.AppImage",
-        "sha256": "c3028798c8080104ad65f0c9585c1ee9928752ea405bc8550475ec10ede3d173",
-        "size": 44075512
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-x64.AppImage",
+        "sha256": "c225f0c1c1abbac2bf6276225cb7198994791b1fff1160525bf6da967f4c025d",
+        "size": 44091896
       },
       "deb": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-x64.deb",
-        "sha256": "7612530a7661501a4958e47a798fa5a083d70b6848e9f59c51a04b61e6917ab1",
-        "size": 42397918
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-x64.deb",
+        "sha256": "432e753acdbdd45f35b0e567bddd4c9c1f1ea1c3a21182afbf8927b861c867ba",
+        "size": 42410842
       }
     },
     "linux-arm64": {
       "tarball": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.tar.gz",
-        "sha256": "a4238fd3cf891b1c48e83ac6ac37bafb24b63bc1bbe8413c448aac7c15e8064d",
-        "size": 41431195
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-arm64.tar.gz",
+        "sha256": "12712e467e72bac6a072aac77a2a5a2bb1d265ceab54f82d21f48428ec8e6985",
+        "size": 41447535
       },
       "appimage": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.AppImage",
-        "sha256": "1910b7cbe6df7edf5111228bda8c140f69ca332551c91edd0927108fc5783e84",
-        "size": 41945608
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-arm64.AppImage",
+        "sha256": "811e8439476c744b46e2c935541cdca0474199cf4014549b6dcf4b22353194a8",
+        "size": 41957896
       },
       "deb": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.2/Portly-2.0.2-linux-arm64.deb",
-        "sha256": "79a70a34f13fd1f0fe6b7f9cf7fb2fa934731ef95e15c288912531965814277b",
-        "size": 40296712
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.3/Portly-2.0.3-linux-arm64.deb",
+        "sha256": "5675e1937da4fa181dde6d2e7fe4119301a3c0874fc443e27ebfd90e12cf5fb4",
+        "size": 40301930
       }
     }
   },
   "notes": {
-    "tr": "Portly 2: Windows 10 / 11 için yeni uygulama; artık macOS ve Linux'ta da. Paketleriniz, veritabanlarınız, projeleriniz ve ayarlarınız olduğu gibi kalır. Düzeltmeler: Servisler açıkken Windows kapanması (engelleyen uygulama ve hata penceresi yok), Redis durdurulurken verisini koruyor, Apache indirmesi (kritik güvenlik düzeltmeli Apache 2.4.71), MySQL / MariaDB geçişi; güncelleme bildirimleri 30 gün gizlenebiliyor.",
-    "en": "Portly 2: a new app for Windows 10 / 11, now also on macOS and Linux. Your packages, databases, projects and settings stay as they are. Fixed: shutting Windows down while services run (no blocking apps, no error boxes), Redis keeps its data when stopped, Apache downloads (Apache 2.4.71 with a critical security fix), MySQL / MariaDB engine switch, and update notices can be hidden for 30 days."
+    "tr": "Yeni: Paketlerden bilerek dosya siliyorsanız Ayarlar'da \"Paket dosyalarını her açılışta denetle\"yi kapatın ya da Paketleri doğrula penceresinde \"Böyle kalsın\"ı kullanın; yalnız yeni değişiklikler bildirilir. Bağış penceresinde GitHub Sponsors ilk sırada, kripto adresleri katlanabilir bölümde. Düzeltme: Windows'ta paket dosya listesi yeniden yazılamıyordu.",
+    "en": "New: if you remove files from packages on purpose, turn off \"Check the package files at every start\" in Settings, or use \"Keep as is\" in Verify packages so only new changes are reported. The donate window now lists GitHub Sponsors first, with crypto in a collapsed section. Fixed: the package file list could not be rewritten on Windows."
   },
   "donateUrl": ""
 }
