@@ -49,6 +49,29 @@ namespace Portly.CoreTests
                 Check("engine: back to the stored choice when MariaDB is gone", s.DbEngine == (engine == "mariadb" ? "mariadb" : "mysql"));
             }
 
+            // ---- #7: packages made smaller on purpose ----
+            Check("package check: on by default", s.CheckPackageFiles);
+            var pkg = Path.Combine(Paths.Tmp, "integrity-test", "demo-1.0.0");
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(pkg, "bin"));
+                Directory.CreateDirectory(Path.Combine(pkg, "docs"));
+                foreach (var f in new[] { "bin/demo.exe", "bin/keep.dll", "bin/extra.dll", "docs/manual.txt" })
+                    File.WriteAllText(Path.Combine(pkg, f), "content of " + f);
+                Integrity.Record(pkg);
+                File.Delete(Path.Combine(pkg, "bin", "extra.dll"));
+                Directory.Delete(Path.Combine(pkg, "docs"), true);
+                var found = Integrity.Check(pkg, false);
+                Check("keep as is: files removed on purpose are reported first", found != null && found.Count == 2, found == null ? "no list" : string.Join(", ", found.Missing));
+                Integrity.Accept(found);
+                var after = Integrity.Check(pkg, false);
+                Check("keep as is: nothing is reported after accepting", after != null && after.Count == 0);
+                File.Delete(Path.Combine(pkg, "bin", "keep.dll"));
+                var later = Integrity.Check(pkg, true);
+                Check("keep as is: a file removed later is still found", later != null && later.Missing.Count == 1 && later.Missing[0].EndsWith("keep.dll"), later == null ? "no list" : string.Join(", ", later.Missing));
+            }
+            finally { try { Directory.Delete(Path.GetDirectoryName(pkg), true); } catch { } }
+
             if (!OS.IsWindows) return;
 
             // ---- #5: stopping without starting another program (a new program fails while Windows shuts down) ----

@@ -140,6 +140,7 @@ Windows 版のリリースは、GitHub Actions によってこのリポジトリ
 
 Portly は無料であり、今後も無料であり続けます。広告、有料プラン、トラッキングはありません。時間の節約に役立ったなら、開発を支援できます。
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - カード: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - 暗号資産（TRC-20、BEP-20、Polygon、Solana、Ethereum 上の USDT）: アプリ内で メニュー > 寄付

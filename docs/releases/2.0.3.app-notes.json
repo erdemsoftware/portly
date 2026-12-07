@@ -1,0 +1,4 @@
+{
+  "en": "New: if you remove files from packages on purpose, turn off \"Check the package files at every start\" in Settings, or use \"Keep as is\" in Verify packages so only new changes are reported. The donate window now lists GitHub Sponsors first, with crypto in a collapsed section. Fixed: the package file list could not be rewritten on Windows.",
+  "tr": "Yeni: Paketlerden bilerek dosya siliyorsanız Ayarlar'da \"Paket dosyalarını her açılışta denetle\"yi kapatın ya da Paketleri doğrula penceresinde \"Böyle kalsın\"ı kullanın; yalnız yeni değişiklikler bildirilir. Bağış penceresinde GitHub Sponsors ilk sırada, kripto adresleri katlanabilir bölümde. Düzeltme: Windows'ta paket dosya listesi yeniden yazılamıyordu."
+}

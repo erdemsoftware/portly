@@ -140,6 +140,7 @@ Ekip rolleri:
 
 Portly ücretsizdir ve öyle kalacak: reklam yok, ücretli sürüm yok, izleme yok. İşinizi kolaylaştırdıysa geliştirmeye destek olabilirsiniz.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - Kart: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - Kripto (USDT: TRC-20, BEP-20, Polygon, Solana, Ethereum): uygulamada Menü > Bağış

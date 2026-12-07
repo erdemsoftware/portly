@@ -140,6 +140,7 @@ Funções da equipe:
 
 O Portly é gratuito e continuará sendo: sem anúncios, sem planos pagos, sem rastreamento. Se ele economiza seu tempo, você pode apoiar o seu desenvolvimento.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - Cartão: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - Cripto (USDT nas redes TRC-20, BEP-20, Polygon, Solana, Ethereum): no aplicativo, Menu > Doar

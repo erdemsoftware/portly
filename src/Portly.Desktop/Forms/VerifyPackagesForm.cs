@@ -25,7 +25,7 @@ namespace Portly.Desktop.Forms
         readonly TextBox _out;
         readonly TextBlock _summary;
         readonly ProgressBar _progress;
-        readonly Button _full, _repair, _exclude, _history, _scan, _close;
+        readonly Button _full, _repair, _keep, _exclude, _history, _scan, _close;
         List<IntegrityProblem> _problems = new List<IntegrityProblem>();
         CancellationTokenSource _cts;
         bool _busy;
@@ -57,12 +57,15 @@ namespace Portly.Desktop.Forms
             _progress = new ProgressBar { Height = 6, IsIndeterminate = true, IsVisible = false };
             _full = Ui.Button(I18n.T("verify.full"), async () => await FullCheck(), "primary");
             _repair = Ui.Button(I18n.T("verify.repair"), async () => await Repair(), null, "update");
+            // the files were removed on purpose (a smaller package, issue #7): remember this state instead of repairing
+            _keep = Ui.Button(I18n.T("verify.keep"), async () => await Keep());
+            ToolTip.SetTip(_keep, I18n.T("verify.keepTip"));
             _exclude = Ui.Button(I18n.T("verify.exclude"), async () => await AddExclusion());
             _history = Ui.Button(I18n.T("verify.history"), async () => await ShowHistory());
             _scan = Ui.Button(I18n.T("verify.scan"), async () => await Scan());
             _close = Ui.Button(I18n.T("common.close"), () => { if (_busy) { if (_cts != null) _cts.Cancel(); } else Close(); });
             var row = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 8 };
-            foreach (var b in new[] { _full, _repair, _exclude, _history, _scan, _close }) row.Children.Add(b);
+            foreach (var b in new[] { _full, _repair, _keep, _exclude, _history, _scan, _close }) row.Children.Add(b);
             // Windows Defender features
             _exclude.IsVisible = OS.IsWindows;
             _scan.IsVisible = OS.IsWindows && Antivirus.MpCmdRun != null && OsInfo.IsWin10OrLater;
@@ -106,7 +109,7 @@ namespace Portly.Desktop.Forms
         void UpdateButtons()
         {
             _full.IsEnabled = _history.IsEnabled = _scan.IsEnabled = _exclude.IsEnabled = !_busy;
-            _repair.IsEnabled = !_busy && _problems.Count > 0;
+            _repair.IsEnabled = _keep.IsEnabled = !_busy && _problems.Count > 0;
             _close.Content = _busy ? I18n.T("common.cancel") : I18n.T("common.close");
             _progress.IsVisible = _busy;
         }
@@ -169,6 +172,25 @@ namespace Portly.Desktop.Forms
             if (still.Count == 0) { _summary.Text = I18n.T("verify.repairedAll"); _summary.Foreground = Ui.Green; }
             if (failed.Count > 0) await Dialogs.Warning(this, string.Join("\n", failed));
             else if (still.Count > 0) await Dialogs.Warning(this, I18n.T("verify.stillMissing"));
+            _busy = false; UpdateButtons();
+        }
+
+        /// <summary>"Keep as is": the current files of every listed version become its new file list.</summary>
+        async Task Keep()
+        {
+            if (_problems.Count == 0) return;
+            var names = string.Join(", ", _problems.Select(p => p.Title));
+            if (!await Dialogs.Confirm(this, I18n.T("verify.keepConfirm", names))) return;
+            _busy = true; UpdateButtons();
+            try
+            {
+                var done = _problems.ToList();
+                await Task.Run(() => { foreach (var p in done) Integrity.Accept(p); });
+                var still = await Task.Run(() => done.Select(p => Integrity.Check(p.Dir, false)).Where(p => p != null && p.Count > 0).ToList());
+                ShowProblems(still, -1, 0);
+                if (still.Count == 0) { _summary.Text = I18n.T("verify.kept", names); _summary.Foreground = Ui.Green; }
+            }
+            catch (Exception ex) { await Dialogs.Warning(this, ex.Message); }
             _busy = false; UpdateButtons();
         }
 

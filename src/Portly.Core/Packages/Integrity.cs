@@ -58,6 +58,8 @@ namespace Portly.Packages
                     sb.Append(rel).Append('|').Append(info.Length).Append('|').Append(hash).Append("\r\n");
                 }
                 var target = Path.Combine(dir, ListFile);
+                // Windows refuses to overwrite a hidden file (UnauthorizedAccessException): "Keep as is" writes the list again
+                if (File.Exists(target)) try { File.SetAttributes(target, FileAttributes.Normal); } catch { }
                 File.WriteAllText(target, sb.ToString(), new UTF8Encoding(false));
                 try { File.SetAttributes(target, FileAttributes.Hidden); } catch { }
             }
@@ -65,6 +67,17 @@ namespace Portly.Packages
         }
 
         public static bool HasList(string dir) { return File.Exists(Path.Combine(dir, ListFile)); }
+
+        /// <summary>
+        /// "I removed these files on purpose": the folder as it is now becomes the new list, so the files removed on purpose
+        /// are no longer reported, while anything removed or changed later still is (issue #7).
+        /// </summary>
+        public static void Accept(IntegrityProblem p)
+        {
+            if (p == null || string.IsNullOrEmpty(p.Dir) || !Directory.Exists(p.Dir)) return;
+            Record(p.Dir);
+            Log.Info(I18n.T("verify.keptLog", p.Title, p.Count));
+        }
 
         /// <summary>
         /// Compare a folder with its list. quick = only .exe/.dll, existence + size (milliseconds);

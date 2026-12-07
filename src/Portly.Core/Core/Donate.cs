@@ -14,6 +14,8 @@ namespace Portly.Core
         public string Name;
         public string Value;  // url or address / IBAN
         public string Note;
+        /// <summary>"crypto": shown in the collapsed Cryptocurrency section; "" = on top (cards, links).</summary>
+        public string Group = "";
     }
 
     /// <summary>
@@ -66,6 +68,7 @@ namespace Portly.Core
                         Name = m.Str("name"),
                         Value = value.Trim(),
                         Note = note == null ? "" : note.Str(I18n.Code, note.Str("en")),
+                        Group = m.Str("group").Trim().ToLowerInvariant(),
                     });
                 }
                 return list;

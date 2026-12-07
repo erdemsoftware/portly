@@ -140,6 +140,7 @@ Portly меняет системные настройки только с зап
 
 Portly бесплатен и останется бесплатным: без рекламы, платных тарифов и отслеживания. Если он экономит ваше время, вы можете поддержать его развитие.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - Карта: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - Криптовалюта (USDT в сетях TRC-20, BEP-20, Polygon, Solana, Ethereum): в приложении, Меню > Donate

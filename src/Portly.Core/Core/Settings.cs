@@ -76,6 +76,8 @@ namespace Portly.Core
         public bool StartServicesOnLaunch { get { return _ini.GetBool("general", "StartServicesOnLaunch", false); } set { _ini.Set("general", "StartServicesOnLaunch", value); } }
         public bool CloseToTray { get { return _ini.GetBool("general", "CloseToTray", true); } set { _ini.Set("general", "CloseToTray", value); } }
         public bool CheckUpdates { get { return _ini.GetBool("general", "CheckUpdates", true); } set { _ini.Set("general", "CheckUpdates", value); } }
+        /// <summary>Quick check of the active packages at every start (files removed by antivirus software). Off: only Tools > Verify packages (issue #7).</summary>
+        public bool CheckPackageFiles { get { return _ini.GetBool("general", "CheckPackageFiles", true); } set { _ini.Set("general", "CheckPackageFiles", value); } }
         public bool AddToPath { get { return _ini.GetBool("general", "AddToPath", false); } set { _ini.Set("general", "AddToPath", value); } }
         /// <summary>"system", "light" or "dark".</summary>
         public string Theme { get { var v = _ini.Get("general", "Theme", "system"); return v == "light" || v == "dark" ? v : "system"; } set { _ini.Set("general", "Theme", value); } }

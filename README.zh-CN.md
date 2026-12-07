@@ -140,6 +140,7 @@ Windows 版本由 GitHub Actions 从本仓库构建。已申请通过 SignPath F
 
 Portly 免费，并将始终保持免费：无广告、无付费版本、无追踪。如果它为你节省了时间，你可以支持其开发。
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - 银行卡：**[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID：**50018297**
 - 加密货币(USDT，支持 TRC-20、BEP-20、Polygon、Solana、Ethereum)：在应用中，菜单 > 捐助

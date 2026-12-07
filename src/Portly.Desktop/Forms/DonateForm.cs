@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -17,7 +18,7 @@ namespace Portly.Desktop.Forms
 
         public DonateForm() : this(Donate.Load()) { }
 
-        DonateForm(List<DonateMethod> methods) : base(I18n.T("donate.title"), 580)
+        internal DonateForm(List<DonateMethod> methods, bool cryptoOpen = false) : base(I18n.T("donate.title"), 580)
         {
             var head = Ui.Row(new Glyph { Name_ = "heart", Color = Ui.Heart, Width = 30, Height = 30 }, Ui.Label(I18n.T("donate.title"), "title"));
             head.Spacing = 10;
@@ -33,8 +34,30 @@ namespace Portly.Desktop.Forms
             }
             else
             {
+                // card and link methods on top; crypto addresses in a section that starts closed (most people pay by card)
                 var list = Ui.Column(8);
-                foreach (var m in methods) list.Children.Add(MethodCard(m));
+                foreach (var m in methods.Where(x => x.Group != "crypto")) list.Children.Add(MethodCard(m));
+                var crypto = methods.Where(x => x.Group == "crypto").ToList();
+                if (crypto.Count > 0)
+                {
+                    var inner = Ui.Column(8);
+                    foreach (var m in crypto) inner.Children.Add(MethodCard(m));
+                    var expander = new Expander
+                    {
+                        Header = Ui.Label(I18n.T("donate.crypto") + " (" + crypto.Count + ")", "bold"),
+                        Content = inner,
+                        IsExpanded = cryptoOpen,
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                    };
+                    // a plain row like the rest of the window, not Fluent's grey box: no fill, no frame, cards without an indent
+                    foreach (var key in new[] { "ExpanderHeaderBackground", "ExpanderHeaderBackgroundPointerOver", "ExpanderHeaderBackgroundPressed",
+                                                "ExpanderHeaderBorderBrush", "ExpanderHeaderBorderBrushPointerOver", "ExpanderHeaderBorderBrushPressed",
+                                                "ExpanderContentBackground", "ExpanderContentBorderBrush" })
+                        expander.Resources[key] = Brushes.Transparent;
+                    expander.Resources["ExpanderContentPadding"] = new Thickness(0, 4, 0, 0);
+                    list.Children.Add(expander);
+                }
                 Body.Children.Add(new ScrollViewer { Content = list, MaxHeight = 470, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto });
             }
             Buttons.Children.Add(Ui.Button(I18n.T("common.close"), () => Close()));
@@ -67,15 +90,13 @@ namespace Portly.Desktop.Forms
             return Ui.Card(grid, new Thickness(16, 12));
         }
 
-        public static Window Preview()
-        {
-            return new DonateForm(new List<DonateMethod>
-            {
-                new DonateMethod { Kind = "link", Name = "Buy Me a Coffee", Note = "Card or PayPal, one time or monthly", Value = AppInfo.DonateUrl },
-                new DonateMethod { Kind = "link", Name = "GitHub Sponsors", Note = "Monthly support through GitHub", Value = "https://github.com/sponsors/erdemsoftware" },
-                new DonateMethod { Kind = "copy", Name = "Bitcoin (BTC)", Note = "Send only BTC to this address", Value = "bc1qexampleexampleexampleexampleexample0" },
-                new DonateMethod { Kind = "copy", Name = "IBAN (TRY)", Note = "Erdem Software", Value = "TR00 0000 0000 0000 0000 0000 00" },
-            });
-        }
+        /// <summary>The real list (embedded donate.json), crypto section closed as users first see it.</summary>
+        public static Window Preview() { return new DonateForm(Donate.Load()); }
+    }
+
+    /// <summary>Screenshot helper (Portly --screenshot ... --dialog DonateFormCryptoOpen): the same window with the crypto section open.</summary>
+    public static class DonateFormCryptoOpen
+    {
+        public static Window Preview() { return new DonateForm(Donate.Load(), true); }
     }
 }

@@ -140,6 +140,7 @@ Windows 릴리스는 GitHub Actions가 이 저장소에서 빌드합니다. Sign
 
 Portly는 무료이며 계속 무료로 제공됩니다: 광고 없음, 유료 등급 없음, 추적 없음. 시간을 절약해 주었다면 개발을 후원할 수 있습니다.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - 카드: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - 암호화폐 (TRC-20, BEP-20, Polygon, Solana, Ethereum의 USDT): 앱에서 메뉴 > Donate

@@ -140,6 +140,7 @@ Peran tim:
 
 Portly gratis dan akan tetap gratis: tanpa iklan, tanpa paket berbayar, tanpa pelacakan. Jika Portly menghemat waktu Anda, Anda dapat mendukung pengembangannya.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - Kartu: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - Kripto (USDT di TRC-20, BEP-20, Polygon, Solana, Ethereum): di dalam aplikasi, Menu > Donate

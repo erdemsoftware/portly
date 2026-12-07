@@ -140,6 +140,7 @@ dotnet run --project tests\Portly.SmokeTest -c Release        # end-to-end test 
 
 Portly مجاني وسيبقى مجانياً: بلا إعلانات، ولا باقات مدفوعة، ولا تتبّع. إن وفّر لك وقتاً، يمكنك دعم تطويره.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - بطاقة: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - معرّف Binance Pay: **50018297**
 - عملات رقمية (USDT على TRC-20 وBEP-20 وPolygon وSolana وEthereum): داخل التطبيق: القائمة > التبرع

@@ -41,7 +41,7 @@ namespace Portly.Desktop.Forms
         TextBox _docRoot, _tld, _hostTemplate, _excluded;
         CheckBox _legacySql, _runAsService;
         readonly Dictionary<string, CheckBox> _features = new Dictionary<string, CheckBox>();
-        CheckBox _autoVhosts, _ssl, _runAtStartup, _startMin, _startServices, _closeToTray, _addToPath, _checkUpdates, _allowLan;
+        CheckBox _autoVhosts, _ssl, _runAtStartup, _startMin, _startServices, _closeToTray, _addToPath, _checkUpdates, _checkPackages, _allowLan;
         RadioButton _apache, _nginx, _caddy;
         NumericUpDown _http, _https, _mysql, _redis, _mailWeb, _mailSmtp, _phpPort, _phpChildren;
         readonly StackPanel _stack = new StackPanel { Spacing = 0 };
@@ -116,6 +116,8 @@ namespace Portly.Desktop.Forms
             }
             _checkUpdates = Check(AppInfo.UpdatesSupported ? I18n.T("settings.checkUpdates") : I18n.T("settings.noUpdatesLegacy"), AppInfo.UpdatesSupported && s.CheckUpdates, g);
             _checkUpdates.IsEnabled = AppInfo.UpdatesSupported;
+            _checkPackages = Check(I18n.T("settings.checkPackages"), s.CheckPackageFiles, g);
+            ToolTip.SetTip(_checkPackages, I18n.T("settings.checkPackagesTip"));
             _proxy = new ProxySettingsPanel();
             FormKit.AddRow(g, I18n.T("proxy.title"), _proxy);
             _proxy.VerticalAlignment = VerticalAlignment.Top;
@@ -422,6 +424,7 @@ namespace Portly.Desktop.Forms
                 s.AddToPath = _addToPath.IsChecked == true;
             }
             if (AppInfo.UpdatesSupported) s.CheckUpdates = _checkUpdates.IsChecked == true;
+            s.CheckPackageFiles = _checkPackages.IsChecked == true;
             _proxy.Save(s);
             s.HttpPort = Num(_http);
             s.HttpsPort = Num(_https);

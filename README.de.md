@@ -140,6 +140,7 @@ Teamrollen:
 
 Portly ist kostenlos und bleibt kostenlos: keine Werbung, keine kostenpflichtigen Stufen, kein Tracking. Wenn es dir Zeit spart, kannst du seine Entwicklung unterstützen.
 
+- **[GitHub Sponsors](https://github.com/sponsors/erdemsoftware)**
 - Karte: **[Buy Me a Coffee](https://buymeacoffee.com/erdemsoftware)**
 - Binance Pay ID: **50018297**
 - Krypto (USDT auf TRC-20, BEP-20, Polygon, Solana, Ethereum): in der App, Menü > Spenden

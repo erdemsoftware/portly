@@ -178,6 +178,8 @@ namespace Portly.Desktop
         /// <summary>Start-up: are the .exe/.dll files of the active versions still there? (existence + size only, fast)</summary>
         async Task QuickIntegrityCheck()
         {
+            // switched off in Settings (files removed on purpose, issue #7): only Tools > Verify packages checks then
+            if (!Settings.Current.CheckPackageFiles) return;
             List<IntegrityProblem> problems;
             try { problems = await Task.Run(() => Integrity.QuickCheckActive()); } catch { return; }
             if (problems.Count == 0) return;
