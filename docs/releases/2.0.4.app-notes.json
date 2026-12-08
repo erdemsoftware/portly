@@ -1,0 +1,4 @@
+{
+  "en": "Fixed: MySQL 8 binary logs are turned off and the old binlog files (they could fill several GB) are removed once; your databases are not touched. New installs start with MariaDB 11.8 LTS where available, like most hosting servers. Existing installs keep their database.",
+  "tr": "Düzeltme: MySQL 8 binary log kapatıldı, eski binlog dosyaları (birkaç GB tutabiliyordu) bir kez siliniyor; veritabanlarınıza dokunulmuyor. Yeni kurulumlar, hosting sunucularının çoğu gibi MariaDB 11.8 LTS ile başlıyor. Mevcut kurulumlar kendi veritabanında kalır."
+}

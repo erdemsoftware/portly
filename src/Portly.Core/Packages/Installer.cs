@@ -99,6 +99,12 @@ namespace Portly.Packages
                 Settings.Current.SetVersion(e.Type, e.Folder);
                 Settings.Current.Save();
             }
+            if (e.Type == "mysql" || e.Type == "mariadb")
+            {
+                // the engine is a saved choice from the first database on: installing the other one later switches nothing
+                Settings.Current.RememberDbEngine(e.Type);
+                Settings.Current.Save();
+            }
             Log.Info(I18n.T("log.installed", e.TypeName + " " + e.Version));
             Report(progress, "done", 100, 0);
         }

@@ -49,7 +49,7 @@ namespace Portly.UI
 
             // 1. packages
             var installed = PackageTypes.All.Where(x => PackageTypes.Installed(x.Id).Count > 0).Select(x => x.Name).ToList();
-            var pkText = installed.Count == 0 ? I18n.T("welcome.packagesNone") : I18n.T("welcome.packagesSome", string.Join(", ", installed));
+            var pkText = installed.Count == 0 ? I18n.T("welcome.packagesNone", "MySQL") : I18n.T("welcome.packagesSome", string.Join(", ", installed));
             t.Controls.Add(Step("1", I18n.T("welcome.packagesTitle"), pkText, installed.Count == 0,
                 Ui.Button(installed.Count == 0 ? I18n.T("welcome.installRecommended") : I18n.T("main.packages"), (s, e) => Done(WelcomeAction.Packages), installed.Count == 0, "box")));
 

@@ -49,7 +49,7 @@ namespace Portly.Desktop.Forms
             // 1. packages
             var installed = PackageTypes.All.Where(x => PackageTypes.Installed(x.Id).Count > 0).Select(x => x.Name).ToList();
             if (preview) installed = new List<string> { "Apache", "PHP", "MySQL" };
-            var pkText = installed.Count == 0 ? I18n.T("welcome.packagesNone") : I18n.T("welcome.packagesSome", string.Join(", ", installed));
+            var pkText = installed.Count == 0 ? I18n.T("welcome.packagesNone", global::Portly.Packages.PackageTypes.Get(PackagesForm.FirstRunDatabase).Name) : I18n.T("welcome.packagesSome", string.Join(", ", installed));
             Body.Children.Add(Step("1", I18n.T("welcome.packagesTitle"), pkText, installed.Count == 0, null,
                 Ui.Button(installed.Count == 0 ? I18n.T("welcome.installRecommended") : I18n.T("main.packages"), () => Done(WelcomeAction.Packages), installed.Count == 0 ? "primary" : null, "box")));
 

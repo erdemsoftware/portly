@@ -148,6 +148,26 @@ namespace Portly.CoreTests
                     Check("my.cnf: socket path short enough", MySqlService.SocketFile.Length < 104, MySqlService.SocketFile);
                 }
                 else Check("my.ini (Windows): written as before", MySqlService.ConfFile.EndsWith("my.ini") && !cnf.Contains("socket="));
+
+                // ---- binary logs: off for MySQL 8+, the old ones are removed before the start, nothing else is touched
+                Check("my.cnf: binary logs off (MySQL 8+)", Regex.IsMatch(cnf, @"^skip-log-bin\s*$", RegexOptions.Multiline) && cnf.Contains("mysqlx=OFF"));
+                var binData = Path.Combine(Paths.Tmp, "binlog-test");
+                try
+                {
+                    Directory.CreateDirectory(Path.Combine(binData, "shop"));
+                    foreach (var f in new[] { "binlog.000001", "binlog.000002", "binlog.index", "ibdata1", "binlog.notes.txt", Path.Combine("shop", "orders.ibd") })
+                        File.WriteAllText(Path.Combine(binData, f), "x");
+                    MySqlService.RemoveBinaryLogs(binData);
+                    var left = Directory.GetFiles(binData, "*", SearchOption.AllDirectories).Select(f => f.Substring(binData.Length + 1)).OrderBy(x => x).ToList();
+                    Check("binary logs: old ones removed, data and other files kept",
+                        left.SequenceEqual(new[] { "binlog.notes.txt", "ibdata1", Path.Combine("shop", "orders.ibd") }), string.Join(", ", left));
+                    // a config without skip-log-bin (a user's own template): the logs stay
+                    File.WriteAllText(Path.Combine(binData, "binlog.000003"), "x");
+                    File.WriteAllText(MySqlService.ConfFile, cnf.Replace("skip-log-bin", ""));
+                    MySqlService.RemoveBinaryLogs(binData);
+                    Check("binary logs: kept while the config does not turn them off", File.Exists(Path.Combine(binData, "binlog.000003")));
+                }
+                finally { try { Directory.Delete(binData, true); } catch { } }
             }
             finally
             {

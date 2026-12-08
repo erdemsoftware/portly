@@ -49,7 +49,13 @@ namespace Portly.Desktop.Forms
         }
 
         const string Columns = "34,120,100,1.1*,1.5*";
-        static readonly string[] FirstRunTypes = { "apache", "php", "mysql", "phpmyadmin", "composer", "mailpit", "mailhog" };
+        static readonly string[] FirstRunTypes = { "apache", "php", "phpmyadmin", "composer", "mailpit", "mailhog" };
+
+        /// <summary>
+        /// The database of the welcome set: MariaDB where the catalog offers it (Windows, Linux x64), as on most hosting
+        /// servers; MySQL elsewhere (macOS, Linux arm64 have no MariaDB build).
+        /// </summary>
+        internal static string FirstRunDatabase { get { return Catalog.ForType("mariadb").Any() ? "mariadb" : "mysql"; } }
 
         readonly bool _firstRun;
         readonly bool _preview;
@@ -343,8 +349,11 @@ namespace Portly.Desktop.Forms
             {
                 var r = l.Row;
                 if (l.Check == null || r.Installed || r.Entry == null || !r.Entry.Recommended) continue;
-                if (!FirstRunTypes.Contains(r.Type)) continue;
+                bool db = r.Type == "mysql" || r.Type == "mariadb";
+                if (!FirstRunTypes.Contains(r.Type) && !(db && r.Type == FirstRunDatabase)) continue;
                 if (!_preview && PackageTypes.Installed(r.Type).Count > 0) continue;
+                // a database is there already (imported from Laragon / XAMPP, say): no second engine
+                if (!_preview && db && (PackageTypes.Installed("mysql").Count > 0 || PackageTypes.Installed("mariadb").Count > 0)) continue;
                 l.Check.IsChecked = true;
             }
         }

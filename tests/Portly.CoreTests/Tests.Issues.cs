@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -47,6 +48,55 @@ namespace Portly.CoreTests
                     s.Raw.Set("services", "DbEngine", engine);
                 }
                 Check("engine: back to the stored choice when MariaDB is gone", s.DbEngine == (engine == "mariadb" ? "mariadb" : "mysql"));
+            }
+
+            // ---- 2.0.4: the database engine becomes a saved choice when the first engine is installed ----
+            if (PackageTypes.Installed("mysql").Count == 0 && PackageTypes.Installed("mariadb").Count == 0)
+            {
+                var savedKey = s.Raw.Get("services", "DbEngine", "");
+                var made = new List<string>();
+                Action<string, string> fakeInstall = (type, folder) =>
+                {
+                    var dir = Path.Combine(Paths.BinOf(type), folder);
+                    var detect = Path.Combine(dir, PackageTypes.Get(type).DetectFile);
+                    Directory.CreateDirectory(Path.GetDirectoryName(detect));
+                    File.WriteAllText(detect, "");
+                    made.Add(dir);
+                };
+                try
+                {
+                    // a new install: MariaDB alone
+                    s.Raw.Set("services", "DbEngine", "");
+                    fakeInstall("mariadb", "mariadb-99.1.0");
+                    s.RememberDbEngine("mariadb");
+                    Check("engine: MariaDB installed first is saved as the engine", s.Raw.Get("services", "DbEngine", "") == "mariadb" && s.DbEngine == "mariadb");
+                    fakeInstall("mysql", "mysql-99.4.0");
+                    s.RememberDbEngine("mysql");
+                    Check("engine: installing MySQL afterwards switches nothing", s.Raw.Get("services", "DbEngine", "") == "mariadb" && s.DbEngine == "mariadb");
+                    foreach (var d in made) try { Directory.Delete(d, true); } catch { }
+                    made.Clear();
+
+                    // an existing install: MySQL, no saved choice (older Portly), MariaDB added
+                    s.Raw.Set("services", "DbEngine", "");
+                    fakeInstall("mysql", "mysql-99.4.0");
+                    Check("engine: existing MySQL without a saved choice is MySQL", s.DbEngine == "mysql");
+                    fakeInstall("mariadb", "mariadb-99.1.0");
+                    s.RememberDbEngine("mariadb");
+                    Check("engine: adding MariaDB to an existing MySQL keeps MySQL", s.Raw.Get("services", "DbEngine", "") == "mysql" && s.DbEngine == "mysql");
+                    foreach (var d in made) try { Directory.Delete(d, true); } catch { }
+                    made.Clear();
+
+                    // a saved choice naming an engine that is not installed (Settings saved before any package)
+                    s.Raw.Set("services", "DbEngine", "mysql");
+                    fakeInstall("mariadb", "mariadb-99.1.0");
+                    s.RememberDbEngine("mariadb");
+                    Check("engine: a saved MySQL that is not installed gives way to the installed MariaDB", s.Raw.Get("services", "DbEngine", "") == "mariadb");
+                }
+                finally
+                {
+                    foreach (var d in made) try { Directory.Delete(d, true); } catch { }
+                    s.Raw.Set("services", "DbEngine", savedKey);
+                }
             }
 
             // ---- #7: packages made smaller on purpose ----

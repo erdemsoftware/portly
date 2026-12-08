@@ -118,6 +118,20 @@ namespace Portly.Core
             }
             set { _ini.Set("services", "DbEngine", value); }
         }
+        /// <summary>
+        /// A database engine was just installed: make the engine choice explicit, so a second engine installed later never
+        /// switches it by itself. Nothing chosen yet: the other engine when it is already installed (an existing setup stays
+        /// as it is), otherwise the one installed now. A choice naming an engine that is not installed: the one installed now.
+        /// </summary>
+        public void RememberDbEngine(string installed)
+        {
+            if (installed != "mysql" && installed != "mariadb") return;
+            var other = installed == "mysql" ? "mariadb" : "mysql";
+            bool otherInstalled = global::Portly.Packages.PackageTypes.Installed(other).Count > 0;
+            var key = _ini.Get("services", "DbEngine", "").Trim().ToLowerInvariant();
+            if (key == "") _ini.Set("services", "DbEngine", otherInstalled ? other : installed);
+            else if (key != installed && !otherInstalled) _ini.Set("services", "DbEngine", installed);
+        }
         public int PostgresPort { get { return _ini.GetInt("services", "PostgresPort", 5432); } set { _ini.Set("services", "PostgresPort", value); } }
         public int MongoPort { get { return _ini.GetInt("services", "MongoPort", 27017); } set { _ini.Set("services", "MongoPort", value); } }
         public int MemcachedPort { get { return _ini.GetInt("services", "MemcachedPort", 11211); } set { _ini.Set("services", "MemcachedPort", value); } }

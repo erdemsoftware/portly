@@ -88,9 +88,37 @@ namespace Portly.Services
             v["COLLATION"] = collation;
             v["STORAGE_ENGINE"] = Tools.DbOptions.EffectiveStorageEngine(Settings.Current.DbEngine);
             v["SQL_MODE"] = Settings.Current.LegacySqlMode ? "sql_mode=NO_ENGINE_SUBSTITUTION" : "";
-            // MySQL 8+: the X protocol would open port 33060 on all interfaces; not needed locally
-            v["MYSQL_EXTRA"] = !IsMariaDb && PackageTypes.ParseVersion(dir).Major >= 8 ? "mysqlx=OFF" : "";
+            // MySQL 8+: the X protocol would open port 33060 on all interfaces; not needed locally. Binary logs are on by
+            // default and kept 30 days: replication / point-in-time recovery, nothing a local server needs, and test databases
+            // created and dropped again and again filled several GB with them (MariaDB keeps them off by default)
+            v["MYSQL_EXTRA"] = !IsMariaDb && PackageTypes.ParseVersion(dir).Major >= 8 ? "mysqlx=OFF" + (OS.IsWindows ? "\r\n" : "\n") + "skip-log-bin" : "";
             Templates.WriteIfChanged(ConfFile, Templates.Render(OS.IsWindows ? "mysql.ini.tpl" : "mysql.cnf.tpl", v));
+        }
+
+        /// <summary>
+        /// The binary logs an earlier Portly let MySQL 8 write (several GB after a few weeks): gone once the config turns them
+        /// off. Only while mysqld is stopped, and only when the config in use really has skip-log-bin (a user template may not).
+        /// </summary>
+        internal static void RemoveBinaryLogs(string data)
+        {
+            try
+            {
+                if (IsMariaDb || !Directory.Exists(data) || !File.Exists(ConfFile)) return;
+                if (!File.ReadAllLines(ConfFile).Any(l => l.Trim().Equals("skip-log-bin", StringComparison.OrdinalIgnoreCase))) return;
+                long bytes = 0;
+                int count = 0;
+                foreach (var f in Directory.GetFiles(data, "binlog.*"))
+                {
+                    var ext = Path.GetExtension(f).TrimStart('.');
+                    if (!(ext.Length == 6 && ext.All(char.IsDigit)) && ext != "index") continue;
+                    var len = new FileInfo(f).Length;
+                    File.Delete(f);
+                    bytes += len;
+                    count++;
+                }
+                if (count > 0) Log.Info(I18n.T("log.binlogRemoved", count, bytes / (1024 * 1024)));
+            }
+            catch (Exception ex) { Log.Warn("MySQL binary logs: " + ex.Message); }
         }
 
         public override async Task StartAsync()
@@ -112,6 +140,7 @@ namespace Portly.Services
             string error = await Task.Run(() =>
             {
                 try { WriteConfig(dir, data); } catch (Exception ex) { return ex.Message; }
+                RemoveBinaryLogs(data);
                 if (OS.IsLinux)
                 {
                     // MySQL builds look in lib/private first ($ORIGIN/../lib/private in their rpath); MariaDB ones link system libraries only
