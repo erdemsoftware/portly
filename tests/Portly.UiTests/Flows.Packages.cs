@@ -79,7 +79,7 @@ namespace Portly.UiTests
             Check("services: the reinstalled Mailpit starts from its switch", on, mail.State + " " + mail.LastError);
             if (on)
             {
-                var info = FetchRetryUrl("http://127.0.0.1:18025/api/v1/info", 20);
+                var info = FetchRetryUrl("http://127.0.0.1:" + Settings.Current.MailpitWebPort + "/api/v1/info", 20);
                 Check("services: the reinstalled Mailpit answers", !info.StartsWith("["), info);
                 Click(FindToggle(Win, mail.Title));
                 Check("services: and stops again", WaitFor(() => mail.State == ServiceState.Stopped, 60));

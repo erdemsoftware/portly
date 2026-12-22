@@ -84,7 +84,7 @@ namespace Portly.UiTests
             if (_webReady && ServiceManager.Web.State == ServiceState.Running)
             {
                 var db = Portly.Packages.PackageTypes.ActiveDir("mysql");
-                var q = ProcessUtil.Run(Path.Combine(db, "bin", OS.Exe("mysql")), "--protocol=TCP -h127.0.0.1 -P13306 -uroot -N -B -e \"show databases like 'uitest'\"", null, null, 60000);
+                var q = ProcessUtil.Run(Path.Combine(db, "bin", OS.Exe("mysql")), "--protocol=TCP -h127.0.0.1 -P" + Settings.Current.MysqlPort + " -uroot -N -B -e \"show databases like 'uitest'\"", null, null, 60000);
                 Check("New project: the database exists in MySQL", q.Ok && q.Output.Contains("uitest"), q.Output);
                 var body = FetchRetry("uitest.localhost", b => b.Contains("uitest") && b.Contains(_phpVersion), 60);
                 Check("projects: http://uitest.localhost answers with the page and PHP " + _phpVersion, body.Contains("uitest") && body.Contains(_phpVersion), body.Length > 200 ? body.Substring(0, 200) : body);

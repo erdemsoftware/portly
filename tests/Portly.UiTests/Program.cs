@@ -114,6 +114,8 @@ namespace Portly.UiTests
                 Tuple.Create<string, Action>("services", Flow_Services),
                 Tuple.Create<string, Action>("navigation", Flow_Navigation),
                 Tuple.Create<string, Action>("projects", Flow_Projects),
+                Tuple.Create<string, Action>("ownfiles", Flow_OwnFiles),
+                Tuple.Create<string, Action>("ownfiles-real", Flow_OwnFilesReal),
                 Tuple.Create<string, Action>("dialogs", Flow_Dialogs),
                 Tuple.Create<string, Action>("stop", Flow_Stop),
                 Tuple.Create<string, Action>("packages", Flow_Packages),
@@ -129,6 +131,17 @@ namespace Portly.UiTests
 
         static bool _webReady;
         static string _phpVersion = "";
+
+        /// <summary>
+        /// Test ports: http, https, MySQL, Mailpit web, Mailpit SMTP, first PHP port. PORTLY_UI_PORTS ("18431,18432,...") changes
+        /// them, so that two test runs can work side by side.
+        /// </summary>
+        static int Port(int i)
+        {
+            var own = (Environment.GetEnvironmentVariable("PORTLY_UI_PORTS") ?? "").Split(',');
+            int n;
+            return i < own.Length && int.TryParse(own[i], out n) ? n : new[] { 18080, 18443, 13306, 18025, 11025, 19100 }[i];
+        }
 
         static bool Setup()
         {
@@ -161,7 +174,7 @@ namespace Portly.UiTests
             s.Raw.Set("features", "caddy", true);
             s.Raw.Set("features", "jobs", true);
             s.WebServer = "caddy";
-            s.HttpPort = 18080; s.HttpsPort = 18443; s.MysqlPort = 13306; s.MailpitWebPort = 18025; s.MailpitSmtpPort = 11025; s.PhpBasePort = 19100;
+            s.HttpPort = Port(0); s.HttpsPort = Port(1); s.MysqlPort = Port(2); s.MailpitWebPort = Port(3); s.MailpitSmtpPort = Port(4); s.PhpBasePort = Port(5);
             s.Ssl = true;
             s.Tld = "localhost";   // *.localhost needs no hosts file entry: the test never writes the hosts file
             s.ShowWelcome = false;
@@ -260,7 +273,7 @@ namespace Portly.UiTests
             System.Net.HttpStatusCode code = 0;
             do
             {
-                var r = System.Threading.Tasks.Task.Run(() => { System.Net.HttpStatusCode c; var b = Fetch("http://127.0.0.1:18080" + path, host, out c); return Tuple.Create(c, b); }).GetAwaiter().GetResult();
+                var r = System.Threading.Tasks.Task.Run(() => { System.Net.HttpStatusCode c; var b = Fetch("http://127.0.0.1:" + Settings.Current.HttpPort + path, host, out c); return Tuple.Create(c, b); }).GetAwaiter().GetResult();
                 code = r.Item1; body = r.Item2;
                 if (code == System.Net.HttpStatusCode.OK && good(body)) return body;
                 Pump(400);

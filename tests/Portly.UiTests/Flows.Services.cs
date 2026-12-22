@@ -122,14 +122,14 @@ namespace Portly.UiTests
             bool stopped = WaitFor(() => mail.State == ServiceState.Stopped && CardShows(mail, "svc.stopped"), 60);
             Shot("mailpit-off");
             Check("Mailpit switched off: stopped, pill says Stopped", stopped, mail.State + " / " + PillOf(mail));
-            Check("Mailpit switched off: its port is free, the others still run", !ProcessUtil.IsPortInUse(18025) && ServiceManager.MySql.State == ServiceState.Running && ServiceManager.Web.State == ServiceState.Running);
+            Check("Mailpit switched off: its port is free, the others still run", !ProcessUtil.IsPortInUse(Settings.Current.MailpitWebPort) && ServiceManager.MySql.State == ServiceState.Running && ServiceManager.Web.State == ServiceState.Running);
 
             // and on again
             toggle = FindToggle(Win, mail.Title);
             Click(toggle);
             bool started = WaitFor(() => mail.State == ServiceState.Running && CardShows(mail, "svc.running"), 60);
             Check("Mailpit switched on: running, pill says Running", started, mail.State + " / " + PillOf(mail) + " " + mail.LastError);
-            var info = FetchRetryUrl("http://127.0.0.1:18025/api/v1/info", 20);
+            var info = FetchRetryUrl("http://127.0.0.1:" + Settings.Current.MailpitWebPort + "/api/v1/info", 20);
             Check("Mailpit answers on its web port again", !info.StartsWith("["), info.Length > 100 ? info.Substring(0, 100) : info);
 
             // Restart on the database card
@@ -143,7 +143,7 @@ namespace Portly.UiTests
             Check("MySQL restarted from its card: stopped and started again", again && LogCount(I18n.T("log.stopped", "").Trim()) > stopsBefore, my.State + " " + my.LastError);
             // "running" comes before the root password check at the end of Start; the button returns when Start has finished
             Check("MySQL restart: the restart button is usable again", WaitFor(() => NeedButton(Win, I18n.T("svc.restart") + " - " + my.Title).IsEffectivelyEnabled, 30));
-            var r = ProcessUtil.Run(Path.Combine(PackageTypes_ActiveDir("mysql"), "bin", OS.Exe("mysql")), "--protocol=TCP -h127.0.0.1 -P13306 -uroot -N -B -e \"select 1\"", null, null, 60000);
+            var r = ProcessUtil.Run(Path.Combine(PackageTypes_ActiveDir("mysql"), "bin", OS.Exe("mysql")), "--protocol=TCP -h127.0.0.1 -P" + Settings.Current.MysqlPort + " -uroot -N -B -e \"select 1\"", null, null, 60000);
             Check("MySQL answers select 1 after the restart", r.Ok && r.Output.Split('\n').Any(l => l.Trim() == "1"), r.Output);
         }
 
@@ -215,7 +215,7 @@ namespace Portly.UiTests
                 Pump(250);
             }
             Check("Stop all: no child process left", left.Count == 0, string.Join(", ", left));
-            Check("Stop all: test ports are free again", !new[] { 18080, 18443, 13306, 18025, 11025, 19100 }.Any(ProcessUtil.IsPortInUse));
+            Check("Stop all: test ports are free again", !new[] { Port(0), Port(1), Port(2), Port(3), Port(4), Port(5) }.Any(ProcessUtil.IsPortInUse));
         }
     }
 }
