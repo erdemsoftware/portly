@@ -184,6 +184,8 @@ namespace Portly.Tools
             user = password = null;
             if (!IsValidName(db)) return I18n.T("err.dbName");
             if (ServiceManager.MySql.State != ServiceState.Running) return I18n.T("err.mysqlNotRunning");
+            var grants = RemoveDefaultTestGrants();
+            if (grants != null) return grants;
             var random = new byte[8];
             using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create()) rng.GetBytes(random);
             var name = ImportPrefix + string.Concat(random.Select(b => b.ToString("x2")));
@@ -205,9 +207,51 @@ namespace Portly.Tools
                 // the server may quote the statement: neither the name nor the password belongs in a message or a log
                 return Clean(r).Replace(secret, "***").Replace(name, "***");
             }
+            var roles = RoleGrants(name);
+            if (roles != null)
+            {
+                DropImportUser(name);
+                return roles.Replace(name, "***");
+            }
             user = name;
             password = secret;
             return null;
+        }
+
+        // the rows mysql_install_db puts there for everybody (PUBLIC; '' on older servers), as mysql_secure_installation knows them
+        const string DefaultTestGrants = " FROM mysql.db WHERE User IN ('PUBLIC', '') AND Db IN ('test', 'test\\\\_%')";
+
+        /// <summary>
+        /// MariaDB data folders let every account read, change and drop "test" and "test_..." databases, the import account
+        /// too. Those default rows are removed; grants the user made on other databases stay. null or the error text.
+        /// </summary>
+        static string RemoveDefaultTestGrants()
+        {
+            var r = Sql("SELECT COUNT(*)" + DefaultTestGrants + ";");
+            if (!r.Ok) return Clean(r);
+            if (Clean(r).Trim() == "0") return null;
+            r = Sql("DELETE" + DefaultTestGrants + ";\nFLUSH PRIVILEGES;\nSELECT COUNT(*)" + DefaultTestGrants + ";");
+            if (!r.Ok || Clean(r).Trim() != "0") return "mysql.db (PUBLIC, test): " + Clean(r);
+            Log.Info("Removed the default rights of all accounts on the \"test\" and \"test_...\" databases.");
+            return null;
+        }
+
+        /// <summary>
+        /// The new account must hold no role: a role brings rights of its own, and the dump could activate it (SET ROLE).
+        /// null or the error text.
+        /// </summary>
+        static string RoleGrants(string user)
+        {
+            // MySQL gives these to every account, and SHOW GRANTS FOR does not list them (no such variable on MariaDB)
+            var r = Sql("SHOW GLOBAL VARIABLES LIKE 'mandatory_roles';");
+            if (!r.Ok) return Clean(r);
+            var mandatory = Clean(r).Split('\t');
+            if (mandatory.Length > 1 && mandatory[1].Trim() != "") return "The import account would get a role (mandatory_roles): " + mandatory[1].Trim();
+            // a role grant is the only kind of GRANT without " ON "
+            r = Sql(string.Concat(LocalHosts.Select(h => "SHOW GRANTS FOR " + SqlString(user) + "@" + SqlString(h) + ";\n")));
+            if (!r.Ok) return Clean(r);
+            var role = Clean(r).Split('\n').FirstOrDefault(l => l.IndexOf(" ON ", StringComparison.Ordinal) < 0);
+            return role == null ? null : "The import account would get a role: " + role;
         }
 
         /// <summary>
