@@ -89,6 +89,14 @@ Varsayılan olarak her şey `127.0.0.1`'i dinler: güvenlik duvarı sorusu çık
 - **Paketler (yalnız Modern):** katalog 12 saatte bir yenilenir. Aynı serinin yeni yaması (8.4.10 → 8.4.11) "güncelleme" olarak gösterilir; kurulunca etkin sürüm ona geçer, PHP'de eski `php.ini` taşınır.
 - **Legacy:** hiçbir uzak istek yapmaz (yalnızca kullanıcı paket indirirken ve CA paketi için).
 
+## Kendi dosyalarım: içe aktarma (`Tools/ProjectImport.cs`, `Forms/NewProjectForm.OwnFiles.cs`)
+
+- Dosyalar projeler klasöründe gizli bir `.portly-import-*` klasöründe hazırlanır ve en sonda tek adımda yeniden adlandırılır. Nokta ile başlayan klasör site sayılmadığı için yarım kopyalanmış proje hiç yayınlanmaz.
+- Döküm, yalnız yeni veritabanına yetkili geçici bir hesapla içe aktarılır (root ile değil).
+- İptal ya da hata olursa proje klasörü, yeni veritabanı ve `sites.ini` girdisi kalmaz.
+- Çökmeden kalanlar açılışta temizlenir. Geçici hesaplar ancak veritabanı sunucusu çalışırken silinebildiği için, sunucu kapalıysa temizlik ilk çalıştığında bir kez daha yapılır. Temizlik ve içe aktarma aynı anda çalışmaz.
+- Arayüz motoru, dosya seçicileri ve veritabanını `OwnFilesHooks` üzerinden kullanır; UI testleri buraya sahtelerini koyar.
+
 ## Test
 
 `tests/Portly.SmokeTest` motoru arayüz olmadan sınar: gerçek paketleri indirir, servisleri test portlarında (8781, 8744, 3377 ...) başlatır, HTTP/HTTPS, PHP→MySQL, site başına PHP, posta yakalama, Apache↔Nginx geçişi, veritabanı oluşturma/yedekleme ve portların bırakılmasını denetler. Laragon ya da XAMPP çalışırken de çalıştırılabilir.
