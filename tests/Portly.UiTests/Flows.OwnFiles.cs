@@ -387,7 +387,7 @@ namespace Portly.UiTests
 
         static void Flow_OwnFilesReal()
         {
-            var work = Path.Combine(Paths.Root, "own-src", "ownreal");
+            var work = Path.Combine(Path.GetTempPath(), "portly-ui-own-src-" + Environment.ProcessId, "ownreal");
             if (Directory.Exists(Path.GetDirectoryName(work))) Directory.Delete(Path.GetDirectoryName(work), true);
             Directory.CreateDirectory(work);
             File.WriteAllText(Path.Combine(work, "index.php"), "<?php $m = new mysqli('127.0.0.1', 'root', '', 'ownreal_db', " + Settings.Current.MysqlPort + "); " +
