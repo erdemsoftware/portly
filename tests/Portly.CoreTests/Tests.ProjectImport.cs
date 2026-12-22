@@ -574,7 +574,63 @@ namespace Portly.CoreTests
             layout("Plesk", "httpdocs", new[] { "httpdocs/index.php", "logs/a", "error_docs/404.html" });
             layout("DirectAdmin", "domains/example.com/public_html", new[] { "domains/example.com/public_html/index.html", "imap/x", "domains/example.com/private_html/a" });
             layout("custom app: logs and public_html, everything is copied", "", new[] { "public_html/index.php", "includes/db.php", "logs/a", "etc/x" });
-            layout("two domains: nothing is guessed", "", new[] { "domains/a.com/public_html/index.php", "domains/b.com/public_html/index.php", "imap/x" });
+            layout("htdocs with lib next to it: both", "", new[] { "htdocs/index.php", "lib/db/connect.php" });
+            layout("httpdocs with a sibling in a wrapper: the wrapper", "shop", new[] { "shop/httpdocs/index.php", "shop/app/boot.php", "readme.txt" });
+            layout("Plesk vhost: only httpdocs", "httpdocs", new[] { "httpdocs/index.php", "logs/x.php", "conf/y.php", "error_docs/404.php" });
+            layout("public_html with app in a plain folder", "", new[] { "public_html/index.php", "app/boot.php" });
+            layout("www with .env next to it", "", new[] { "www/index.php", ".env" });
+            layout("htdocs with a php file next to it", "", new[] { "htdocs/index.php", "config.php" });
+            layout("htdocs with pictures next to it: only htdocs", "htdocs", new[] { "htdocs/index.php", "design/a.psd" });
+            layout("XAMPP folder: only htdocs", "htdocs", new[] { "htdocs/index.php", "apache/x", "php/pear/x.php", "mysql/x" });
+            layout("www next to public_html is the same site", "public_html", new[] { "public_html/index.php", "www/index.php", ".cpanel/x", "mail/x" });
+
+            var home = new[] { "public_html/index.php", "app/boot.php", "config/db.php", ".ssh/id_rsa", ".cpanel/x", "mail/box", "secret.env", ".env", "composer.json" };
+            foreach (var source in new[] { Zip(temp, "home.zip", home), NewDir(temp, home) })
+            {
+                var h = Look(source);
+                Check("cPanel home with an app: only the website folder, never mail or keys" + (h.IsZip ? " (zip)" : " (folder)"),
+                    h.Problem == null && h.ContentRoot == "public_html" && h.Files == 1 && h.LeftOut.SequenceEqual(new[] { ".env", "app/", "composer.json", "config/" }),
+                    h.Problem + " " + h.ContentRoot + " " + h.Files + " " + string.Join(",", h.LeftOut));
+                var server = NewServer();
+                var www = Settings.Current.DocumentRoot;
+                var done = Go(new ProjectImport.Options { Source = h, Name = "home" + (h.IsZip ? "z" : "f") });
+                Check("cPanel home: the result says what was left out", done.Notes.Any(n => n.Contains("app/, composer.json")) && done.Text.Contains("app/")
+                    && Listing(Path.Combine(www, done.SiteName)) == "index.php", done.Text);
+            }
+            var two = new[] { "domains/a.com/public_html/index.php", "domains/b.com/public_html/index.php", "imap/x" };
+            foreach (var h in new[] { Look(Zip(temp, "da.zip", two)), Look(NewDir(temp, two)) })
+                Check("two domains in an account: refused, not copied whole", h.Problem != null && h.Problem.Contains("domains/a.com/public_html") && h.Problem.Contains("b.com"), h.Problem + " " + h.ContentRoot);
+            var none = Look(Zip(temp, "n.zip", "mail/x", ".ssh/id_rsa", "public_html/readme.txt"));
+            Check("account without a website: refused", none.Problem == I18n.T("project.own.badHostingNone"), none.Problem + " " + none.ContentRoot);
+
+            // the settings file is found, and the web folder served, in the layouts that are copied whole
+            Func<string[], ProjectImport.Source> make = files =>
+            {
+                var d = NewDir(temp);
+                foreach (var f in files) { var i = f.IndexOf('='); Put(d, i < 0 ? f : f.Substring(0, i), i < 0 ? "x" : f.Substring(i + 1)); }
+                return Look(d);
+            };
+            var live = "=<?php define('DB_NAME','n');define('DB_USER','u');define('DB_PASSWORD','p');define('DB_HOST','h');";
+            var k = make(new[] { "htdocs/index.php", "lib/a.php", "htdocs/wp-config.php" + live });
+            Check("htdocs+lib: wp-config inside htdocs", k.Config.File == "htdocs/wp-config.php" && k.Config.CanPatch, k.Config.File);
+            k = make(new[] { "htdocs/index.php", "lib/config.php=<?php $dbname='libdb';" });
+            Check("htdocs+lib: settings in lib", k.Config.File == "lib/config.php" && k.Config.DbName == "libdb", k.Config.File);
+            k = make(new[] { "httpdocs/index.php", "httpdocs/includes/config.php=<?php $dbname='inner';" });
+            Check("httpdocs only: settings below it", k.ContentRoot == "httpdocs" && k.Config.DbName == "inner", k.Config.File);
+            k = make(new[] { "www/index.php", ".env=DB_DATABASE=a\nDB_USERNAME=b\n" });
+            Check("www+.env: .env at the top", k.Config.Kind == "env" && k.Config.File == ".env" && k.Config.CanPatch, k.Config.Kind);
+            k = make(new[] { "htdocs/index.php", "lib/a.php", "htdocs/.env=DB_DATABASE=a\nDB_USERNAME=b\n" });
+            Check(".env inside the website folder", k.Config.File == "htdocs/.env" && k.Config.CanPatch, k.Config.File);
+            var www2 = Settings.Current.DocumentRoot;
+            NewServer();
+            var res = Go(new ProjectImport.Options { Source = k, Name = "htlib", CreateDb = true, DbName = "htlib", PatchConfig = true });
+            var site = Sites.ScanAll().FirstOrDefault(x => x.Name == "htlib");
+            Check("htdocs+lib: both copied, htdocs served, .env patched", site != null && site.DocRoot == Path.Combine(www2, "htlib", "htdocs") && Has(Path.Combine(www2, "htlib"), "lib/a.php")
+                && res.PatchedFile == "htdocs/.env" && Get(Path.Combine(www2, "htlib"), "htdocs/.env").Contains("DB_DATABASE=htlib"), res.Text);
+            var upper = make(new[] { "HTDOCS/index.php", "lib/a.php" });
+            res = Go(new ProjectImport.Options { Source = upper, Name = "upper" });
+            site = Sites.ScanAll().FirstOrDefault(x => x.Name == "upper");
+            Check("web folder spelled in capitals: served as it is spelled", site != null && site.DocRoot == Path.Combine(www2, "upper", "HTDOCS"), site == null ? "not listed" : site.DocRoot);
 
             var cpanel = Look(Zip(temp, "u.zip", "homedir/public_html/index.php", "homedir/mail/1", "mysql/big.sql=aaaaaaaaaa", "mysql/small.sql.gz=a", "mysql/x.tar.gz", "homedir/public_html/install/schema.sql=aaaaaaaaaaaaaaaaaaaa", "homedir/public_html/vendor/v.sql"));
             Check("sql candidates: largest first, installer schemas last", cpanel.SqlCandidates.SequenceEqual(new[] { "mysql/big.sql", "mysql/small.sql.gz", "homedir/public_html/install/schema.sql" }), string.Join(",", cpanel.SqlCandidates));

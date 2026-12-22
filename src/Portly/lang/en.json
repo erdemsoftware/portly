@@ -1326,5 +1326,8 @@
   "project.own.wpOtherDb": "{0} does not use the new database",
   "project.own.noteLaravelCache": "bootstrap/cache/config.php holds cached settings of the old server. Run \"php artisan config:clear\" in this project.",
   "project.dbKept": "Database \"{0}\" already exists; it was not changed.",
-  "project.dbOtherName": "A database named \"{0}\" already exists, so \"{1}\" was created for this project."
+  "project.dbOtherName": "A database named \"{0}\" already exists, so \"{1}\" was created for this project.",
+  "project.own.noteOutside": "Only the website folder was copied. These lie next to it in the hosting account and were left out: {0}. If the site needs them, put the website folder and these into one new folder and import that folder.",
+  "project.own.badHosting": "This is a hosting account with several websites ({0}). Choose the folder of one site (unpack the .zip first).",
+  "project.own.badHostingNone": "This is a hosting account folder, but no website was found in it. Choose the folder of your site."
 }

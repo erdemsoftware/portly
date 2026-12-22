@@ -38,6 +38,8 @@ namespace Portly.Tools
             public string InPlaceSite;
             /// <summary>False: no index file or framework file was found (the window asks before going on).</summary>
             public bool LooksLikeSite = true;
+            /// <summary>Hosting account: what lies next to the website folder, looks like a part of the site and is not copied.</summary>
+            public List<string> LeftOut = new List<string>();
             public ProjectConfig Config = new ProjectConfig();
             /// <summary>Why it cannot be used (translated), or null.</summary>
             public string Problem;
@@ -78,8 +80,15 @@ namespace Portly.Tools
         static readonly Regex StagingName = new Regex(@"^\.portly-import-[0-9a-f]{8}$");
         static readonly string[] WebFolders = { "public_html", "httpdocs", "htdocs", "www", "html" };
         static readonly string[] SqlFolders = { "sql", "db", "database", "backup", "mysql", "install" };
-        // what a hosting account's home folder holds besides the web folder
-        static readonly string[] HostingFolders = { "mail", ".cpanel", ".ssh", "domains", "access-logs", "imap" };
+        // folders only a hosting account has (cPanel, Plesk, DirectAdmin); "mail" and "domains" can also belong to a program
+        static readonly string[] HostingMarkers = { ".cpanel", ".ssh", "access-logs", "imap", "error_docs", "statistics", "anon_ftp", "web_users" };
+        static readonly string[] WeakHostingMarkers = { "mail", "domains" };
+        // next to a website folder, these are never a part of the site (dot folders are not either)
+        static readonly HashSet<string> NotSiteCode = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "mail", "logs", "log", "error_docs", "conf", "etc", "ssl", "tmp", "cgi-bin", "statistics", "stats", "access-logs", "imap",
+            "domains", "private", "private_html", "backup", "backups", "public_ftp", "anon_ftp", "web_users", "softaculous_backups", "perl5",
+        };
         static readonly string[] SystemDatabases = { "mysql", "information_schema", "performance_schema", "sys" };
 
         // ------------------------------------------------------------------ the parts the tests replace
@@ -226,6 +235,7 @@ namespace Portly.Tools
             // the settings files, read relative to the folder that becomes the project
             byte[] ProjectConfig.IFiles.Read(string path, int maxBytes) { return _zip.Read(Join(_root, path), maxBytes); }
             IEnumerable<string> ProjectConfig.IFiles.FileNames(string folder) { return FileNames(folder == "" ? _root : Join(_root, folder)); }
+            IEnumerable<string> ProjectConfig.IFiles.FolderNames() { return Folders(_root); }
             public ZipTree At(string root) { return new ZipTree(_zip, root); }
         }
 
@@ -304,6 +314,7 @@ namespace Portly.Tools
             {
                 var tree = new ZipTree(zip);
                 FindContentRoot(src, tree);
+                if (src.Problem != null) return;
                 var prefix = src.ContentRoot == "" ? "" : src.ContentRoot + "/";
                 foreach (var f in zip.Files)
                 {
@@ -326,6 +337,7 @@ namespace Portly.Tools
             new DirectoryInfo(src.Path).GetFileSystemInfos();   // a folder that cannot be read is a problem, not an empty one
             if (src.InPlace) src.LooksLikeSite = tree.LooksLikeProject("") || WebRootOf(tree) != null;
             else FindContentRoot(src, tree);
+            if (src.Problem != null) return;
 
             var dir = tree.Full(src.ContentRoot);
             Walk(dir, ct, null, (file, rel) => { src.Files++; src.Bytes += file.Length; }, rel => { });
@@ -416,7 +428,29 @@ namespace Portly.Tools
             {
                 var found = new List<string>();
                 SearchWebFolders(tree, current, 1, found);
-                if (found.Count == 1) current = found[0];
+                // "www" is the other name of public_html (a link on the server, a second copy once unpacked)
+                found.RemoveAll(w => Name(w).Equals("www", StringComparison.OrdinalIgnoreCase)
+                    && found.Any(p => Parent(p) == Parent(w) && Name(p).Equals("public_html", StringComparison.OrdinalIgnoreCase)));
+                if (found.Count == 1)
+                {
+                    // code next to the website folder belongs to the site: take both. In a hosting account never, the
+                    // rest of it is mail and keys.
+                    var parent = Parent(found[0]);
+                    var code = CodeNextTo(tree, parent, Name(found[0]));
+                    if (code.Count == 0) current = found[0];
+                    else if (!InHostingAccount(tree, parent)) current = parent;
+                    else
+                    {
+                        current = found[0];
+                        src.LeftOut = code;
+                    }
+                }
+                else if (IsHostingHome(tree, current) && !HasProjectFiles(tree, current))
+                {
+                    src.Problem = found.Count == 0 ? I18n.T("project.own.badHostingNone")
+                        : I18n.T("project.own.badHosting", string.Join(", ", found.Take(5)));
+                    return;
+                }
             }
             src.ContentRoot = current;
             src.LooksLikeSite = tree.LooksLikeProject(current) || WebRootOf(Below(tree, current)) != null;
@@ -441,14 +475,51 @@ namespace Portly.Tools
             return n.EndsWith(".sql") || n.EndsWith(".sql.gz") || n.EndsWith(".txt") || n.EndsWith(".md") || n.StartsWith("readme");
         }
 
-        /// <summary>A home folder of a hosting account: it "looks like a project" only because of its public_html.</summary>
+        static string Parent(string folder) { var i = folder.LastIndexOf('/'); return i < 0 ? "" : folder.Substring(0, i); }
+
+        static string Name(string folder) { return folder.Substring(folder.LastIndexOf('/') + 1); }
+
+        static bool HasProjectFiles(Tree tree, string folder)
+        {
+            return tree.FileNames(folder).Any(f => IsIndex(f) || new[] { "composer.json", "artisan", "wp-config.php" }.Contains(f, StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>A home folder of a hosting account: it may "look like a project" only because of its public_html.</summary>
         static bool IsHostingHome(Tree tree, string folder)
         {
-            var files = tree.FileNames(folder).ToList();
-            if (files.Any(f => IsIndex(f) || new[] { "composer.json", "artisan", "wp-config.php" }.Contains(f, StringComparer.OrdinalIgnoreCase))) return false;
             var folders = tree.Folders(folder).ToList();
-            return folders.Any(f => HostingFolders.Contains(f, StringComparer.OrdinalIgnoreCase))
-                && !folders.Any(f => f.Equals("public", StringComparison.OrdinalIgnoreCase) || f.Equals("app", StringComparison.OrdinalIgnoreCase));
+            return folders.Any(f => HostingMarkers.Contains(f, StringComparer.OrdinalIgnoreCase))
+                || !HasProjectFiles(tree, folder) && folders.Any(f => WeakHostingMarkers.Contains(f, StringComparer.OrdinalIgnoreCase));
+        }
+
+        static bool InHostingAccount(Tree tree, string folder)
+        {
+            while (true)
+            {
+                if (IsHostingHome(tree, folder)) return true;
+                if (folder == "") return false;
+                folder = Parent(folder);
+            }
+        }
+
+        /// <summary>Folders with PHP files (within two levels) and PHP / settings files next to a website folder.</summary>
+        static List<string> CodeNextTo(Tree tree, string parent, string web)
+        {
+            var folders = tree.Folders(parent).ToList();
+            // a server installation (XAMPP and alike): apache, php ... are not the site
+            if (folders.Contains("apache", StringComparer.OrdinalIgnoreCase) && folders.Any(f => f.Equals("php", StringComparison.OrdinalIgnoreCase) || f.Equals("mysql", StringComparison.OrdinalIgnoreCase)))
+                return new List<string>();
+            Func<string, bool> php = f => f.EndsWith(".php", StringComparison.OrdinalIgnoreCase);
+            var found = folders.Where(f => !f.Equals(web, StringComparison.Ordinal) && !f.StartsWith(".") && !NotSiteCode.Contains(f) && !WebFolders.Contains(f, StringComparer.OrdinalIgnoreCase))
+                .Where(f =>
+                {
+                    var path = Tree.Join(parent, f);
+                    return tree.FileNames(path).Any(php) || tree.Folders(path).Any(sub => tree.FileNames(Tree.Join(path, sub)).Any(php));
+                })
+                .Select(f => f + "/").ToList();
+            found.AddRange(tree.FileNames(parent).Where(f => php(f) || f.Equals("composer.json", StringComparison.OrdinalIgnoreCase) || f.Equals(".env", StringComparison.OrdinalIgnoreCase)));
+            found.Sort(StringComparer.OrdinalIgnoreCase);
+            return found;
         }
 
         static void SearchWebFolders(Tree tree, string folder, int level, List<string> found)
@@ -727,6 +798,8 @@ namespace Portly.Tools
                 var addressChanged = o.WpReplaceUrl && res.Sql != null && config.Kind == "wordpress" && await ReplaceAddress(config, dir, res, undo, ct);
                 ct.ThrowIfCancellationRequested();
                 Hints(config, dir, res, shortName, addressChanged);
+                if (src.LeftOut.Count > 0)
+                    res.Notes.Insert(0, I18n.T("project.own.noteOutside", string.Join(", ", src.LeftOut.Take(10)) + (src.LeftOut.Count > 10 ? " ..." : "")));
 
                 var webRoot = WebRootOf(new DiskTree(dir));
                 bool looks = Sites.LooksLikeProject(dir);

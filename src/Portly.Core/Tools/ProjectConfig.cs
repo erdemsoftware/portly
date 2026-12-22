@@ -37,6 +37,8 @@ namespace Portly.Tools
         {
             byte[] Read(string path, int maxBytes);
             IEnumerable<string> FileNames(string folder);
+            /// <summary>The folders at the top.</summary>
+            IEnumerable<string> FolderNames();
         }
 
         class Folder : IFiles
@@ -62,6 +64,21 @@ namespace Portly.Tools
                 }
                 catch { return new string[0]; }
             }
+
+            public IEnumerable<string> FolderNames()
+            {
+                try { return Directory.GetDirectories(Dir).Select(Path.GetFileName).ToArray(); }
+                catch { return new string[0]; }
+            }
+        }
+
+        static readonly string[] WebFolderNames = { "public", "public_html", "web", "httpdocs", "htdocs", "www", "html" };
+
+        /// <summary>The website folders at the top, spelled as they are (it matters on Linux).</summary>
+        static List<string> WebFolders(IFiles files)
+        {
+            return files.FolderNames().Where(f => WebFolderNames.Contains(f, StringComparer.OrdinalIgnoreCase))
+                .OrderBy(f => Array.IndexOf(WebFolderNames, f.ToLowerInvariant())).ToList();
         }
 
         static string Full(string dir, string relative) { return Path.Combine(dir, relative.Replace('/', Path.DirectorySeparatorChar)); }
@@ -72,7 +89,8 @@ namespace Portly.Tools
         internal static ProjectConfig Detect(IFiles files)
         {
             ProjectConfig wordpress = null;
-            foreach (var sub in new[] { "", "public", "public_html", "web" })
+            var web = WebFolders(files);
+            foreach (var sub in new[] { "" }.Concat(web))
             {
                 var path = sub == "" ? "wp-config.php" : sub + "/wp-config.php";
                 var bytes = files.Read(path, MaxConfig);
@@ -88,7 +106,8 @@ namespace Portly.Tools
             }
             if (wordpress != null && wordpress.CanPatch) return wordpress;
 
-            var env = DetectEnv(files);
+            // .env next to the code, or else in the website folder
+            var env = new[] { "" }.Concat(web).Select(sub => DetectEnv(files, sub == "" ? "" : sub + "/")).FirstOrDefault(e => e != null);
             if (env != null && (wordpress == null || env.CanPatch)) return env;
             if (wordpress != null) return wordpress;
             return DetectOther(files) ?? new ProjectConfig();
@@ -115,7 +134,7 @@ namespace Portly.Tools
             }
             if (Kind == "env")
             {
-                if (EnvOverrides(new Folder { Dir = dir })) return false;
+                if (EnvOverrides(new Folder { Dir = dir }, FolderOf(File))) return false;
                 var env = Env.Parse(text);
                 if (env.Value("DB_DATABASE") != db || env.Value("DB_USERNAME") != user) return false;
                 if ((env.Has("DB_PASSWORD") ? env.Value("DB_PASSWORD") : "") != password) return false;
@@ -157,7 +176,7 @@ namespace Portly.Tools
                 else if (Kind == "env")
                 {
                     var env = Env.Parse(text);
-                    if (!env.CanPatch || EnvOverrides(new Folder { Dir = dir })) return I18n.T("project.own.patchForm");
+                    if (!env.CanPatch || EnvOverrides(new Folder { Dir = dir }, FolderOf(File))) return I18n.T("project.own.patchForm");
                     changed = env.Replace(db, user, password, host, port, url);
                 }
                 else return I18n.T("project.own.patchForm");
@@ -547,19 +566,23 @@ namespace Portly.Tools
         }
 
         /// <summary>A .env.local with database settings wins over .env (Symfony and others).</summary>
-        static bool EnvOverrides(IFiles files)
+        static bool EnvOverrides(IFiles files, string folder)
         {
-            var bytes = files.Read(".env.local", MaxConfig);
+            var bytes = files.Read(folder + ".env.local", MaxConfig);
             if (bytes == null) return false;
             var env = Env.Parse(Bytes.GetString(bytes));
             return env.Keys.Keys.Any(k => k.StartsWith("DB_", StringComparison.Ordinal) || k == "DATABASE_URL");
         }
 
-        static ProjectConfig DetectEnv(IFiles files)
+        /// <summary>"" or "htdocs/".</summary>
+        static string FolderOf(string file) { return file.Substring(0, file.LastIndexOf('/') + 1); }
+
+        static ProjectConfig DetectEnv(IFiles files, string folder)
         {
-            var file = ".env";
+            var file = folder + ".env";
             var bytes = files.Read(file, MaxConfig);
-            if (EnvOverrides(files)) { file = ".env.local"; bytes = files.Read(file, MaxConfig); }
+            bool local = EnvOverrides(files, folder);
+            if (local) { file = folder + ".env.local"; bytes = files.Read(file, MaxConfig); }
             if (bytes == null) return null;
             var env = Env.Parse(Bytes.GetString(bytes));
             var urlKey = new[] { "DATABASE_URL", "DB_URL" }.FirstOrDefault(k => env.Has(k) && env.Last(k).Value != "");
@@ -586,7 +609,7 @@ namespace Portly.Tools
                 return c;
             }
 
-            c.Kind = file == ".env" ? "env" : "other";
+            c.Kind = local ? "other" : "env";
             c.Engine = env.Has("DB_CONNECTION") ? EngineName(env.Value("DB_CONNECTION")) : "MySQL";
             var name = env.Last("DB_DATABASE") ?? env.Last("DB_NAME") ?? env.Last("DB_CONNECTION");
             c.Line = name.Line;
@@ -594,7 +617,7 @@ namespace Portly.Tools
             c.DbName = env.Value("DB_DATABASE") ?? env.Value("DB_NAME") ?? "";
             c.DbUser = env.Value("DB_USERNAME") ?? env.Value("DB_USER") ?? "";
             c.DbHost = env.Value("DB_HOST") ?? "";
-            c.CanPatch = file == ".env" && env.CanPatch && !IsUtf16(bytes);
+            c.CanPatch = !local && env.CanPatch && !IsUtf16(bytes);
             return c;
         }
 
@@ -641,7 +664,8 @@ namespace Portly.Tools
         {
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             bool sqlite = false;
-            foreach (var folder in OtherFolders)
+            var places = OtherFolders.Concat(WebFolders(files).SelectMany(w => new[] { w, w + "/config", w + "/includes", w + "/inc" }));
+            foreach (var folder in places)
             {
                 var names = files.FileNames(folder).ToList();
                 sqlite |= names.Any(IsSqlite);
