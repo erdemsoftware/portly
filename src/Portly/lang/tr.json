@@ -1320,5 +1320,6 @@
   "log.projectImported": "{0} projesi {1} kaynağından oluşturuldu",
   "project.own.sqlNotImported": "{0} veritabanı dosyası içe aktarılmayacak.",
   "project.own.engineHint": "Betiğiniz {0} kullanıyor. Portly yalnız MySQL / MariaDB veritabanı kurabilir.",
-  "project.own.dbUse": "\"{0}\" adını kullan"
+  "project.own.dbUse": "\"{0}\" adını kullan",
+  "project.own.createDb": "Veritabanı oluştur"
 }

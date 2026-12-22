@@ -132,6 +132,12 @@
     <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
     <Setter Property="Foreground" Value="White" />
   </Style>
+  <!-- a locked form (import running) still shows which template tile is picked -->
+  <Style Selector="Button.picked:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{Binding $parent[Button].Background}" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
   <Style Selector="Button.green">
     <Setter Property="Background" Value="{DynamicResource Green}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentText}" />

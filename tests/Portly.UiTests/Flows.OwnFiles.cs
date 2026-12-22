@@ -157,11 +157,17 @@ namespace Portly.UiTests
             Click(NeedButton(f, "WordPress"));
             Check("own: WordPress offers the full install", Visible(full));
             PickTile(f);
+            Check("own: the JavaScript tiles make room, a link stays", FindButton(f, "Vue") == null && FindButton(f, "JavaScript (Node.js)") != null);
+            Click(NeedButton(f, "JavaScript (Node.js)"));
+            Check("own: the link brings the JavaScript tiles back", FindButton(f, "Vue") != null && FindButton(f, I18n.T("project.own.pickFolder")) != null);
+            PickTile(f, "project.blankShort");
+            PickTile(f);
             Check("own: the panel shows and \"Install completely\" hides", FindButton(f, I18n.T("project.own.pickFolder")) != null && !Visible(full));
             Check("own: Create waits for a source", !CreateButton(f).IsEffectivelyEnabled);
             PickTile(f, "project.blankShort");
             Check("own: another tile restores the window", FindButton(f, I18n.T("project.own.pickFolder")) == null && CreateButton(f).IsEffectivelyEnabled
-                && db.IsChecked != true && db.IsEffectivelyEnabled && (NameBox(f).Text ?? "") == "");
+                && db.IsChecked != true && db.IsEffectivelyVisible && db.IsEffectivelyEnabled && (string)db.Content == I18n.T("project.createDb")
+                && FindButton(f, "Vue") != null && FindButton(f, "JavaScript (Node.js)") == null && (NameBox(f).Text ?? "") == "");
             Click(db);
             PickTile(f);
 
@@ -170,6 +176,7 @@ namespace Portly.UiTests
             Check("own: the files are counted", WaitFor(() => Sees(f, "project.own.size", "1,842", Ui.FormatBytes(96L * 1024 * 1024)), 10), Shown(f));
             Check("own: name suggested", NameBox(f).Text == "shop", NameBox(f).Text);
             Check("own: the found SQL file is preselected", SqlCombo(f).SelectedItem.ToString().Contains("shop.sql"), SqlCombo(f).SelectedItem.ToString());
+            Check("own: the database box reads \"Create a database\"", (string)db.Content == I18n.T("project.own.createDb") && db.IsEffectivelyVisible);
             Check("own: database box ticked and locked", db.IsChecked == true && !db.IsEffectivelyEnabled);
             Check("own: taken config name gets a free one", DbBox(f).Text == "shop_db_2", DbBox(f).Text);
             Check("own: config and address options", Visible(PatchCheck(f)) && PatchCheck(f).IsChecked == true && Visible(WpCheck(f, "shop")));
@@ -339,6 +346,12 @@ namespace Portly.UiTests
                 form.Show(Win);
                 Pump(500);
                 Shot(name, form);
+                if (maxHeight == 0)
+                {
+                    var scroll = All<ScrollViewer>(form).First();
+                    Check("own: fits a 1080p screen without scrolling (" + name + ")", scroll.Extent.Height <= scroll.Viewport.Height + 1 && form.Bounds.Height <= 992,
+                        scroll.Extent.Height + " / " + scroll.Viewport.Height + " / window " + form.Bounds.Height);
+                }
                 if (maxHeight > 0)
                 {
                     var create = CreateButton(form);

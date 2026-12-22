@@ -74,18 +74,28 @@ namespace Portly.Desktop.Forms
             php.Children.Add(TemplateTile("wordpress", "WordPress", Color.Parse("#21759B")));
             foreach (var tt in ProjectCreator.TerminalTemplates.Where(x => x.Item3 == "composer"))
                 php.Children.Add(TemplateTile(tt.Item1, tt.Item2, Brand(tt.Item1)));
-            Body.Children.Add(Ui.Column(6, Ui.Section("PHP"), php));
+            // "My own files" hides the JavaScript tiles to make room; this link beside the PHP heading brings them back
+            _jsLink = Ui.Link("JavaScript (Node.js)  \u25BE", ShowJavaScript);
+            _jsLink.HorizontalAlignment = HorizontalAlignment.Right;
+            _jsLink.FontSize = 11 * UI.Theme.FontScale;
+            _jsLink.IsVisible = false;
+            Avalonia.Automation.AutomationProperties.SetName(_jsLink, "JavaScript (Node.js)");
+            var phpHead = new Grid { MaxWidth = 592, Children = { Ui.Section("PHP"), _jsLink } };
+            Body.Children.Add(Ui.Column(6, phpHead, php));
             var js = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 8, MaxWidth = 600, HorizontalAlignment = HorizontalAlignment.Left };
             foreach (var tt in ProjectCreator.TerminalTemplates.Where(x => x.Item3 == "node"))
                 js.Children.Add(TemplateTile(tt.Item1, tt.Item2, Brand(tt.Item1)));
-            Body.Children.Add(Ui.Column(6, Ui.Section("JavaScript (Node.js)"), js));
+            // a product name, not Turkish text: upper case without the UI language (no dotted capital I)
+            _jsSection = Ui.Column(6, Ui.Label("JavaScript (Node.js)".ToUpperInvariant(), "section"), js);
+            Body.Children.Add(_jsSection);
             BuildOwnPanel();
             Body.Children.Add(_own);
 
             _wpFull = new CheckBox { Content = I18n.T("project.wpFull"), IsChecked = true };
             _db = new CheckBox { Content = I18n.T("project.createDb"), IsChecked = true };
             _open = new CheckBox { Content = I18n.T("project.openAfter"), IsChecked = true };
-            Body.Children.Add(Ui.Column(2, _wpFull, _db, _open));
+            _checks = Ui.Column(2, _wpFull, _db, _open);
+            Body.Children.Add(_checks);
             _db.IsCheckedChanged += (s, e) => DbTicked();
 
             _status = Ui.Label("", "muted");
@@ -103,6 +113,7 @@ namespace Portly.Desktop.Forms
             Buttons.Children.Add(_cancel);
             Closing += (s, e) => { if (_cts != null) _cts.Cancel(); ClosingOwn(e); };
             Closed += (s, e) => { if (_inspectCts != null) _inspectCts.Cancel(); };
+            MaxHeight = 940;   // "My own files" is taller than the other choices; a smaller screen caps it below
             FitToScreen(this);
 
             Select(template ?? "blank");

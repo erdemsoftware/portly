@@ -121,6 +121,9 @@ namespace Portly.Desktop.Forms
         TextBox _ownDb;
         Button _ownDbUse;
         CheckBox _ownPatch, _ownWpUrl;
+        // the rest of the form, rearranged while the panel is shown
+        StackPanel _jsSection, _checks;
+        Button _jsLink;
         // progress, next to the buttons so it is always in view
         StackPanel _progress;
         ProgressBar _bar;
@@ -157,6 +160,10 @@ namespace Portly.Desktop.Forms
             AutomationProperties.SetName(_ownSql, I18n.T("project.own.sql"));
             _ownSql.SelectionChanged += (s, e) => UpdateOwn();
             var sqlPick = Ui.Button(I18n.T("project.own.sqlPick"), PickSql);
+            // the same height side by side (a ComboBox is lower than a button by itself)
+            _ownSql.Height = sqlPick.Height = 34;
+            _ownSql.VerticalAlignment = sqlPick.VerticalAlignment = VerticalAlignment.Center;
+            _ownSql.VerticalContentAlignment = VerticalAlignment.Center;
             var sqlRow = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
             sqlRow.Children.Add(_ownSql);
             sqlRow.Children.Add(sqlPick);
@@ -202,6 +209,12 @@ namespace Portly.Desktop.Forms
             _savedDb = _db.IsChecked == true;
             _savedSub = _sub.IsChecked == true;
             _own.IsVisible = true;
+            _jsSection.IsVisible = false;
+            _jsLink.IsVisible = true;
+            // here the box stands above the database fields it switches, and the name is its own field
+            _checks.Children.Remove(_db);
+            _ownData.Children.Insert(0, _db);
+            _db.Content = I18n.T("project.own.createDb");
             ApplySuggestedName();
             UpdateOwn();
             BringPanelIntoView();
@@ -212,6 +225,11 @@ namespace Portly.Desktop.Forms
         {
             _inOwn = false;
             _own.IsVisible = false;
+            _jsSection.IsVisible = true;
+            _jsLink.IsVisible = false;
+            _ownData.Children.Remove(_db);
+            _checks.Children.Insert(1, _db);
+            _db.Content = I18n.T("project.createDb");
             Unlock();
             if (_nameSuggested != "" && _name.Text == _nameSuggested) _name.Text = "";
             SetDb(_savedDb);
@@ -223,6 +241,13 @@ namespace Portly.Desktop.Forms
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (_inOwn && !_running) _own.BringIntoView(); },
                 Avalonia.Threading.DispatcherPriority.Background);
+        }
+
+        void ShowJavaScript()
+        {
+            _jsSection.IsVisible = true;
+            _jsLink.IsVisible = false;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _jsSection.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);
         }
 
         /// <summary>Takes back what an in-place folder locked.</summary>
@@ -610,8 +635,9 @@ namespace Portly.Desktop.Forms
                 if (screen == null) return;
                 var area = screen.WorkingArea;
                 int height = (int)((e.NewSize.Height + titleBar) * screen.Scaling);
-                int over = w.Position.Y + height - area.Bottom;
-                if (over > 0) w.Position = new PixelPoint(w.Position.X, Math.Max(area.Y, w.Position.Y - over));
+                // centered on a smaller owner and growing downward: keep the title bar and the buttons on the screen
+                int y = Math.Max(area.Y, Math.Min(w.Position.Y, area.Bottom - height));
+                if (y != w.Position.Y) w.Position = new PixelPoint(w.Position.X, y);
             };
         }
     }

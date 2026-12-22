@@ -1320,5 +1320,6 @@
   "log.projectImported": "Project {0} was created from {1}",
   "project.own.sqlNotImported": "The database file {0} will not be imported.",
   "project.own.engineHint": "Your script uses {0}. Portly can only set up MySQL / MariaDB databases.",
-  "project.own.dbUse": "Use \"{0}\""
+  "project.own.dbUse": "Use \"{0}\"",
+  "project.own.createDb": "Create a database"
 }
