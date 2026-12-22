@@ -1317,5 +1317,14 @@
   "project.own.notePhp": "If an older script shows errors, try an older PHP version for this project (project card > PHP version).",
   "project.own.wpUrlDone": "WordPress address changed: {0} -> {1}",
   "project.own.wpUrlFailed": "The WordPress address could not be changed: {0}",
-  "log.projectImported": "Project {0} was created from {1}"
+  "log.projectImported": "Project {0} was created from {1}",
+  "project.own.badGroup": "This folder holds several projects. Choose the folder of one of them.",
+  "project.own.sqlNeedsDb": "To import a database file, tick \"Create a database\".",
+  "project.own.sqlMissing": "The database file was not found: {0}",
+  "project.own.patchForm": "it is not written in a simple form",
+  "project.own.patchVerify": "the new values could not be checked",
+  "project.own.wpOtherDb": "{0} does not use the new database",
+  "project.own.noteLaravelCache": "bootstrap/cache/config.php holds cached settings of the old server. Run \"php artisan config:clear\" in this project.",
+  "project.dbKept": "Database \"{0}\" already exists; it was not changed.",
+  "project.dbOtherName": "A database named \"{0}\" already exists, so \"{1}\" was created for this project."
 }

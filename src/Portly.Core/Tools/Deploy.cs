@@ -701,20 +701,14 @@ namespace Portly.Tools
             if (File.Exists(cfg) || !File.Exists(sample) || !p.Database) return;
             var port = Settings.Current.MysqlPort;
             var text = File.ReadAllText(sample, Encoding.UTF8);
-            text = Define(text, "DB_NAME", p.LocalDb);
-            text = Define(text, "DB_USER", "root");
-            text = Define(text, "DB_PASSWORD", Settings.Current.MysqlRootPassword);
-            text = Define(text, "DB_HOST", "127.0.0.1" + (port == 3306 ? "" : ":" + port));
+            text = ProjectCreator.DefineValue(text, "DB_NAME", p.LocalDb);
+            text = ProjectCreator.DefineValue(text, "DB_USER", "root");
+            text = ProjectCreator.DefineValue(text, "DB_PASSWORD", Settings.Current.MysqlRootPassword);
+            text = ProjectCreator.DefineValue(text, "DB_HOST", "127.0.0.1" + (port == 3306 ? "" : ":" + port));
             foreach (var key in new[] { "AUTH_KEY", "SECURE_AUTH_KEY", "LOGGED_IN_KEY", "NONCE_KEY", "AUTH_SALT", "SECURE_AUTH_SALT", "LOGGED_IN_SALT", "NONCE_SALT" })
-                text = Define(text, key, Convert.ToBase64String(Guid.NewGuid().ToByteArray()) + Convert.ToBase64String(Guid.NewGuid().ToByteArray()));
+                text = ProjectCreator.DefineValue(text, key, Convert.ToBase64String(Guid.NewGuid().ToByteArray()) + Convert.ToBase64String(Guid.NewGuid().ToByteArray()));
             File.WriteAllText(cfg, text, new UTF8Encoding(false));
             log(I18n.T("deploy.logWpConfig"));
-        }
-
-        static string Define(string cfg, string constant, string value)
-        {
-            var php = (value ?? "").Replace("\\", "\\\\").Replace("'", "\\'");
-            return Regex.Replace(cfg, @"(define\(\s*'" + constant + @"'\s*,\s*')(?:[^'\\]|\\.)*(')", m => m.Groups[1].Value + php + m.Groups[2].Value);
         }
 
         static string LocalClientFile()
@@ -728,6 +722,17 @@ namespace Portly.Tools
 
         static async Task LocalWpAsync(Site site, string args, Action<string> log, CancellationToken ct)
         {
+            var r = await WpAsync(site.Folder, args, log, ct);
+            if (!r.Ok) throw new Exception("WP-CLI: " + Last(r.Output));
+            log(Last(r.Output));
+        }
+
+        /// <summary>
+        /// One WP-CLI command for the WordPress in a folder (WP-CLI is installed first when it is missing). A cancel ends
+        /// the process. The exit code is for the caller to check.
+        /// </summary>
+        internal static async Task<RunResult> WpAsync(string folder, string args, Action<string> log, CancellationToken ct)
+        {
             if (PackageTypes.ActiveDir("wpcli") == null)
             {
                 var entry = Catalog.Recommended("wpcli");
@@ -739,10 +744,40 @@ namespace Portly.Tools
             if (phpDir == null) throw new Exception(I18n.T("err.notInstalled", "PHP"));
             var phar = Path.Combine(PackageTypes.ActiveDir("wpcli"), "wp-cli.phar");
             log("wp " + args);
-            var r = await Task.Run(() => ProcessUtil.Run(ProjectCreator.PhpCli(phpDir),
-                "-d error_reporting=24575 -d display_errors=stderr " + Arg(phar) + " " + args + " --path=" + Arg(site.Folder), site.Folder, null, 1800000), ct);
-            if (!r.Ok) throw new Exception("WP-CLI: " + Last(r.Output));
-            log(Last(r.Output));
+            var command = "-d error_reporting=24575 -d display_errors=stderr " + Arg(phar) + " " + args + " --path=" + Arg(folder);
+            return await Task.Run(() => RunCancellable(ProjectCreator.PhpCli(phpDir), command, folder, 1800000, ct), ct);
+        }
+
+        /// <summary>ProcessUtil.Run that a cancel can stop. A successful command's output is standard output only.</summary>
+        static RunResult RunCancellable(string exe, string args, string workDir, int timeout, CancellationToken ct)
+        {
+            var res = new RunResult();
+            var output = new StringBuilder();
+            var errors = new StringBuilder();
+            var psi = new ProcessStartInfo(exe, args)
+            {
+                UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = workDir,
+                RedirectStandardOutput = true, RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
+            };
+            using (var p = new Process { StartInfo = psi })
+            {
+                // standard error is kept apart: the value a command prints stays the last line
+                p.OutputDataReceived += (s, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+                p.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (errors) errors.AppendLine(e.Data); };
+                p.Start();
+                JobObject.Add(p);
+                p.BeginOutputReadLine();
+                p.BeginErrorReadLine();
+                using (ct.Register(() => ProcessUtil.KillTree(p.Id)))
+                {
+                    if (!p.WaitForExit(timeout)) { res.TimedOut = true; ProcessUtil.KillTree(p.Id); }
+                    else { p.WaitForExit(); res.ExitCode = p.ExitCode; }
+                }
+            }
+            ct.ThrowIfCancellationRequested();
+            lock (errors) lock (output) res.Output = (res.ExitCode == 0 ? output.ToString() : errors.ToString() + output).Trim();
+            return res;
         }
 
         // ---------------- processes ----------------

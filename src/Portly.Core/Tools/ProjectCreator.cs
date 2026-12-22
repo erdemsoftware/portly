@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -45,8 +44,23 @@ namespace Portly.Tools
         public static string ValidateName(string name, string parent)
         {
             if (!Sites.IsValidName(name)) return I18n.T("err.projectName");
-            if (Directory.Exists(Path.Combine(BaseDir(parent), name))) return I18n.T("err.projectExists", name);
+            if (IsTaken(name, parent)) return I18n.T("err.projectExists", name);
             return null;
+        }
+
+        /// <summary>
+        /// A folder (or file) with this name, or one that gets the same address: "Shop" next to "shop" on Linux, where the
+        /// file system allows both but the web server cannot.
+        /// </summary>
+        static bool IsTaken(string name, string parent)
+        {
+            var dir = BaseDir(parent);
+            if (Directory.Exists(Path.Combine(dir, name)) || File.Exists(Path.Combine(dir, name))) return true;
+            if (!Directory.Exists(dir)) return false;
+            var host = HostFor(name, parent);
+            return Directory.EnumerateFileSystemEntries(dir).Select(Path.GetFileName)
+                .Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase)
+                    || !n.StartsWith(".") && HostFor(n, parent) == host && Directory.Exists(Path.Combine(dir, n)));
         }
 
         /// <summary>Folder the project is created in: the projects folder, or the parent project's folder.</summary>
@@ -87,19 +101,20 @@ namespace Portly.Tools
             var dir = Path.Combine(root, name);
             // "shop/blog" for a sub-project: its sites.ini section and database name (shop_blog)
             var siteName = string.IsNullOrEmpty(parent) ? name : parent + "/" + name;
-            if (!string.IsNullOrEmpty(parent)) Sites.MarkSubProject(parent, name);
+            // only once something is there: a failure or cancel must not leave the mark in sites.ini
+            Action markSub = () => { if (!string.IsNullOrEmpty(parent)) Sites.MarkSubProject(parent, name); };
+            var dbName = DbNameFor(siteName);
+            var dbOk = false;
             string dbMsg = "";
             if (createDb && template == "wordpress" || createDb && template == "blank")
-            {
-                var dbErr = Database.CreateDatabase(DbNameFor(siteName));
-                dbMsg = dbErr == null ? "\n" + I18n.T("project.dbCreated", DbNameFor(siteName)) : "\n" + I18n.T("project.dbFailed", dbErr);
-            }
+                dbMsg = "\n" + PrepareDatabase(template == "wordpress", ref dbName, out dbOk);
 
             switch (template)
             {
                 case "wordpress":
-                    await CreateWordPress(dir, siteName, status, ct);
-                    if (wpFullInstall && createDb && dbMsg.Contains(DbNameFor(siteName)) && ServiceManager.MySql.State == ServiceState.Running)
+                    await CreateWordPress(dir, dbName, status, ct);
+                    markSub();
+                    if (wpFullInstall && dbOk && ProjectImport.Db.Running)
                     {
                         var creds = await InstallWordPress(dir, name, HostFor(name, parent), status, ct);
                         Log.Info(I18n.T("log.projectCreated", name));
@@ -123,15 +138,12 @@ namespace Portly.Tools
                         throw new Exception(I18n.T("err.needComposer"));
                     if (tt.Item3 == "node" && PackageTypes.ActiveDir("nodejs") == null)
                         throw new Exception(I18n.T("err.needNode"));
-                    if (createDb && tt.Item3 == "composer")
-                    {
-                        var dbErr2 = Database.CreateDatabase(DbNameFor(siteName));
-                        dbMsg = dbErr2 == null ? "\n" + I18n.T("project.dbCreated", DbNameFor(siteName)) : "";
-                    }
+                    if (createDb && tt.Item3 == "composer") dbMsg = "\n" + PrepareDatabase(false, ref dbName, out dbOk);
                     // Node apps (Next, Nuxt, Angular ...) have no index file to recognise them by: keep them listed
                     if (tt.Item3 == "node") Sites.MarkNodeProject(siteName);
                     var after = EchoAfter(tt.Item3 == "node" ? I18n.T("project.nodeDone", name) : I18n.T("project.laravelDone"));
                     Terminal.Run(root, string.Format(tt.Item4, name) + after);
+                    markSub();
                     return I18n.T("project.composerStarted", tt.Item2) + dbMsg;
                 default:
                     Directory.CreateDirectory(dir);
@@ -139,10 +151,32 @@ namespace Portly.Tools
                         "<?php\n// " + name + " - created by Portly\n?>\n<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>" + name + "</title></head>\n" +
                         "<body style=\"font-family:Segoe UI,sans-serif;padding:40px\">\n<h1>" + name + "</h1>\n<p>PHP <?= PHP_VERSION ?> · <?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? '') ?></p>\n</body></html>\n",
                         new UTF8Encoding(false));
+                    markSub();
                     break;
             }
             Log.Info(I18n.T("log.projectCreated", name));
             return I18n.T("project.created", name) + dbMsg;
+        }
+
+        /// <summary>
+        /// The database of a new project; returns the line for the result. An existing one is never reported as created.
+        /// ownOnly (WordPress writes its tables and settings): when the name is taken, the next free one is created instead.
+        /// Otherwise the existing database is left as it is.
+        /// </summary>
+        static string PrepareDatabase(bool ownOnly, ref string name, out bool ok)
+        {
+            var server = ProjectImport.Db;
+            var wanted = name;
+            var exists = server.Running && server.Exists(wanted);
+            if (exists)
+            {
+                if (!ownOnly) { ok = false; return I18n.T("project.dbKept", wanted); }
+                name = ProjectImport.FreeDbName(wanted, server.Databases());
+            }
+            var err = server.CreateNew(name);
+            ok = err == null;
+            if (err != null) return I18n.T("project.dbFailed", err);
+            return exists ? I18n.T("project.dbOtherName", wanted, name) : I18n.T("project.dbCreated", name);
         }
 
         /// <summary>" && echo. && echo TEXT" for cmd.exe; the same for sh with the text single-quoted.</summary>
@@ -237,7 +271,7 @@ namespace Portly.Tools
             catch (Exception ex) { Log.Warn("mu-plugin: " + ex.Message); }
         }
 
-        static async Task CreateWordPress(string dir, string name, Action<string> status, CancellationToken ct)
+        static async Task CreateWordPress(string dir, string dbName, Action<string> status, CancellationToken ct)
         {
             var zip = Path.Combine(Paths.Downloads, "wordpress-" + I18n.Code + ".zip");
             var fresh = File.Exists(zip) && File.GetLastWriteTime(zip) > DateTime.Now.AddDays(-7);
@@ -266,11 +300,21 @@ namespace Portly.Tools
             }
             status(I18n.T("project.extracting"));
             var tmp = Path.Combine(Paths.Tmp, "extract", "wp-" + Guid.NewGuid().ToString("N").Substring(0, 6));
-            await Task.Run(() => ZipFile.ExtractToDirectory(zip, tmp), ct);
-            var src = Path.Combine(tmp, "wordpress");
-            if (!Directory.Exists(src)) src = Directory.GetDirectories(tmp).FirstOrDefault() ?? tmp;
-            Installer.MoveDir(src, dir);
-            try { Directory.Delete(tmp, true); } catch { }
+            try
+            {
+                // entry by entry, so a cancel stops it
+                try { await Task.Run(() => SafeZip.Extract(zip, "", tmp, new List<string>(), null, ct), ct); }
+                catch (Exception ex)
+                {
+                    if (!(ex is OperationCanceledException)) try { File.Delete(zip); } catch { }   // a broken download is fetched again
+                    throw;
+                }
+                var src = Path.Combine(tmp, "wordpress");
+                if (!Directory.Exists(src)) src = Directory.GetDirectories(tmp).FirstOrDefault() ?? tmp;
+                ct.ThrowIfCancellationRequested();
+                Installer.MoveDir(src, dir);
+            }
+            finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
 
             var sample = Path.Combine(dir, "wp-config-sample.php");
             if (File.Exists(sample))
@@ -279,7 +323,7 @@ namespace Portly.Tools
                 // localized packages translate the placeholders ("veritabaniismi", "eşsiz karakter kümenizi..."),
                 // so set the values by constant name instead of replacing the English texts
                 var cfg = File.ReadAllText(sample, Encoding.UTF8);
-                cfg = DefineValue(cfg, "DB_NAME", DbNameFor(name));
+                cfg = DefineValue(cfg, "DB_NAME", dbName);
                 cfg = DefineValue(cfg, "DB_USER", "root");
                 cfg = DefineValue(cfg, "DB_PASSWORD", Settings.Current.MysqlRootPassword);
                 cfg = DefineValue(cfg, "DB_HOST", "127.0.0.1" + (port == 3306 ? "" : ":" + port));
@@ -291,7 +335,7 @@ namespace Portly.Tools
         }
 
         /// <summary>define( 'NAME', '...' ) -> define( 'NAME', 'value' ), the value escaped for a PHP single-quoted string.</summary>
-        static string DefineValue(string cfg, string constant, string value)
+        internal static string DefineValue(string cfg, string constant, string value)
         {
             var php = (value ?? "").Replace("\\", "\\\\").Replace("'", "\\'");
             return System.Text.RegularExpressions.Regex.Replace(cfg,

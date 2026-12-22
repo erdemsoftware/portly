@@ -1317,5 +1317,14 @@
   "project.own.notePhp": "Eski bir betik hata verirse bu proje için daha eski bir PHP sürümü deneyin (proje kartı > PHP sürümü).",
   "project.own.wpUrlDone": "WordPress adresi değiştirildi: {0} -> {1}",
   "project.own.wpUrlFailed": "WordPress adresi değiştirilemedi: {0}",
-  "log.projectImported": "{0} projesi {1} kaynağından oluşturuldu"
+  "log.projectImported": "{0} projesi {1} kaynağından oluşturuldu",
+  "project.own.badGroup": "Bu klasörde birden fazla proje var. Bunlardan birinin klasörünü seçin.",
+  "project.own.sqlNeedsDb": "Veritabanı dosyasını içe aktarmak için \"Veritabanı oluştur\" seçeneğini işaretleyin.",
+  "project.own.sqlMissing": "Veritabanı dosyası bulunamadı: {0}",
+  "project.own.patchForm": "basit biçimde yazılmamış",
+  "project.own.patchVerify": "yeni değerler doğrulanamadı",
+  "project.own.wpOtherDb": "{0} yeni veritabanını kullanmıyor",
+  "project.own.noteLaravelCache": "bootstrap/cache/config.php eski sunucunun önbelleğe alınmış ayarlarını tutuyor. Bu projede \"php artisan config:clear\" komutunu çalıştırın.",
+  "project.dbKept": "\"{0}\" veritabanı zaten var; değiştirilmedi.",
+  "project.dbOtherName": "\"{0}\" adlı veritabanı zaten var, bu yüzden bu proje için \"{1}\" oluşturuldu."
 }
