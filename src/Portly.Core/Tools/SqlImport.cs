@@ -23,6 +23,8 @@ namespace Portly.Tools
             public string Message = "";
             public long Line;
             public string Statement = "";
+            /// <summary>SingleDatabase: the names, when the file holds more than one database (nothing more was imported).</summary>
+            public string OtherDatabases;
         }
 
         public static bool IsSupported(string file)
@@ -50,6 +52,23 @@ namespace Portly.Tools
             if (lower.EndsWith(".gz")) return new GZipStream(counter, CompressionMode.Decompress);
             return counter;
         }
+
+        /// <summary>Extra rules for a dump whose origin is unknown ("My own files").</summary>
+        public class ImportOptions
+        {
+            /// <summary>Log in with this account instead of root (Database.CreateImportUser).</summary>
+            public string User, Password;
+            /// <summary>
+            /// Everything goes into the given database: USE / CREATE DATABASE / DROP DATABASE are dropped and a second database
+            /// in the file stops the import (Result.OtherDatabases).
+            /// </summary>
+            public bool SingleDatabase;
+        }
+
+        /// <summary>null when the file looks like a MySQL / MariaDB dump, otherwise what it is ("PostgreSQL", "SQLite", "SQL Server", "?").</summary>
+        public static string ForeignKind(string file) { throw new NotImplementedException(); }
+
+        public static Result Run(string file, string database, bool force, Action<long, long> progress, CancellationToken ct, ImportOptions options) { throw new NotImplementedException(); }
 
         /// <summary>
         /// Import into <paramref name="database"/> (null: the file chooses with USE / CREATE DATABASE).

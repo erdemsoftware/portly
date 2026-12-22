@@ -141,6 +141,23 @@ namespace Portly.Tools
             return null;
         }
 
+        /// <summary>Is there a database with this name (without case)? False also when the server cannot be asked.</summary>
+        public static bool Exists(string name) { throw new NotImplementedException(); }
+
+        /// <summary>Like CreateDatabase, but an existing database is an error (project.own.dbExists), never reused.</summary>
+        public static string CreateNewDatabase(string name) { throw new NotImplementedException(); }
+
+        /// <summary>
+        /// A throw-away account that can only touch this database, for loading a dump of unknown origin. null or the error text.
+        /// The caller drops it with DropImportUser.
+        /// </summary>
+        public static string CreateImportUser(string db, out string user, out string password) { throw new NotImplementedException(); }
+
+        public static void DropImportUser(string user) { throw new NotImplementedException(); }
+
+        /// <summary>Import accounts a crashed Portly left behind.</summary>
+        public static void DropStaleImportUsers() { throw new NotImplementedException(); }
+
         /// <summary>Collation of an existing database, or null.</summary>
         public static string CollationOf(string db)
         {
