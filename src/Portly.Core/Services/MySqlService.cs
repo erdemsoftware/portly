@@ -186,7 +186,10 @@ namespace Portly.Services
             var script = Path.Combine(dir, "scripts", "mariadb-install-db");
             if (!File.Exists(script)) script = Path.Combine(dir, "scripts", "mysql_install_db");
             Installer.MakeExecutable(script);
-            return ProcessUtil.Run(script, "--defaults-file=\"" + ConfFile + "\" --basedir=\"" + dir + "\" --datadir=\"" + data + "\" --auth-root-authentication-method=normal" + AsRoot, dir, null, 300000);
+            // no "test" database, and so none of the default rights every account would have on "test_..." databases
+            // (mysql_install_db.exe has no such option; Database.CreateImportUser removes them there before an import)
+            var noTest = File.ReadAllText(script).Contains("skip-test-db") ? " --skip-test-db" : "";
+            return ProcessUtil.Run(script, "--defaults-file=\"" + ConfFile + "\" --basedir=\"" + dir + "\" --datadir=\"" + data + "\" --auth-root-authentication-method=normal" + noTest + AsRoot, dir, null, 300000);
         }
 
         /// <summary>macOS / Linux: mysqld refuses to run as root unless told to (a container, or sudo).</summary>

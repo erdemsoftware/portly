@@ -215,8 +215,9 @@ namespace Portly.Tools
 
         /// <summary>
         /// Switches off the client's own commands (\!, system, source, \. , tee ...), which a dump could otherwise use to run
-        /// programs or read files: --skip-commands (MySQL), otherwise --binary-mode. MariaDB gets --sandbox too: its sandbox
-        /// alone still allows "connect other-host". DELIMITER keeps working with all of them.
+        /// programs or read files: --binary-mode, plus --skip-commands (MySQL) or --sandbox (MariaDB; its sandbox alone still
+        /// allows "connect other-host"). Binary mode also keeps the bytes as they are: without it a CR LF inside a string is
+        /// stored as LF (serialized PHP lengths then break). DELIMITER keeps working.
         /// </summary>
         internal static string NoClientCommands()
         {
@@ -228,7 +229,7 @@ namespace Portly.Tools
                 string value;
                 if (ClientSwitches.TryGetValue(exe, out value)) return value;
                 var help = ProcessUtil.Run(exe, "--no-defaults --help", bin, null, 30000);
-                value = help.Output.Contains("--skip-commands") ? "--skip-commands" : help.Output.Contains("--sandbox") ? "--sandbox --binary-mode" : "--binary-mode";
+                value = help.Output.Contains("--skip-commands") ? "--skip-commands --binary-mode" : help.Output.Contains("--sandbox") ? "--sandbox --binary-mode" : "--binary-mode";
                 if (help.Ok) ClientSwitches[exe] = value;
                 return value;
             }
@@ -288,7 +289,8 @@ namespace Portly.Tools
                         try
                         {
                             var reader = new LineReader(input);
-                            var writer = new LineWriter(p.StandardInput.BaseStream);
+                            // MySQL's client on Windows reads its input in text mode, binary mode or not: CR LF arrives as LF
+                            var writer = new LineWriter(p.StandardInput.BaseStream, OS.IsWindows && !Services.MySqlService.IsMariaDb);
                             string line;
                             while ((line = reader.Next()) != null)
                             {
@@ -452,7 +454,10 @@ namespace Portly.Tools
             readonly byte[] _buf = new byte[1 << 16];
             int _used;
 
-            public LineWriter(Stream output) { _out = output; }
+            readonly bool _doubleCr;
+
+            /// <summary>doubleCr: the reader turns CR LF into LF, so a line ending in CR gets a second one.</summary>
+            public LineWriter(Stream output, bool doubleCr) { _out = output; _doubleCr = doubleCr; }
 
             public void Write(string line)
             {
@@ -464,6 +469,11 @@ namespace Portly.Tools
                     Latin1.GetBytes(line, at, n, _buf, _used);
                     at += n;
                     _used += n;
+                }
+                if (_doubleCr && line.Length > 0 && line[line.Length - 1] == '\r')
+                {
+                    if (_used == _buf.Length) Flush();
+                    _buf[_used++] = (byte)'\r';
                 }
                 if (_used == _buf.Length) Flush();
                 _buf[_used++] = (byte)'\n';

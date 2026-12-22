@@ -405,6 +405,8 @@ namespace Portly.Tools
         string _prev = "";           // the word before, upper case
         bool _data;                  // inside the values of INSERT / REPLACE
         bool _named;                 // CREATE / ALTER: past the object type, where no DEFINER clause can follow
+        bool _table;                 // CREATE / ALTER of a table or database: COLLATE '...' there is SQL, not data
+        bool _nameNext;              // right behind COLLATE, CHARSET or CHARACTER SET (and "=")
         bool _drop;                  // the running statement is being removed
         readonly List<string> _databases = new List<string>();
 
@@ -553,11 +555,13 @@ namespace Portly.Tools
                     continue;
                 }
                 _start = false;
+                bool nameNext = _nameNext;
+                if (c != '=') _nameNext = false;
                 if (c == '\'' || c == '"')
                 {
-                    if (_head == "SET" && drop < 0)
+                    if ((_head == "SET" || (nameNext && _table)) && drop < 0)
                     {
-                        // session variables are the one place where a quoted value is SQL, not data
+                        // a quoted value is SQL, not data, for session variables and behind COLLATE in a definition
                         int e = line.IndexOf(c, i + 1);
                         if (e > 0)
                         {
@@ -600,7 +604,9 @@ namespace Portly.Tools
                     }
                     var up = word.ToUpperInvariant();
                     if ((_head == "INSERT" || _head == "REPLACE") && (up == "VALUES" || up == "VALUE")) _data = true;
+                    if (!_named && (_head == "CREATE" || _head == "ALTER") && (up == "TABLE" || up == "DATABASE" || up == "SCHEMA")) _table = true;
                     if (up == "TABLE" || up == "VIEW" || up == "TRIGGER" || up == "PROCEDURE" || up == "FUNCTION" || up == "EVENT") _named = true;
+                    _nameNext = up == "COLLATE" || up == "CHARSET" || (up == "SET" && _prev == "CHARACTER");
                     if (up != "IF" && up != "NOT" && up != "IGNORE") _prev = up;
                     i = e;
                     continue;
@@ -631,7 +637,7 @@ namespace Portly.Tools
         {
             _start = true;
             _head = _prev = "";
-            _data = _drop = _named = false;
+            _data = _drop = _named = _table = _nameNext = false;
         }
 
         static bool IsWordChar(char c) { return char.IsLetterOrDigit(c) || c == '_' || c == '$'; }

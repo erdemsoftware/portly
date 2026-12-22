@@ -195,6 +195,24 @@ namespace Portly.CoreTests
             Check("sql filter: uca1400 kept for a new MariaDB, replaced for an old one",
                 toMaria.Apply("COLLATE=utf8mb4_uca1400_ai_ci;") == "COLLATE=utf8mb4_uca1400_ai_ci;" && oldMaria.Apply("COLLATE=utf8mb4_uca1400_ai_ci;") == "COLLATE=utf8mb4_unicode_ci;");
             Check("sql filter: collation in a SET value", toMaria.Apply("SET collation_connection = 'utf8mb4_0900_ai_ci';") == "SET collation_connection = 'utf8mb4_unicode_ci';");
+            var quoted = new DumpFilter(false, new Version(8, 4));
+            Check("sql filter: quoted collation in definitions and ALTER",
+                quoted.Apply("CREATE TABLE u (a varchar(9) COLLATE \"utf8mb4_uca1400_ai_ci\", b text CHARACTER SET 'utf8mb4' COLLATE 'uca1400_ai_ci') COLLATE='utf8mb4_uca1400_ai_ci';") ==
+                "CREATE TABLE u (a varchar(9) COLLATE \"utf8mb4_unicode_ci\", b text CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_unicode_ci') COLLATE='utf8mb4_unicode_ci';" &&
+                Filtered(quoted, "ALTER TABLE u CONVERT TO CHARACTER SET utf8mb4 COLLATE", "  = 'utf8mb4_uca1400_turkish_ai_ci';", "ALTER DATABASE d DEFAULT COLLATE = /*!100000 */ 'utf8mb4_uca1400_ai_ci';") ==
+                "ALTER TABLE u CONVERT TO CHARACTER SET utf8mb4 COLLATE\n  = 'utf8mb4_turkish_ci';\nALTER DATABASE d DEFAULT COLLATE = /*!100000 */ 'utf8mb4_unicode_ci';" &&
+                new DumpFilter(true, new Version(10, 6)).Apply("CREATE TABLE u (a int) COLLATE = 'utf8mb4_0900_ai_ci';") == "CREATE TABLE u (a int) COLLATE = 'utf8mb4_unicode_ci';");
+            var values = new[]
+            {
+                "CREATE TABLE u (`charset` varchar(40) DEFAULT 'utf8mb4_uca1400_ai_ci' COMMENT 'COLLATE=utf8mb4_uca1400_ai_ci', b enum('utf8mb4_0900_ai_ci','x') COMMENT \"CHARSET 'utf8mb4_0900_ai_ci'\") COMMENT='utf8mb4_uca1400_ai_ci';",
+                "INSERT INTO u VALUES ('COLLATE=\\'utf8mb4_uca1400_ai_ci\\'', 'utf8mb4_uca1400_ai_ci');",
+                "UPDATE u SET charset='utf8mb4_uca1400_ai_ci' WHERE charset = 'utf8mb4_0900_ai_ci';",
+                "DELIMITER ;;",
+                "CREATE PROCEDURE p() BEGIN SELECT * FROM u WHERE charset = 'utf8mb4_uca1400_ai_ci'; END;;",
+            };
+            var plain = new DumpFilter(false, new Version(8, 4));
+            var touched = values.Where(l => plain.Apply(l) != l).ToList();
+            Check("sql filter: quoted collation names that are data stay", touched.Count == 0, string.Join(" | ", touched));
             Check("sql filter: names that only look like collations stay", toMaria.Apply("SELECT sales_0900_total, x_uca1400 FROM t;") == "SELECT sales_0900_total, x_uca1400 FROM t;");
             Check("sql filter: NO_AUTO_CREATE_USER removed for MySQL 8 only",
                 toMysql.Apply("/*!50003 SET sql_mode = 'STRICT_TRANS_TABLES,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;") == "/*!50003 SET sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' */ ;" &&
@@ -285,12 +303,14 @@ namespace Portly.CoreTests
                     if (svc.State != ServiceState.Running) continue;
                     var tag = e.Engine + ": ";
                     Check(tag + "client commands switched off with the client's own option",
-                        SqlImport.NoClientCommands() == (e.Engine == "mariadb" ? "--sandbox --binary-mode" : "--skip-commands"), SqlImport.NoClientCommands());
+                        SqlImport.NoClientCommands() == (e.Engine == "mariadb" ? "--sandbox --binary-mode" : "--skip-commands --binary-mode"), SqlImport.NoClientCommands());
                     Run(tag + "databases and accounts", () => ServerAccounts(tag));
                     Run(tag + "normal dump", () => ServerNormalDump(tag));
                     Run(tag + "character sets", () => ServerCharsets(tag));
                     Run(tag + "hostile dump", () => ServerHostile(tag));
                     Run(tag + "errors and cancel", () => ServerErrorsAndCancel(tag));
+                    Run(tag + "rights of every account", () => ServerSharedRights(tag, e.Engine == "mariadb"));
+                    Run(tag + "line ends and definitions", () => ServerLineEnds(tag));
                 }
                 finally
                 {
@@ -581,6 +601,71 @@ namespace Portly.CoreTests
             Check(tag + "event of a dump keeps a locked account of its database as definer", definer.StartsWith("portly_imp_") &&
                 Query("SHOW GRANTS FOR '" + definer.Replace("@", "'@'") + "';").IndexOf("t_victim", StringComparison.Ordinal) < 0, definer + " " + res.Message);
             Exec("DROP DATABASE t_bad; DROP DATABASE t_victim;");
+            Database.DropStaleImportUsers();
+        }
+
+        static void ServerSharedRights(string tag, bool mariaDb)
+        {
+            Exec("DROP DATABASE IF EXISTS test_shop; CREATE DATABASE test_shop; CREATE TABLE test_shop.keep (a int); INSERT INTO test_shop.keep VALUES (42);");
+            Fresh("t_shared");
+            Fresh("t_pub");
+            const string defaults = "SELECT COUNT(*) FROM mysql.db WHERE User IN ('PUBLIC','') AND Db IN ('test','test\\\\_%');";
+            const string own = "SELECT COUNT(*) FROM mysql.db WHERE User='PUBLIC' AND Db='t_shared';";
+            if (mariaDb)
+            {
+                // what mysql_install_db leaves in a data folder, and a grant the user made on purpose
+                Exec("GRANT ALL PRIVILEGES ON `test`.* TO PUBLIC; GRANT ALL PRIVILEGES ON `test\\_%`.* TO PUBLIC; GRANT SELECT ON t_shared.* TO PUBLIC;");
+                Check(tag + "the default rights of every account are there before the import", Query(defaults) == "2", Query(defaults));
+            }
+            var res = Restricted(SqlFile("testdb.sql", "DELETE FROM test_shop.keep;\nDROP TABLE test_shop.keep;\n/*!50000 DROP */ DATABASE test_shop;\n" +
+                "DROP\nDATABASE test_shop;\nCREATE TABLE done (a int);\n"), "t_pub");
+            Check(tag + "a dump cannot touch a test_... database", res.Ok && res.Errors >= 2 && Query("SELECT a FROM test_shop.keep;") == "42" &&
+                Query("SHOW TABLES FROM t_pub;") == "done", res.Errors + " " + res.Message + " " + Query("SELECT a FROM test_shop.keep;"));
+            if (mariaDb)
+            {
+                Check(tag + "default rows removed, the user's own grant to PUBLIC stays", Query(defaults) == "0" && Query(own) == "1", Query(defaults) + " " + Query(own));
+                Exec("REVOKE SELECT ON t_shared.* FROM PUBLIC;");
+            }
+            else
+            {
+                // MySQL: a mandatory role would give the import account rights of its own
+                Exec("CREATE ROLE t_role; GRANT SELECT, DELETE ON test_shop.* TO t_role; SET GLOBAL mandatory_roles = 't_role';");
+                try
+                {
+                    string user, password;
+                    var err = Database.CreateImportUser("t_pub", out user, out password);
+                    Check(tag + "no import account when it would get a role", err != null && user == null && err.Contains("t_role") && !err.Contains("portly_imp_") && ImportAccounts() == "", err ?? "no error");
+                }
+                finally { Exec("SET GLOBAL mandatory_roles = ''; DROP ROLE t_role;"); }
+            }
+            Exec("DROP DATABASE test_shop; DROP DATABASE t_shared; DROP DATABASE t_pub;");
+        }
+
+        static void ServerLineEnds(string tag)
+        {
+            // a CR LF file with raw line ends inside a string (serialized PHP), comments, conditional comments and DELIMITER
+            var value = "a:1:{s:4:\"x\r\ny\";}\r\n-- not a comment\r\nDELIMITER $$\r\n\\! x";
+            var sql = "-- comment with 'quote'\r\n# another\r\n/* block\r\n comment */\r\n/*!40101 SET NAMES utf8mb4 */;\r\n" +
+                      "CREATE TABLE t (a text) /*!50100 COMMENT='x' */;\r\nCREATE TABLE log (n int);\r\n" +
+                      "INSERT INTO t VALUES ('a:1:{s:4:\"x\r\ny\";}\r\n-- not a comment\r\nDELIMITER $$\r\n\\\\! x');\r\n" +
+                      "DELIMITER ;;\r\n/*!50003 CREATE*/ /*!50003 TRIGGER tr AFTER INSERT ON t FOR EACH ROW BEGIN\r\n  INSERT INTO log VALUES (1);\r\n  INSERT INTO log VALUES (2);\r\nEND */;;\r\n" +
+                      "DELIMITER ;\r\nINSERT INTO t VALUES ('z');\r\n";
+            var want = BitConverter.ToString(Encoding.UTF8.GetBytes(value)).Replace("-", "");
+            var file = SqlFile("crlf.sql", sql);
+            foreach (var restricted in new[] { true, false })
+            {
+                Fresh("t_crlf");
+                var res = restricted ? Restricted(file, "t_crlf") : SqlImport.Run(file, "t_crlf", false, null, CancellationToken.None);
+                var got = Query("SELECT HEX(a) FROM t_crlf.t WHERE a <> 'z';");
+                Check(tag + "CR LF inside a string is kept, DELIMITER and comments work (" + (restricted ? "import account" : "root") + ")",
+                    res.Ok && res.Errors == 0 && got == want && Query("SELECT COUNT(*) FROM t_crlf.log;") == "2", res.Message + " " + got + " log " + Query("SELECT COUNT(*) FROM t_crlf.log;"));
+            }
+            // quoted collations as some tools write them
+            Fresh("t_crlf");
+            var made = Restricted(SqlFile("coll.sql", "CREATE TABLE u (a varchar(9) COLLATE 'utf8mb4_uca1400_ai_ci') COLLATE='utf8mb4_uca1400_ai_ci';\n" +
+                "CREATE TABLE v (a varchar(9)) COLLATE = \"utf8mb4_0900_ai_ci\";\n"), "t_crlf");
+            Check(tag + "quoted collations of the other server are accepted", made.Ok && made.Errors == 0, made.Message);
+            Exec("DROP DATABASE t_crlf;");
             Database.DropStaleImportUsers();
         }
 
