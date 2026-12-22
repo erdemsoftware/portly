@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Există deja o bază de date cu numele „{0}”, așa că a fost creată „{1}” pentru acest proiect.",
   "project.own.noteOutside": "A fost copiat doar folderul site-ului. Acestea se află lângă el în contul de găzduire și au fost lăsate deoparte: {0}. Dacă site-ul are nevoie de ele, pune folderul site-ului și acestea într-un folder nou și importă folderul respectiv.",
   "project.own.badHosting": "Acesta este un cont de găzduire cu mai multe site-uri ({0}). Alege folderul unui singur site (dezarhivează mai întâi fișierul .zip).",
-  "project.own.badHostingNone": "Acesta este un folder de cont de găzduire, dar în el nu s-a găsit niciun site. Alege folderul site-ului tău."
+  "project.own.badHostingNone": "Acesta este un folder de cont de găzduire, dar în el nu s-a găsit niciun site. Alege folderul site-ului tău.",
+  "project.own.restoreFailed": "Fișierul de setări {0} nu a putut fi restaurat. Originalul este păstrat aici: {1}. Copiază-l manual peste fișierul respectiv."
 }

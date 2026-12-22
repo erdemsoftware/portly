@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "\"{0}\" nomli maʼlumotlar bazasi allaqachon bor, shuning uchun bu loyiha uchun \"{1}\" yaratildi.",
   "project.own.noteOutside": "Faqat sayt papkasi nusxalandi. Bular hosting hisobida uning yonida joylashgan va chetda qoldirildi: {0}. Agar sayt ularga muhtoj boʻlsa, sayt papkasi va ularni bitta yangi papkaga joylashtirib, oʻsha papkani import qiling.",
   "project.own.badHosting": "Bu bir nechta saytli hosting hisobi ({0}). Bitta saytning papkasini tanlang (avval .zip ni oching).",
-  "project.own.badHostingNone": "Bu hosting hisobi papkasi, ammo ichida sayt topilmadi. Saytingiz papkasini tanlang."
+  "project.own.badHostingNone": "Bu hosting hisobi papkasi, ammo ichida sayt topilmadi. Saytingiz papkasini tanlang.",
+  "project.own.restoreFailed": "{0} sozlamalar fayli tiklanmadi. Asl nusxasi shu yerda saqlangan: {1}. Uni oʻzingiz shu faylning ustiga koʻchirib qoʻying."
 }

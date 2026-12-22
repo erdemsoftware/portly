@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "\"{0}\" adlı verilənlər bazası artıq var, buna görə bu layihə üçün \"{1}\" yaradıldı.",
   "project.own.noteOutside": "Yalnız sayt qovluğu kopyalandı. Bunlar hosting hesabında onun yanında yerləşir və kənarda qaldı: {0}. Sayt bunlara ehtiyac duyursa, sayt qovluğunu və bunları yeni bir qovluqda toplayıb həmin qovluğu idxal edin.",
   "project.own.badHosting": "Bu, bir neçə saytı olan hosting hesabıdır ({0}). Bir saytın qovluğunu seçin (əvvəlcə .zip faylını açın).",
-  "project.own.badHostingNone": "Bu hosting hesabı qovluğudur, lakin içində sayt tapılmadı. Saytınızın qovluğunu seçin."
+  "project.own.badHostingNone": "Bu hosting hesabı qovluğudur, lakin içində sayt tapılmadı. Saytınızın qovluğunu seçin.",
+  "project.own.restoreFailed": "Ayar faylı {0} bərpa edilə bilmədi. Orijinal nüsxə burada saxlanılıb: {1}. Orijinal nüsxəni onun üzərinə özünüz köçürün."
 }

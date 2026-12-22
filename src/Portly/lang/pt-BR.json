@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Já existe um banco de dados chamado \"{0}\", então \"{1}\" foi criado para este projeto.",
   "project.own.noteOutside": "Somente a pasta do site foi copiada. Estes itens ficam ao lado dela na conta de hospedagem e foram deixados de fora: {0}. Se o site precisar deles, coloque a pasta do site e estes em uma nova pasta e importe essa pasta.",
   "project.own.badHosting": "Esta é uma conta de hospedagem com vários sites ({0}). Escolha a pasta de um único site (descompacte antes o arquivo .zip).",
-  "project.own.badHostingNone": "Esta é uma pasta de conta de hospedagem, mas nenhum site foi encontrado nela. Escolha a pasta do seu site."
+  "project.own.badHostingNone": "Esta é uma pasta de conta de hospedagem, mas nenhum site foi encontrado nela. Escolha a pasta do seu site.",
+  "project.own.restoreFailed": "Não foi possível restaurar o arquivo de configurações {0}. O original está guardado aqui: {1}. Copie-o manualmente por cima desse arquivo."
 }

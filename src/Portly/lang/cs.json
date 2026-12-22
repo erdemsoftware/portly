@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Databáze s názvem „{0}“ už existuje, proto byla pro tento projekt vytvořena „{1}“.",
   "project.own.noteOutside": "Zkopírována byla jen složka webu. Vedle ní v hostingovém účtu leží: {0}. Ty byly vynechány. Pokud je web potřebuje, dejte složku webu a tyto položky do jedné nové složky a naimportujte tu.",
   "project.own.badHosting": "Toto je hostingový účet s více weby ({0}). Vyberte složku jednoho webu (nejprve rozbalte soubor .zip).",
-  "project.own.badHostingNone": "Toto je složka hostingového účtu, ale nebyl v ní nalezen žádný web. Vyberte složku svého webu."
+  "project.own.badHostingNone": "Toto je složka hostingového účtu, ale nebyl v ní nalezen žádný web. Vyberte složku svého webu.",
+  "project.own.restoreFailed": "Soubor nastavení {0} nebylo možné obnovit. Originál je uložen zde: {1}. Zkopírujte jej ručně přes změněný soubor."
 }

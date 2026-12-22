@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "En databas med namnet \"{0}\" finns redan, så \"{1}\" skapades för projektet.",
   "project.own.noteOutside": "Bara webbplatsmappen kopierades. Dessa ligger bredvid den på hostingkontot och utelämnades: {0}. Om webbplatsen behöver dem, lägg webbplatsmappen och dessa i en ny mapp och importera den mappen.",
   "project.own.badHosting": "Det här är ett hostingkonto med flera webbplatser ({0}). Välj mappen för en webbplats (packa upp .zip-filen först).",
-  "project.own.badHostingNone": "Det här är en mapp för ett hostingkonto, men ingen webbplats hittades i den. Välj mappen för din webbplats."
+  "project.own.badHostingNone": "Det här är en mapp för ett hostingkonto, men ingen webbplats hittades i den. Välj mappen för din webbplats.",
+  "project.own.restoreFailed": "Inställningsfilen {0} kunde inte återställas. Originalet finns kvar här: {1}. Kopiera över det till filen själv."
 }

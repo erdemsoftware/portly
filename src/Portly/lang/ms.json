@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Pangkalan data bernama \"{0}\" sudah wujud, jadi \"{1}\" dicipta untuk projek ini.",
   "project.own.noteOutside": "Hanya folder laman disalin. Ini terletak di sebelahnya dalam akaun hosting dan dikecualikan: {0}. Jika laman memerlukannya, letakkan folder laman dan ini dalam satu folder baharu, kemudian import folder itu.",
   "project.own.badHosting": "Ini ialah akaun hosting dengan beberapa laman ({0}). Pilih folder bagi satu laman (nyahzip fail .zip dahulu).",
-  "project.own.badHostingNone": "Ini ialah folder akaun hosting, tetapi tiada laman ditemui di dalamnya. Pilih folder laman anda."
+  "project.own.badHostingNone": "Ini ialah folder akaun hosting, tetapi tiada laman ditemui di dalamnya. Pilih folder laman anda.",
+  "project.own.restoreFailed": "Fail tetapan {0} tidak dapat dipulihkan. Fail asal disimpan di sini: {1}. Salin sendiri fail asal itu menimpa fail tersebut."
 }

@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Er bestaat al een database met de naam \"{0}\", dus is \"{1}\" voor dit project gemaakt.",
   "project.own.noteOutside": "Alleen de websitemap is gekopieerd. Naast die map staan in het hostingaccount ook deze items, die zijn overgeslagen: {0}. Heeft de site ze nodig, zet dan de websitemap en deze items in één nieuwe map en importeer die map.",
   "project.own.badHosting": "Dit is een hostingaccount met meerdere websites ({0}). Kies de map van één site (pak het .zip-bestand eerst uit).",
-  "project.own.badHostingNone": "Dit is een map van een hostingaccount, maar er is geen website in gevonden. Kies de map van je site."
+  "project.own.badHostingNone": "Dit is een map van een hostingaccount, maar er is geen website in gevonden. Kies de map van je site.",
+  "project.own.restoreFailed": "Het instellingenbestand {0} kon niet worden teruggezet. Het origineel staat hier: {1}. Kopieer het zelf over dat bestand heen."
 }

@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Eine Datenbank namens \"{0}\" existiert bereits, daher wurde für dieses Projekt \"{1}\" erstellt.",
   "project.own.noteOutside": "Nur der Website-Ordner wurde kopiert. Diese liegen im Hosting-Konto neben ihm und wurden ausgelassen: {0}. Wenn die Website sie braucht, legen Sie den Website-Ordner und diese in einen neuen Ordner und importieren Sie diesen.",
   "project.own.badHosting": "Dies ist ein Hosting-Konto mit mehreren Websites ({0}). Wählen Sie den Ordner einer Website (entpacken Sie die .zip-Datei vorher).",
-  "project.own.badHostingNone": "Dies ist ein Hosting-Konto-Ordner, aber darin wurde keine Website gefunden. Wählen Sie den Ordner Ihrer Website."
+  "project.own.badHostingNone": "Dies ist ein Hosting-Konto-Ordner, aber darin wurde keine Website gefunden. Wählen Sie den Ordner Ihrer Website.",
+  "project.own.restoreFailed": "Die Einstellungsdatei {0} konnte nicht wiederhergestellt werden. Das Original liegt hier: {1}. Kopieren Sie es selbst über die Datei."
 }

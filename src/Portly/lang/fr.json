@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Une base de données nommée \"{0}\" existe déjà, donc \"{1}\" a été créée pour ce projet.",
   "project.own.noteOutside": "Seul le dossier du site a été copié. Les éléments suivants, situés à côté de lui dans le compte d'hébergement, ont été laissés de côté : {0}. Si le site en a besoin, placez le dossier du site et ces éléments dans un nouveau dossier, puis importez celui-ci.",
   "project.own.badHosting": "Ceci est un compte d'hébergement avec plusieurs sites ({0}). Choisissez le dossier d'un seul site (décompressez d'abord le fichier .zip).",
-  "project.own.badHostingNone": "Ceci est le dossier d'un compte d'hébergement, mais aucun site n'y a été trouvé. Choisissez le dossier de votre site."
+  "project.own.badHostingNone": "Ceci est le dossier d'un compte d'hébergement, mais aucun site n'y a été trouvé. Choisissez le dossier de votre site.",
+  "project.own.restoreFailed": "Impossible de restaurer le fichier de paramètres {0}. L'original est conservé ici : {1}. Copiez-le vous-même par-dessus."
 }

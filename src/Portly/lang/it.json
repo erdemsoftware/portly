@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Esiste già un database chiamato \"{0}\", quindi per questo progetto è stato creato \"{1}\".",
   "project.own.noteOutside": "È stata copiata solo la cartella del sito. Questi elementi si trovano accanto ad essa nell'account di hosting e sono stati esclusi: {0}. Se il sito ne ha bisogno, metti la cartella del sito e questi in una nuova cartella e importa quella.",
   "project.own.badHosting": "Questo è un account di hosting con più siti ({0}). Scegli la cartella di un singolo sito (decomprimi prima il file .zip).",
-  "project.own.badHostingNone": "Questa è una cartella di account di hosting, ma non vi è stato trovato alcun sito. Scegli la cartella del tuo sito."
+  "project.own.badHostingNone": "Questa è una cartella di account di hosting, ma non vi è stato trovato alcun sito. Scegli la cartella del tuo sito.",
+  "project.own.restoreFailed": "Impossibile ripristinare il file di impostazioni {0}. L'originale è conservato qui: {1}. Copialo tu stesso sopra il file."
 }

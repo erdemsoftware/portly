@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Cơ sở dữ liệu tên \"{0}\" đã tồn tại, nên \"{1}\" đã được tạo cho dự án này.",
   "project.own.noteOutside": "Chỉ sao chép thư mục trang web. Các mục nằm cạnh nó trong tài khoản hosting và đã bị bỏ qua: {0}. Nếu trang cần chúng, hãy đưa thư mục trang web và các mục này vào một thư mục mới rồi nhập thư mục đó.",
   "project.own.badHosting": "Đây là tài khoản hosting có nhiều trang web ({0}). Hãy chọn thư mục của một trang web (giải nén tệp .zip trước).",
-  "project.own.badHostingNone": "Đây là thư mục tài khoản hosting nhưng không tìm thấy trang web nào trong đó. Hãy chọn thư mục trang web của bạn."
+  "project.own.badHostingNone": "Đây là thư mục tài khoản hosting nhưng không tìm thấy trang web nào trong đó. Hãy chọn thư mục trang web của bạn.",
+  "project.own.restoreFailed": "Không thể khôi phục tệp cài đặt {0}. Bản gốc được lưu tại đây: {1}. Hãy tự sao chép bản gốc đó đè lên tệp này."
 }

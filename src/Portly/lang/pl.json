@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Baza danych o nazwie „{0}” już istnieje, dlatego dla tego projektu utworzono „{1}”.",
   "project.own.noteOutside": "Skopiowano tylko folder strony. Obok niego na koncie hostingowym leżą: {0}. Zostały pominięte. Jeśli strona ich potrzebuje, umieść folder strony i te elementy w jednym nowym folderze i zaimportuj ten folder.",
   "project.own.badHosting": "To konto hostingowe z kilkoma stronami ({0}). Wybierz folder jednej strony (najpierw rozpakuj plik .zip).",
-  "project.own.badHostingNone": "To folder konta hostingowego, ale nie znaleziono w nim strony. Wybierz folder swojej strony."
+  "project.own.badHostingNone": "To folder konta hostingowego, ale nie znaleziono w nim strony. Wybierz folder swojej strony.",
+  "project.own.restoreFailed": "Nie udało się przywrócić pliku ustawień {0}. Oryginał zachowano tutaj: {1}. Skopiuj go samodzielnie na ten plik."
 }

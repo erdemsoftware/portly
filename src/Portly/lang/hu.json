@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "A(z) \"{0}\" nevű adatbázis már létezik, ezért ehhez a projekthez a(z) \"{1}\" nevű adatbázis jött létre.",
   "project.own.noteOutside": "Csak a webhely mappája lett átmásolva. Ezek a tárhely-fiókban mellette vannak, és kimaradtak: {0}. Ha a webhelynek szüksége van rájuk, tedd a webhely mappáját és ezeket egy új mappába, és azt importáld.",
   "project.own.badHosting": "Ez több webhelyet tartalmazó tárhely-fiók ({0}). Válassz ki egy webhely mappáját (előbb csomagold ki a .zip fájlt).",
-  "project.own.badHostingNone": "Ez egy tárhely-fiók mappája, de nem található benne webhely. Válaszd ki a webhelyed mappáját."
+  "project.own.badHostingNone": "Ez egy tárhely-fiók mappája, de nem található benne webhely. Válaszd ki a webhelyed mappáját.",
+  "project.own.restoreFailed": "A(z) {0} beállítási fájl nem állítható vissza. Az eredeti itt található: {1}. Másolja ezt kézzel a beállítási fájl fölé."
 }

@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "Ya existe una base de datos llamada \"{0}\", así que se creó \"{1}\" para este proyecto.",
   "project.own.noteOutside": "Solo se copió la carpeta del sitio. Estos elementos están junto a ella en la cuenta de hosting y se dejaron fuera: {0}. Si el sitio los necesita, pon la carpeta del sitio y estos en una carpeta nueva e importa esa carpeta.",
   "project.own.badHosting": "Esta es una cuenta de hosting con varios sitios ({0}). Elige la carpeta de un solo sitio (descomprime antes el archivo .zip).",
-  "project.own.badHostingNone": "Esta es una carpeta de cuenta de hosting, pero no se encontró ningún sitio en ella. Elige la carpeta de tu sitio."
+  "project.own.badHostingNone": "Esta es una carpeta de cuenta de hosting, pero no se encontró ningún sitio en ella. Elige la carpeta de tu sitio.",
+  "project.own.restoreFailed": "No se pudo restaurar el archivo de ajustes {0}. El original está guardado aquí: {1}. Cópialo tú mismo encima del archivo."
 }
