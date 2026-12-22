@@ -74,6 +74,7 @@ namespace Portly.CoreTests
             {
                 ProjectImport.Db = keepServer;
                 s.DocumentRoot = oldRoot;
+                s.Save();   // changing the root password saved the test's port and projects folder
                 RemoveTree(temp);
             }
         }
