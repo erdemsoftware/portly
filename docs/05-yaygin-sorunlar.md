@@ -273,6 +273,14 @@ Kaynaklar: MySQL 8.0 SQL mode SSS, Oracle MySQL blog "PHP and MySQL 9", MySQL 8.
 
 ---
 
+## "Kendi dosyalarım" ile kurulan sitede sık sorunlar
+
+- **Site canlı adresine atlıyor.** Adres veritabanında ya da ayar dosyasında kayıtlıdır. WordPress'te kurulum sırasındaki "site adresini değiştir" kutusunu işaretli bırakın. Başka betiklerde adresi ayarlardan değiştirin ya da projeyi canlı alan adıyla (`ornek.com`) adlandırın: bu bilgisayarda o adresle açılır. `.htaccess` içinde canlı adrese yönlendiren kural varsa sonuç penceresi satır numarasını söyler.
+- **500 Internal Server Error.** `.htaccess` içindeki `php_value` / `php_flag` satırları burada hataya yol açabilir. Bu ayarları bir `.user.ini` dosyasına taşıyın.
+- **Eski betik hata veriyor.** Proje kartından daha eski bir PHP sürümü seçin; gerekirse Ayarlar > MySQL'de gevşek SQL modunu deneyin.
+- **Site veritabanına bağlanamıyor.** Ayar dosyasındaki sunucu, port, ad, kullanıcı ve şifreyi sonuç penceresindekilerle karşılaştırın.
+- **"Veritabanı zaten var".** Portly var olan bir veritabanının üstüne yazmaz; önerilen boş adı kullanın.
+
 ## 4. Kaynaklar
 
 - https://tonjoo.com/error-mysql-shutdown-unexpectedly/

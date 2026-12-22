@@ -102,6 +102,26 @@ PHP: Boş, WordPress (Portly dilinde), Laravel, Symfony, CodeIgniter 4, CakePHP,
 
 **Tek tıkla WordPress:** Hızlı erişimdeki **WordPress** kutucuğu ya da Yeni proje > WordPress > "Tam kurulum". Veritabanı oluşturulur, `wp-config.php` doldurulur (yerelleştirilmiş paketlerde de), WP-CLI ile kurulum biter; yönetici kullanıcısı `admin` ve rastgele şifre ekranda gösterilir. Site kökü (`public`, `web`, `webroot`) kendiliğinden bulunur.
 
+## Kendi dosyalarım: hazır bir siteyi projeye çevirme
+
+Elinizde bitmiş bir PHP sitesi varsa (ör. hosting'den indirdiğiniz `public_html`) Portly onu sizin için kurar.
+
+1. **Yeni proje** > **Kendi dosyalarım**.
+2. **Klasör seç** ya da **.zip dosyası seç**. Portly dosyaları yalnız okur, sayar ve alanları doldurur. Asıl dosyalarınız değişmez, kopyalanır.
+3. Veritabanınız varsa **Veritabanı dosyası** kutusuna bakın. Dosyalarınızın içinde `.sql` bulunduysa seçili gelir. Başka bir dosya için **.sql dosyası seç** (`.sql`, `.sql.gz`, `.zip`).
+4. Adları kontrol edip **Oluştur**'a basın. Veritabanı sunucusu kapalıysa Portly açmayı önerir.
+5. Sonuç penceresindeki veritabanı bilgilerini **Kopyala** ile alabilirsiniz.
+
+Bilmeniz gerekenler:
+
+- **Proje adı** klasörden ya da zip adından gelir. Kendi yazdığınız adın üstüne yazılmaz.
+- **Veritabanı adı:** betiğin ayar dosyasında yazan ad uygunsa o kullanılır (böylece site çoğu zaman hiç değişiklik istemeden çalışır); proje adını değiştirseniz de bu ad kalır. Ayar dosyasında ad yoksa proje adından üretilir ve proje adıyla birlikte değişir. Ad doluysa `ad_2`, `ad_3` önerilir. Var olan bir veritabanının üstüne yazılmaz. Kutuya kendiniz yazdıysanız Portly onu değiştirmez.
+- **`wp-config.php` ve `.env`:** işaretliyse Portly yeni veritabanı bilgilerini yazar, aslını yedekler. Başka ayar dosyalarına dokunmaz; bilgileri sonuç penceresinden kendiniz girersiniz.
+- **WordPress:** `.sql` dosyasıyla birlikte site adresi yeni yerel adrese çevrilebilir.
+- **Başka veritabanı kullanan betikler** (SQLite, PostgreSQL): MySQL veritabanı önceden seçilmez.
+- **Klasör zaten projeler klasöründeyse** dosyalar kopyalanmaz, ad klasör adı olarak sabit kalır; yalnız veritabanı ve ayarlar yapılır.
+- İşlem sürerken **İptal** (ya da pencereyi kapatmak) her şeyi geri alır; pencere temizlik bitince kapanır.
+
 ## Port çakışması
 
 Bkz. [02-mimari.md](02-mimari.md#port-çakışmaları). Kısacası "Hepsini başlat" öncesinde her port denetlenir. Dolu portlar için **Boş portları kullan** ya da **O programları kapat** seçilir.
