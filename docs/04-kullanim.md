@@ -120,7 +120,9 @@ Bilmeniz gerekenler:
 - **WordPress:** `.sql` dosyasıyla birlikte site adresi yeni yerel adrese çevrilebilir.
 - **Başka veritabanı kullanan betikler** (SQLite, PostgreSQL): MySQL veritabanı önceden seçilmez.
 - **Klasör zaten projeler klasöründeyse** dosyalar kopyalanmaz, ad klasör adı olarak sabit kalır; yalnız veritabanı ve ayarlar yapılır.
-- İşlem sürerken **İptal** (ya da pencereyi kapatmak) her şeyi geri alır; pencere temizlik bitince kapanır.
+- İşlem sürerken **İptal** (ya da pencereyi kapatmak) her şeyi geri alır; pencere temizlik bitince kapanır. Bilgisayar ya da Portly işlem ortasında kapanırsa yarım kalan veritabanı silinmez; gerekirse kendiniz silin.
+- **Güvenlik:** WordPress adresini değiştirme kutusu işaretliyse, seçtiğiniz sitenin PHP kodu daha oluşturma sırasında çalışır (`wp-config.php` yüklenir). Kaynağını bilmediğiniz dosyaları kullanmayın ya da bu kutunun işaretini kaldırın.
+- **Güvenlik:** İçe aktarma sırasındaki geçici hesap diğer veritabanlarınızı korur, ama site sonradan veritabanına `root` olarak bağlanır. Güvenmediğiniz bir siteyi çalıştırmayın.
 
 ## Port çakışması
 

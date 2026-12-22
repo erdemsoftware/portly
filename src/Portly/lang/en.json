@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "A database named \"{0}\" already exists, so \"{1}\" was created for this project.",
   "project.own.noteOutside": "Only the website folder was copied. These lie next to it in the hosting account and were left out: {0}. If the site needs them, put the website folder and these into one new folder and import that folder.",
   "project.own.badHosting": "This is a hosting account with several websites ({0}). Choose the folder of one site (unpack the .zip first).",
-  "project.own.badHostingNone": "This is a hosting account folder, but no website was found in it. Choose the folder of your site."
+  "project.own.badHostingNone": "This is a hosting account folder, but no website was found in it. Choose the folder of your site.",
+  "project.own.restoreFailed": "The settings file {0} could not be put back. Its original is kept here: {1}. Copy that file over it yourself."
 }
