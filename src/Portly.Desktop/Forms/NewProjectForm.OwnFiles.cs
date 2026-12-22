@@ -571,7 +571,8 @@ namespace Portly.Desktop.Forms
             catch (Exception ex)
             {
                 Log.Warn(I18n.T("project.own.failed", ex.Message));
-                if (!_closeWhenDone) await Dialogs.Warning(this, I18n.T("project.own.failed", ex.Message));
+                // also while closing: the message can say that a settings file could not be put back
+                await Dialogs.Warning(this, I18n.T("project.own.failed", ex.Message));
             }
             finally
             {
