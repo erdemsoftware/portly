@@ -1333,5 +1333,6 @@
   "project.dbOtherName": "\"{0}\" adlı veritabanı zaten var, bu yüzden bu proje için \"{1}\" oluşturuldu.",
   "project.own.noteOutside": "Yalnız site klasörü kopyalandı. Barındırma hesabında onun yanında duran şunlar alınmadı: {0}. Site bunlara ihtiyaç duyuyorsa site klasörüyle birlikte yeni bir klasöre koyup o klasörü içe aktarın.",
   "project.own.badHosting": "Bu, içinde birden fazla site olan bir barındırma hesabı ({0}). Tek bir sitenin klasörünü seçin (.zip ise önce açın).",
-  "project.own.badHostingNone": "Bu bir barındırma hesabı klasörü ama içinde site bulunamadı. Sitenizin klasörünü seçin."
+  "project.own.badHostingNone": "Bu bir barındırma hesabı klasörü ama içinde site bulunamadı. Sitenizin klasörünü seçin.",
+  "project.own.restoreFailed": "Ayar dosyası {0} eski haline getirilemedi. Aslı burada saklandı: {1}. Bu dosyayı kendiniz üzerine kopyalayın."
 }

@@ -94,7 +94,9 @@ Varsayılan olarak her şey `127.0.0.1`'i dinler: güvenlik duvarı sorusu çık
 - Dosyalar projeler klasöründe gizli bir `.portly-import-*` klasöründe hazırlanır ve en sonda tek adımda yeniden adlandırılır. Nokta ile başlayan klasör site sayılmadığı için yarım kopyalanmış proje hiç yayınlanmaz.
 - Döküm, yalnız yeni veritabanına yetkili geçici bir hesapla içe aktarılır (root ile değil).
 - İptal ya da hata olursa proje klasörü, yeni veritabanı ve `sites.ini` girdisi kalmaz.
-- Çökmeden kalanlar açılışta temizlenir. Geçici hesaplar ancak veritabanı sunucusu çalışırken silinebildiği için, sunucu kapalıysa temizlik ilk çalıştığında bir kez daha yapılır. Temizlik ve içe aktarma aynı anda çalışmaz.
+- Çökmeden (ya da elektrik kesintisinden) sonra açılışta yalnız yarım kalan `.portly-import-*` klasörleri ve geçici hesaplar temizlenir. Yarım dolmuş veritabanı **kalır**: açılışta veritabanı silmek tehlikeli olduğu için bilerek yapılmaz, gerekirse kullanıcı kendisi siler.
+- WordPress adresi değiştirilirken WP-CLI `wp-config.php` dosyasını yükler, yani seçilen sitenin PHP kodu oluşturma sırasında çalışır.
+- Geçici hesaplar ancak veritabanı sunucusu çalışırken silinebildiği için, sunucu kapalıysa temizlik ilk çalıştığında bir kez daha yapılır. Temizlik ve içe aktarma aynı anda çalışmaz.
 - Arayüz motoru, dosya seçicileri ve veritabanını `OwnFilesHooks` üzerinden kullanır; UI testleri buraya sahtelerini koyar.
 
 ## Test

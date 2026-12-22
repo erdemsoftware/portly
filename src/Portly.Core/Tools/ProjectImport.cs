@@ -27,6 +27,8 @@ namespace Portly.Tools
             public bool IsZip;
             /// <summary>Folder inside the source that becomes the project, with '/' ("" = the top; e.g. "backup/public_html").</summary>
             public string ContentRoot = "";
+            /// <summary>The website folder inside ContentRoot, when a folder above it is copied ("" = ContentRoot is it).</summary>
+            internal string WebFolder = "";
             /// <summary>Files and bytes below ContentRoot (what will be copied).</summary>
             public long Files, Bytes;
             /// <summary>.sql / .sql.gz files found in the source, the best guess first: a full path, or the entry name for a zip.</summary>
@@ -80,9 +82,11 @@ namespace Portly.Tools
         static readonly Regex StagingName = new Regex(@"^\.portly-import-[0-9a-f]{8}$");
         static readonly string[] WebFolders = { "public_html", "httpdocs", "htdocs", "www", "html" };
         static readonly string[] SqlFolders = { "sql", "db", "database", "backup", "mysql", "install" };
-        // folders only a hosting account has (cPanel, Plesk, DirectAdmin); "mail" and "domains" can also belong to a program
-        static readonly string[] HostingMarkers = { ".cpanel", ".ssh", "access-logs", "imap", "error_docs", "statistics", "anon_ftp", "web_users" };
-        static readonly string[] WeakHostingMarkers = { "mail", "domains" };
+        // folders of a hosting account (cPanel, Plesk, DirectAdmin). Most are ordinary words a program can use too, so
+        // they count only when the folder is not a project by itself; ".cpanel" always does
+        static readonly string[] HostingMarkers = { ".ssh", "access-logs", "imap", "error_docs", "statistics", "anon_ftp", "web_users", "mail", "domains" };
+        // together with a website folder these win over an index file next to it
+        static readonly string[] AccountOnly = { ".ssh", "access-logs" };
         // next to a website folder, these are never a part of the site (dot folders are not either)
         static readonly HashSet<string> NotSiteCode = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -335,7 +339,7 @@ namespace Portly.Tools
             if (!CheckPlace(src)) return;
             var tree = new DiskTree(src.Path);
             new DirectoryInfo(src.Path).GetFileSystemInfos();   // a folder that cannot be read is a problem, not an empty one
-            if (src.InPlace) src.LooksLikeSite = tree.LooksLikeProject("") || WebRootOf(tree) != null;
+            if (src.InPlace) src.LooksLikeSite = tree.LooksLikeProject("") || WebRootOf(tree, "") != null;
             else FindContentRoot(src, tree);
             if (src.Problem != null) return;
 
@@ -404,12 +408,37 @@ namespace Portly.Tools
             return true;
         }
 
-        /// <summary>The folder a site like this is served from when Sites would not find it by itself ("" = nothing to set).</summary>
-        static string WebRootOf(Tree tree)
+        /// <summary>
+        /// The folder a site like this is served from when Sites would not find it by itself ("" = nothing to set, null =
+        /// no page found). web: the website folder, when a folder above it is copied because of the code next to it.
+        /// </summary>
+        static string WebRootOf(Tree tree, string web)
         {
+            if (web != "")
+            {
+                // a folder deep down (docs/html) below a top that has its own pages and no private files: the top is the site
+                if (web.IndexOf('/') > 0 && HasOwnPages(tree)) return "";
+                // never the folder above: the code and settings there are not for visitors
+                return FrontOf(tree, web) ?? web;
+            }
             if (tree.HasIndex("")) return "";
             if (new[] { "public", "web", "webroot", "public_html" }.Any(tree.HasIndex)) return "";
-            return tree.Folders("").Where(f => WebFolders.Contains(f, StringComparer.OrdinalIgnoreCase)).FirstOrDefault(tree.HasIndex);
+            return tree.Folders("").Where(f => WebFolders.Contains(f, StringComparer.OrdinalIgnoreCase)).Select(f => FrontOf(tree, f)).FirstOrDefault(f => f != null);
+        }
+
+        /// <summary>The folder itself or its front-controller folder (Laravel in httpdocs: httpdocs/public), or null.</summary>
+        static string FrontOf(Tree tree, string folder)
+        {
+            if (tree.HasIndex(folder)) return folder;
+            return tree.Folders(folder).Where(f => new[] { "public", "web", "webroot" }.Contains(f, StringComparer.OrdinalIgnoreCase))
+                .Select(f => Tree.Join(folder, f)).FirstOrDefault(tree.HasIndex);
+        }
+
+        static bool HasOwnPages(Tree tree)
+        {
+            var files = tree.FileNames("").ToList();
+            if (files.Any(f => f.Equals(".env", StringComparison.OrdinalIgnoreCase) || f.Equals("composer.json", StringComparison.OrdinalIgnoreCase))) return false;
+            return files.Any(f => f.Equals(".htaccess", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".php", StringComparison.OrdinalIgnoreCase));
         }
 
         static void FindContentRoot(Source src, Tree tree)
@@ -424,6 +453,7 @@ namespace Portly.Tools
                 current = Tree.Join(current, folders[0]);
             }
 
+            var web = "";
             if (!tree.LooksLikeProject(current) || IsHostingHome(tree, current))
             {
                 var found = new List<string>();
@@ -433,19 +463,22 @@ namespace Portly.Tools
                     && found.Any(p => Parent(p) == Parent(w) && Name(p).Equals("public_html", StringComparison.OrdinalIgnoreCase)));
                 if (found.Count == 1)
                 {
-                    // code next to the website folder belongs to the site: take both. In a hosting account never, the
-                    // rest of it is mail and keys.
-                    var parent = Parent(found[0]);
-                    var code = CodeNextTo(tree, parent, Name(found[0]));
-                    if (code.Count == 0) current = found[0];
-                    else if (!InHostingAccount(tree, parent)) current = parent;
+                    current = found[0];
+                    var parent = Parent(current);
+                    // in a hosting account never more than the website folder: the rest of it is mail and keys
+                    if (InHostingAccount(tree, parent)) src.LeftOut = CodeNextTo(tree, parent, Name(current));
                     else
                     {
-                        current = found[0];
-                        src.LeftOut = code;
+                        // code next to the website folder, on any level above it, belongs to the site: take it from there
+                        for (var level = found[0]; level != ""; level = Parent(level))
+                        {
+                            if (IsServerInstall(tree, Parent(level))) break;
+                            if (CodeNextTo(tree, Parent(level), Name(level)).Count > 0) current = Parent(level);
+                        }
+                        if (current != found[0]) web = current == "" ? found[0] : found[0].Substring(current.Length + 1);
                     }
                 }
-                else if (IsHostingHome(tree, current) && !HasProjectFiles(tree, current))
+                else if (IsHostingHome(tree, current) && !IsProjectItself(tree, current))
                 {
                     src.Problem = found.Count == 0 ? I18n.T("project.own.badHostingNone")
                         : I18n.T("project.own.badHosting", string.Join(", ", found.Take(5)));
@@ -453,7 +486,8 @@ namespace Portly.Tools
                 }
             }
             src.ContentRoot = current;
-            src.LooksLikeSite = tree.LooksLikeProject(current) || WebRootOf(Below(tree, current)) != null;
+            src.WebFolder = web;
+            src.LooksLikeSite = tree.LooksLikeProject(current) || WebRootOf(Below(tree, current), web) != null;
         }
 
         static Tree Below(Tree tree, string folder) { return folder == "" ? tree : new SubTree(tree, folder); }
@@ -484,12 +518,23 @@ namespace Portly.Tools
             return tree.FileNames(folder).Any(f => IsIndex(f) || new[] { "composer.json", "artisan", "wp-config.php" }.Contains(f, StringComparer.OrdinalIgnoreCase));
         }
 
+        /// <summary>A folder that is a project without looking into a public_html: an index, a framework file, public/ ...</summary>
+        static bool IsProjectItself(Tree tree, string folder)
+        {
+            return HasProjectFiles(tree, folder)
+                || Sites.LooksLikeProject((string p) => !p.StartsWith("public_html/", StringComparison.Ordinal) && tree.HasFile(Tree.Join(folder, p)));
+        }
+
         /// <summary>A home folder of a hosting account: it may "look like a project" only because of its public_html.</summary>
         static bool IsHostingHome(Tree tree, string folder)
         {
             var folders = tree.Folders(folder).ToList();
-            return folders.Any(f => HostingMarkers.Contains(f, StringComparer.OrdinalIgnoreCase))
-                || !HasProjectFiles(tree, folder) && folders.Any(f => WeakHostingMarkers.Contains(f, StringComparer.OrdinalIgnoreCase));
+            if (folders.Contains(".cpanel", StringComparer.OrdinalIgnoreCase)) return true;
+            if (!folders.Any(f => HostingMarkers.Contains(f, StringComparer.OrdinalIgnoreCase))) return false;
+            if (!IsProjectItself(tree, folder)) return true;
+            return folders.Any(f => AccountOnly.Contains(f, StringComparer.OrdinalIgnoreCase))
+                && folders.Where(f => WebFolders.Contains(f, StringComparer.OrdinalIgnoreCase)).Select(f => Tree.Join(folder, f))
+                    .Any(w => tree.HasIndex(w) || tree.LooksLikeProject(w));
         }
 
         static bool InHostingAccount(Tree tree, string folder)
@@ -502,13 +547,19 @@ namespace Portly.Tools
             }
         }
 
+        /// <summary>A server installation (XAMPP and alike): apache, php ... are not the site.</summary>
+        static bool IsServerInstall(Tree tree, string folder)
+        {
+            var folders = tree.Folders(folder).ToList();
+            return folders.Contains("apache", StringComparer.OrdinalIgnoreCase)
+                && folders.Any(f => f.Equals("php", StringComparison.OrdinalIgnoreCase) || f.Equals("mysql", StringComparison.OrdinalIgnoreCase));
+        }
+
         /// <summary>Folders with PHP files (within two levels) and PHP / settings files next to a website folder.</summary>
         static List<string> CodeNextTo(Tree tree, string parent, string web)
         {
+            if (IsServerInstall(tree, parent)) return new List<string>();
             var folders = tree.Folders(parent).ToList();
-            // a server installation (XAMPP and alike): apache, php ... are not the site
-            if (folders.Contains("apache", StringComparer.OrdinalIgnoreCase) && folders.Any(f => f.Equals("php", StringComparison.OrdinalIgnoreCase) || f.Equals("mysql", StringComparison.OrdinalIgnoreCase)))
-                return new List<string>();
             Func<string, bool> php = f => f.EndsWith(".php", StringComparison.OrdinalIgnoreCase);
             var found = folders.Where(f => !f.Equals(web, StringComparison.Ordinal) && !f.StartsWith(".") && !NotSiteCode.Contains(f) && !WebFolders.Contains(f, StringComparer.OrdinalIgnoreCase))
                 .Where(f =>
@@ -748,16 +799,11 @@ namespace Portly.Tools
             try
             {
                 progress(I18n.T("project.own.counting"), 0, 0);
-                if (!src.InPlace)
-                {
-                    Directory.CreateDirectory(docRoot);
-                    var needed = src.Bytes + src.Bytes / 10;
-                    var free = FreeSpace(Normal(docRoot));
-                    if (needed > free) throw new Exception(I18n.T("project.own.noSpace", Units.Bytes(needed), Units.Bytes(free)));
-                }
+                if (!src.InPlace) Directory.CreateDirectory(docRoot);
+                var sql = o.CreateDb && !string.IsNullOrEmpty(o.SqlFile) ? o.SqlFile : null;
+                CheckSpace(src, sql, docRoot, ct);
 
                 // a wrong dump is refused before anything is copied
-                var sql = o.CreateDb && !string.IsNullOrEmpty(o.SqlFile) ? o.SqlFile : null;
                 if (sql != null)
                 {
                     if (SameZipEntry(src, sql))
@@ -797,11 +843,11 @@ namespace Portly.Tools
                 if (o.CreateDb) Settle(o, config, dir, res, undo, lines);
                 var addressChanged = o.WpReplaceUrl && res.Sql != null && config.Kind == "wordpress" && await ReplaceAddress(config, dir, res, undo, ct);
                 ct.ThrowIfCancellationRequested();
-                Hints(config, dir, res, shortName, addressChanged);
+                var webRoot = WebRootOf(new DiskTree(dir), src.WebFolder);
+                Hints(config, dir, webRoot, res, shortName, addressChanged);
                 if (src.LeftOut.Count > 0)
                     res.Notes.Insert(0, I18n.T("project.own.noteOutside", string.Join(", ", src.LeftOut.Take(10)) + (src.LeftOut.Count > 10 ? " ..." : "")));
 
-                var webRoot = WebRootOf(new DiskTree(dir));
                 bool looks = Sites.LooksLikeProject(dir);
 
                 if (!src.InPlace)
@@ -823,11 +869,65 @@ namespace Portly.Tools
                 Log.Info(I18n.T("log.projectImported", res.SiteName, src.Path));
                 return res;
             }
+            catch (Exception ex)
+            {
+                if (done) throw;
+                var left = Rollback(undo);
+                if (left == null) throw;
+                // also after a cancel: the user has to know that a file of theirs is still changed
+                throw new Exception(ex is OperationCanceledException ? left : ex.Message + Environment.NewLine + Environment.NewLine + left, ex);
+            }
             finally
             {
-                if (!done) Rollback(undo);
-                else if (undo.Temp != null) DeleteTree(undo.Temp);
+                if (done && undo.Temp != null) DeleteTree(undo.Temp);
             }
+        }
+
+        /// <summary>
+        /// Enough room for the files, the database the dump becomes and the copy of a dump that is taken out of the zip.
+        /// What lies on the same drive is added up.
+        /// </summary>
+        static void CheckSpace(Source src, string sql, string docRoot, CancellationToken ct)
+        {
+            long temp = 0, database = 0;
+            if (sql != null)
+            {
+                try { DumpSize(src, sql, ct, out temp, out database); }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { Log.Warn(sql + ": " + ex.Message); }   // a damaged file is reported by the import itself
+            }
+            var needs = new[]
+            {
+                Tuple.Create(docRoot, src.InPlace ? 0 : src.Bytes + src.Bytes / 10),
+                Tuple.Create(Paths.Tmp, temp),
+                Tuple.Create(Paths.Data, database),
+            };
+            foreach (var drive in needs.Where(n => n.Item2 > 0).GroupBy(n => Path.GetPathRoot(Normal(n.Item1)), PathRules.Comparer))
+            {
+                var needed = drive.Sum(n => n.Item2);
+                var free = FreeSpace(Normal(drive.First().Item1));
+                if (needed > free) throw new Exception(I18n.T("project.own.noSpace", Units.Bytes(needed), Units.Bytes(free)));
+            }
+        }
+
+        /// <summary>A rough size of the database, from the dump: a packed one is taken as six times its size.</summary>
+        static void DumpSize(Source src, string sql, CancellationToken ct, out long temp, out long database)
+        {
+            Func<string, long, long> unpacked = (name, size) => name.EndsWith(".gz", StringComparison.OrdinalIgnoreCase) ? size * 6 : size;
+            temp = database = 0;
+            if (SameZipEntry(src, sql))
+            {
+                var entry = SafeZip.List(src.Path, ct).FirstOrDefault(e => e.Name == sql);
+                if (entry == null) return;
+                temp = entry.Size;
+                database = unpacked(sql, entry.Size);
+            }
+            else if (sql.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                var entry = SafeZip.List(sql, ct).FirstOrDefault(e => e.Name.EndsWith(".sql", StringComparison.OrdinalIgnoreCase) || e.Name.EndsWith(".sql.gz", StringComparison.OrdinalIgnoreCase));
+                if (entry != null) database = unpacked(entry.Name, entry.Size);
+            }
+            else database = unpacked(sql, new FileInfo(sql).Length);
         }
 
         /// <summary>
@@ -870,14 +970,16 @@ namespace Portly.Tools
             undo.BackupDir = backupDir;
             string backup;
             var err = config.Patch(dir, o.DbName, "root", password, port, config.Kind == "env" ? res.Url : null, backupDir, out backup);
-            if (err != null) { lines.Add(I18n.T("project.own.patchFailed", config.File, err)); return; }
-            res.PatchedFile = config.File;
-            res.BackupFile = backup;
+            if (err != null && backup == null) { lines.Add(I18n.T("project.own.patchFailed", config.File, err)); return; }
             if (o.Source.InPlace)
             {
                 undo.ConfigFile = Path.Combine(dir, config.File.Replace('/', Path.DirectorySeparatorChar));
                 undo.ConfigBackup = backup;
             }
+            // neither written nor put back: nothing may go on, Rollback tries again and keeps the original
+            if (err != null) throw new Exception(I18n.T("project.own.patchFailed", config.File, err));
+            res.PatchedFile = config.File;
+            res.BackupFile = backup;
             lines.Add(I18n.T("project.own.patched", config.File, backup));
         }
 
@@ -935,10 +1037,9 @@ namespace Portly.Tools
 
         // ------------------------------------------------------------------ hints
 
-        static void Hints(ProjectConfig config, string dir, Result res, string name, bool addressChanged)
+        static void Hints(ProjectConfig config, string dir, string web, Result res, string name, bool addressChanged)
         {
             var places = new List<string> { dir };
-            var web = WebRootOf(new DiskTree(dir));
             foreach (var sub in new[] { web, "public", "public_html" })
                 if (!string.IsNullOrEmpty(sub) && Directory.Exists(Path.Combine(dir, sub))) places.Add(Path.Combine(dir, sub));
 
@@ -1189,23 +1290,31 @@ namespace Portly.Tools
             if ((!string.IsNullOrEmpty(webRoot) || !looksLikeProject && !sub) && ini.Get(siteName, "root", "") == ""
                 && (isNew || !Sites.ScanAll().Any(s => s.Name == siteName) || !string.IsNullOrEmpty(webRoot)))
             {
-                ini.Set(siteName, "root", webRoot ?? "");
+                ini.Set(siteName, "root", (webRoot ?? "").Replace('/', Path.DirectorySeparatorChar));
                 changed = true;
             }
             if (changed) ini.Save();
         }
 
-        static void Rollback(Undo undo)
+        /// <summary>Takes everything back. A translated message when the settings file could not be put back, else null.</summary>
+        static string Rollback(Undo undo)
         {
+            string left = null;
             Action<Action> attempt = a => { try { a(); } catch (Exception ex) { Log.Warn(ex.Message); } };
             if (undo.ConfigFile != null)
-                attempt(() =>
+            {
+                try
                 {
-                    var a = File.GetAttributes(undo.ConfigFile);
-                    File.SetAttributes(undo.ConfigFile, a & ~FileAttributes.ReadOnly);
-                    File.WriteAllBytes(undo.ConfigFile, File.ReadAllBytes(undo.ConfigBackup));
-                    File.SetAttributes(undo.ConfigFile, a);
-                });
+                    var original = File.ReadAllBytes(undo.ConfigBackup);
+                    if (!ProjectConfig.HasContent(undo.ConfigFile, original)) ProjectConfig.SafeWrite(undo.ConfigFile, original);
+                }
+                catch (Exception ex)
+                {
+                    left = I18n.T("project.own.restoreFailed", undo.ConfigFile, undo.ConfigBackup);
+                    Log.Warn(left + " " + ex.Message);
+                    undo.BackupDir = null;   // the only copy of the original stays
+                }
+            }
             if (undo.CaPlugin != null) attempt(() => File.Delete(undo.CaPlugin));
             if (undo.Database != null)
                 attempt(() =>
@@ -1225,6 +1334,7 @@ namespace Portly.Tools
                     var parent = Path.GetDirectoryName(undo.BackupDir);
                     if (Directory.Exists(parent) && !Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
                 });
+            return left;
         }
 
         /// <summary>Deletes a folder this class made; links are removed, never followed. Retries for antivirus locks.</summary>

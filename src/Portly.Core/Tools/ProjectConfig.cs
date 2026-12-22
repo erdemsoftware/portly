@@ -152,14 +152,15 @@ namespace Portly.Tools
 
         /// <summary>
         /// Writes the values (and APP_URL in a .env when url is not null), after saving the original in backupDir.
-        /// Returns null, or the error text; after an error the file is as it was.
+        /// Returns null, or the error text; after an error the file is as it was. Should it be impossible to put it back,
+        /// backupFile stays set together with the error: the original is there.
         /// </summary>
         public string Patch(string dir, string db, string user, string password, int port, string url, string backupDir, out string backupFile)
         {
             backupFile = null;
             var path = Full(dir, File);
             byte[] original = null;
-            bool written = false, readOnly = false;
+            bool written = false;
             try
             {
                 original = IOFile.ReadAllBytes(path);
@@ -183,24 +184,74 @@ namespace Portly.Tools
 
                 backupFile = SaveBackup(backupDir, Path.GetFileName(path), original);
                 var bytes = Bytes.GetBytes(changed);
-                var attributes = IOFile.GetAttributes(path);
-                if ((attributes & FileAttributes.ReadOnly) != 0) { IOFile.SetAttributes(path, attributes & ~FileAttributes.ReadOnly); readOnly = true; }
                 written = true;
-                IOFile.WriteAllBytes(path, bytes);
-                if (!IOFile.ReadAllBytes(path).SequenceEqual(bytes) || !Matches(dir, db, user, password, port))
-                    throw new IOException(I18n.T("project.own.patchVerify"));
+                SafeWrite(path, bytes);
+                if (!Matches(dir, db, user, password, port)) throw new IOException(I18n.T("project.own.patchVerify"));
                 return null;
             }
             catch (Exception ex)
             {
-                if (written) try { IOFile.WriteAllBytes(path, original); } catch (Exception again) { return ex.Message + " / " + again.Message; }
+                if (written && !HasContent(path, original)) try { SafeWrite(path, original); } catch (Exception again) { return ex.Message + " / " + again.Message; }
                 backupFile = null;
                 return ex.Message;
             }
+        }
+
+        internal static bool HasContent(string path, byte[] bytes)
+        {
+            try { return IOFile.ReadAllBytes(path).SequenceEqual(bytes); }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// Replaces the content of a file in one step: written next to it first and then swapped in, so a full disk or a
+        /// crash never leaves it empty or half written. Retries while another program holds the file, keeps its read-only
+        /// attribute and rights, and reads it back. Throws when it cannot be done.
+        /// </summary>
+        internal static void SafeWrite(string path, byte[] bytes)
+        {
+            var target = path;
+#if !NETFRAMEWORK
+            var info = new FileInfo(path);
+            if (info.Exists && info.LinkTarget != null) target = info.ResolveLinkTarget(true).FullName;
+#endif
+            // the same extension at the end: should it ever be left behind, a .php file is run and not shown
+            var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(target)), ".portly-new-" + Guid.NewGuid().ToString("N").Substring(0, 8) + "-" + Path.GetFileName(target));
+            bool readOnly = false;
+            try
+            {
+                IOFile.WriteAllBytes(temp, new byte[0]);
+#if !NETFRAMEWORK
+                // it holds a password: the rights of the file it replaces, before the content goes in
+                if (!OS.IsWindows) IOFile.SetUnixFileMode(temp, IOFile.Exists(target) ? IOFile.GetUnixFileMode(target) : UnixFileMode.UserRead | UnixFileMode.UserWrite);
+#endif
+                IOFile.WriteAllBytes(temp, bytes);
+                for (int attempt = 0; ; attempt++)
+                {
+                    try
+                    {
+                        if (!IOFile.Exists(target)) IOFile.Move(temp, target);
+                        else
+                        {
+                            var attributes = IOFile.GetAttributes(target);
+                            if ((attributes & FileAttributes.ReadOnly) != 0) { IOFile.SetAttributes(target, attributes & ~FileAttributes.ReadOnly); readOnly = true; }
+                            IOFile.Replace(temp, target, null, true);
+                        }
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        if (!(ex is IOException || ex is UnauthorizedAccessException) || attempt >= 9) throw;
+                        System.Threading.Thread.Sleep(300);
+                    }
+                }
+            }
             finally
             {
-                if (readOnly) try { IOFile.SetAttributes(path, IOFile.GetAttributes(path) | FileAttributes.ReadOnly); } catch { }
+                try { if (IOFile.Exists(temp)) IOFile.Delete(temp); } catch { }
+                if (readOnly) try { IOFile.SetAttributes(target, IOFile.GetAttributes(target) | FileAttributes.ReadOnly); } catch { }
             }
+            if (!HasContent(target, bytes)) throw new IOException(I18n.T("project.own.patchVerify"));
         }
 
         static string SaveBackup(string dir, string name, byte[] bytes)
