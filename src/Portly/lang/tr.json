@@ -1321,5 +1321,17 @@
   "project.own.sqlNotImported": "{0} veritabanı dosyası içe aktarılmayacak.",
   "project.own.engineHint": "Betiğiniz {0} kullanıyor. Portly yalnız MySQL / MariaDB veritabanı kurabilir.",
   "project.own.dbUse": "\"{0}\" adını kullan",
-  "project.own.createDb": "Veritabanı oluştur"
+  "project.own.createDb": "Veritabanı oluştur",
+  "project.own.badGroup": "Bu klasörde birden fazla proje var. Bunlardan birinin klasörünü seçin.",
+  "project.own.sqlNeedsDb": "Veritabanı dosyasını içe aktarmak için \"Veritabanı oluştur\" seçeneğini işaretleyin.",
+  "project.own.sqlMissing": "Veritabanı dosyası bulunamadı: {0}",
+  "project.own.patchForm": "basit biçimde yazılmamış",
+  "project.own.patchVerify": "yeni değerler doğrulanamadı",
+  "project.own.wpOtherDb": "{0} yeni veritabanını kullanmıyor",
+  "project.own.noteLaravelCache": "bootstrap/cache/config.php eski sunucunun önbelleğe alınmış ayarlarını tutuyor. Bu projede \"php artisan config:clear\" komutunu çalıştırın.",
+  "project.dbKept": "\"{0}\" veritabanı zaten var; değiştirilmedi.",
+  "project.dbOtherName": "\"{0}\" adlı veritabanı zaten var, bu yüzden bu proje için \"{1}\" oluşturuldu.",
+  "project.own.noteOutside": "Yalnız site klasörü kopyalandı. Barındırma hesabında onun yanında duran şunlar alınmadı: {0}. Site bunlara ihtiyaç duyuyorsa site klasörüyle birlikte yeni bir klasöre koyup o klasörü içe aktarın.",
+  "project.own.badHosting": "Bu, içinde birden fazla site olan bir barındırma hesabı ({0}). Tek bir sitenin klasörünü seçin (.zip ise önce açın).",
+  "project.own.badHostingNone": "Bu bir barındırma hesabı klasörü ama içinde site bulunamadı. Sitenizin klasörünü seçin."
 }

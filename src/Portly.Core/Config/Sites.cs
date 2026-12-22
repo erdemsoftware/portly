@@ -107,12 +107,19 @@ namespace Portly.Config
         /// <summary>An app of another platform with no PHP entry point (a Flask app, a Flutter app ...).</summary>
         public static bool IsOtherApp(string dir)
         {
-            try
-            {
-                if (!OtherAppMarkers.Any(m => File.Exists(Path.Combine(dir, m)))) return false;
-                return !File.Exists(Path.Combine(dir, "index.php")) && !File.Exists(Path.Combine(dir, "public", "index.php"));
-            }
+            try { return IsOtherApp(FilesOf(dir)); }
             catch { return false; }
+        }
+
+        static bool IsOtherApp(Func<string, bool> hasFile)
+        {
+            return OtherAppMarkers.Any(hasFile) && !hasFile("index.php") && !hasFile("public/index.php");
+        }
+
+        /// <summary>"Is there this file?" for a folder; the path is relative and written with "/".</summary>
+        static Func<string, bool> FilesOf(string dir)
+        {
+            return f => File.Exists(Path.Combine(dir, f.Replace('/', Path.DirectorySeparatorChar)));
         }
 
         /// <summary>A project created inside another project's folder (New project > sub-project).</summary>
@@ -191,7 +198,6 @@ namespace Portly.Config
             ini.Save();
         }
 
-        /// <summary>Does the folder look like a web project by itself?</summary>
         /// <summary>
         /// A folder that can be served as a website: an index (php/html/htm) in the folder or in a front-controller
         /// subfolder (public / web / webroot / public_html), or a framework file (composer.json, package.json,
@@ -199,19 +205,17 @@ namespace Portly.Config
         /// </summary>
         public static bool LooksLikeProject(string dir)
         {
-            try
-            {
-                if (IsOtherApp(dir)) return false;
-                if (ProjectMarkers.Any(m => File.Exists(Path.Combine(dir, m.Replace('/', Path.DirectorySeparatorChar))))) return true;
-                foreach (var sub in new[] { "public", "web", "webroot", "public_html" })
-                {
-                    var p = Path.Combine(dir, sub);
-                    if (Directory.Exists(p) && (File.Exists(Path.Combine(p, "index.php"))
-                        || File.Exists(Path.Combine(p, "index.html")) || File.Exists(Path.Combine(p, "index.htm")))) return true;
-                }
-                return false;
-            }
+            try { return LooksLikeProject(FilesOf(dir)); }
             catch { return false; }
+        }
+
+        /// <summary>The same for files that are not on disk (the entries of a zip).</summary>
+        public static bool LooksLikeProject(Func<string, bool> hasFile)
+        {
+            if (IsOtherApp(hasFile)) return false;
+            if (ProjectMarkers.Any(hasFile)) return true;
+            return new[] { "public", "web", "webroot", "public_html" }
+                .Any(sub => hasFile(sub + "/index.php") || hasFile(sub + "/index.html") || hasFile(sub + "/index.htm"));
         }
 
         static IEnumerable<string> Folders(string dir)
