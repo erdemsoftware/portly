@@ -363,41 +363,16 @@ namespace Portly.Tools
             return I18n.T("import.dbDone", names.Count, errors);
         }
 
-        /// <summary>Stream the dump into mysql.exe, fixing MariaDB-only syntax on the way. Returns the error count.</summary>
-        static int Load(string dump)
+        /// <summary>
+        /// Load the dump into Portly's server (it selects its databases itself), going on after errors. Returns the error count.
+        /// </summary>
+        internal static int Load(string dump)
         {
-            var bin = MySqlService.BinDir;
-            var cnf = WriteCnf(Settings.Current.MysqlRootPassword, Settings.Current.MysqlPort);
-            int errors = 0;
-            try
-            {
-                var psi = new ProcessStartInfo(Path.Combine(bin, Database.ClientExe("mysql")), "--defaults-extra-file=\"" + cnf + "\" --default-character-set=utf8mb4 --force")
-                {
-                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardError = true, RedirectStandardOutput = true,
-                    WorkingDirectory = bin,
-                };
-                using (var p = Process.Start(psi))
-                {
-                    p.ErrorDataReceived += (o, e) => { if (!string.IsNullOrEmpty(e.Data) && e.Data.StartsWith("ERROR")) { errors++; Log.Warn("import: " + e.Data); } };
-                    p.OutputDataReceived += (o, e) => { };
-                    p.BeginErrorReadLine();
-                    p.BeginOutputReadLine();
-                    var filter = DumpFilter.ForActive();
-                    using (var reader = new StreamReader(dump, new UTF8Encoding(false)))
-                    using (var writer = new StreamWriter(p.StandardInput.BaseStream, new UTF8Encoding(false), 1 << 16))
-                    {
-                        string line;
-                        while ((line = reader.ReadLine()) != null)
-                        {
-                            writer.Write(filter.Apply(line));
-                            writer.Write('\n');
-                        }
-                    }
-                    p.WaitForExit();
-                }
-            }
-            finally { try { File.Delete(cnf); } catch { } }
-            return errors;
+            var res = SqlImport.Run(dump, null, true, null, CancellationToken.None,
+                new SqlImport.ImportOptions { KeepSession = true, OnError = line => Log.Warn("import: " + line) });
+            // no error from the server but no success either: the client never ran
+            if (!res.Ok && res.Errors == 0) throw new Exception(res.Message);
+            return res.Errors;
         }
 
         static string Clean(string output)

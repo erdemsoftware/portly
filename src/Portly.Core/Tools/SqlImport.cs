@@ -83,6 +83,10 @@ namespace Portly.Tools
             /// in the file stops the import (Result.OtherDatabases).
             /// </summary>
             public bool SingleDatabase;
+            /// <summary>Leave the session as the server sets it up (no relaxed sql_mode, foreign keys stay checked).</summary>
+            internal bool KeepSession;
+            /// <summary>Every "ERROR ..." line of the client, as it arrives.</summary>
+            internal Action<string> OnError;
         }
 
         // ---------------- what kind of file is it ----------------
@@ -260,7 +264,7 @@ namespace Portly.Tools
             {
                 var args = "--default-character-set=" + ConnectionCharset(file, ct) + " " + NoClientCommands() +
                     " --local-infile=0 --max-allowed-packet=1G" +
-                    (options != null ? " --init-command=\"SET SESSION sql_mode='NO_AUTO_VALUE_ON_ZERO', foreign_key_checks=0\"" : "") +
+                    (options != null && !options.KeepSession ? " --init-command=\"SET SESSION sql_mode='NO_AUTO_VALUE_ON_ZERO', foreign_key_checks=0\"" : "") +
                     (force ? " --force" : "") + (database != null ? " \"" + database + "\"" : "");
                 using (var input = Open(file, out counter, out total))
                 {
@@ -273,6 +277,7 @@ namespace Portly.Tools
                     {
                         if (string.IsNullOrEmpty(e.Data)) return;
                         lock (errors) { if (e.Data.StartsWith("ERROR")) res.Errors++; if (errors.Length < 20000) errors.AppendLine(e.Data); }
+                        if (options != null && options.OnError != null && e.Data.StartsWith("ERROR")) options.OnError(e.Data);
                     };
                     p.OutputDataReceived += (o, e) => { };
                     p.BeginErrorReadLine();

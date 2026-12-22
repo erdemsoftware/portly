@@ -724,7 +724,7 @@ namespace Portly.Tools
         /// <summary>What has to be taken back when the import does not finish.</summary>
         class Undo
         {
-            public string Staging, Temp, Database, ConfigFile, ConfigBackup, BackupDir, CaPlugin;
+            public string Staging, Temp, Database, ImportUser, ConfigFile, ConfigBackup, BackupDir, CaPlugin;
         }
 
         static async Task<Result> Run(Options o, ProgressHandler progress, CancellationToken ct)
@@ -787,7 +787,7 @@ namespace Portly.Tools
                     var dbErr = Db.CreateNew(o.DbName);
                     if (dbErr != null) throw new Exception(dbErr);
                     undo.Database = res.DbName = o.DbName;
-                    if (sql != null) res.Sql = Import(sql, o.DbName, progress, ct);
+                    if (sql != null) res.Sql = Import(sql, o.DbName, undo, progress, ct);
                 }
 
                 ct.ThrowIfCancellationRequested();
@@ -830,26 +830,29 @@ namespace Portly.Tools
             }
         }
 
-        static SqlImport.Result Import(string file, string database, ProgressHandler progress, CancellationToken ct)
+        /// <summary>
+        /// Loads the dump with a throw-away account that can touch this database only. The account is dropped right after a
+        /// good import; after a failure or cancel Rollback drops it, behind the database.
+        /// </summary>
+        static SqlImport.Result Import(string file, string database, Undo undo, ProgressHandler progress, CancellationToken ct)
         {
             string user, password;
             var err = Db.CreateImportUser(database, out user, out password);
             if (err != null) throw new Exception(err);
-            SqlImport.Result r;
-            try
-            {
-                r = Db.Import(file, database, (d, t) => progress(I18n.T("project.own.importing", Units.Bytes(d), Units.Bytes(t)), d, t), ct,
-                    new SqlImport.ImportOptions { User = user, Password = password, SingleDatabase = true });
-            }
-            finally
-            {
-                try { Db.DropImportUser(user); } catch (Exception ex) { Log.Warn(ex.Message); }
-            }
+            undo.ImportUser = user;
+            var r = Db.Import(file, database, (d, t) => progress(I18n.T("project.own.importing", Units.Bytes(d), Units.Bytes(t)), d, t), ct,
+                new SqlImport.ImportOptions { User = user, Password = password, SingleDatabase = true });
             if (r.Cancelled) throw new OperationCanceledException(ct);
             ct.ThrowIfCancellationRequested();
             if (r.OtherDatabases != null) throw new Exception(I18n.T("project.own.multiDb", r.OtherDatabases));
             if (!r.Ok) throw new Exception(r.Message);
+            DropImportUser(user);
             return r;
+        }
+
+        static void DropImportUser(string user)
+        {
+            try { Db.DropImportUser(user); } catch (Exception ex) { Log.Warn(ex.Message); }
         }
 
         /// <summary>The project's settings file and the new database: already right, rewritten, or only pointed at.</summary>
@@ -1210,6 +1213,9 @@ namespace Portly.Tools
                     var err = Db.Drop(undo.Database);
                     if (err != null) Log.Warn(err);
                 });
+            // only now: with the database gone nothing needs the account as its definer, so it is dropped and not locked
+            // (it is also the account a good import already locked, when something failed after it)
+            if (undo.ImportUser != null) DropImportUser(undo.ImportUser);
             if (undo.Staging != null) DeleteTree(undo.Staging);
             if (undo.Temp != null) DeleteTree(undo.Temp);
             if (undo.BackupDir != null)

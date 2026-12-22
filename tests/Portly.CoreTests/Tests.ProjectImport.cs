@@ -103,7 +103,7 @@ namespace Portly.CoreTests
                 Users.Add(user);
                 return null;
             }
-            public override void DropImportUser(string user) { Users.Remove(user); }
+            public override void DropImportUser(string user) { Users.Remove(user); Calls.Add("dropuser " + user); }
             public override void DropStaleImportUsers() { StaleDropped++; }
             public override string ForeignKind(string file) { Calls.Add("foreign " + File.ReadAllText(file)); return Foreign; }
             public override SqlImport.Result Import(string file, string database, Action<long, long> progress, CancellationToken ct, SqlImport.ImportOptions options)
@@ -112,6 +112,12 @@ namespace Portly.CoreTests
                 progress(1, 2);
                 return OnImport != null ? OnImport(file, database, progress, ct, options) : new SqlImport.Result { Ok = true };
             }
+        }
+
+        /// <summary>What happened to the server after the last "import".</summary>
+        static string LastRun(FakeServer s)
+        {
+            return string.Join(";", s.Calls.Skip(s.Calls.FindLastIndex(c => c.StartsWith("import ")) + 1));
         }
 
         static FakeServer NewServer()
@@ -772,6 +778,7 @@ namespace Portly.CoreTests
             Check("import: no staging left, final folder not hidden", Listing(www) == "shop" && (File.GetAttributes(dir) & FileAttributes.Hidden) == 0, Listing(www));
             Check("import: listed afterwards", Sites.ScanAll().Select(s => s.Name).SequenceEqual(new[] { "shop" }));
             Check("import: database and restricted user", server.Dbs.SequenceEqual(new[] { "shop" }) && server.Users.Count == 0 && server.Calls.Any(c => c.StartsWith("import shop as portly_imp_test single")), string.Join(";", server.Calls));
+            Check("import: the account is dropped right after a good import", LastRun(server) == "dropuser portly_imp_test" && server.Calls.Count(c => c.StartsWith("dropuser")) == 1, string.Join(";", server.Calls));
             Check("import: source untouched", Has(src, "Thumbs.db") && !Listing(src).Contains(".portly"));
             Check("import: result", res.SiteName == "shop" && res.Url.Contains("shop.") && res.DbName == "shop" && res.PatchedFile == null && res.Sql.Errors == 2
                 && res.Text.Contains("2 statements failed") && res.Text.Contains("127.0.0.1") && res.Text.Contains("config.php:1"), res.Text);
@@ -868,6 +875,7 @@ namespace Portly.CoreTests
                 server.OnImport = (f, db, p, ct, o) => { inImport.Cancel(); return new SqlImport.Result { Cancelled = true }; };
                 e = Catch(() => Go(options(), inImport.Token));
                 Check("cancel inside the import" + kind, e != null && e.Contains("Canceled") && clean(), e);
+                Check("cancel inside the import: the database goes before the account" + kind, LastRun(server) == "drop c;dropuser portly_imp_test", string.Join(";", server.Calls));
 
                 var inWp = new CancellationTokenSource();
                 server.OnImport = null;
@@ -879,12 +887,19 @@ namespace Portly.CoreTests
                 server.OnImport = (f, db, p, ct, o) => new SqlImport.Result { Ok = true, OtherDatabases = "a, b" };
                 e = Catch(() => Go(options()));
                 Check("two databases in the dump" + kind, e != null && e.Contains(I18n.T("project.own.multiDb", "a, b")) && clean(), e);
+                Check("two databases: the database goes before the account" + kind, LastRun(server) == "drop c;dropuser portly_imp_test", string.Join(";", server.Calls));
                 server.OnImport = (f, db, p, ct, o) => new SqlImport.Result { Ok = false, Message = "client gone" };
                 e = Catch(() => Go(options()));
                 Check("import fails" + kind, e != null && e.Contains("client gone") && clean(), e);
                 server.OnImport = (f, db, p, ct, o) => throw new IOException("boom");
                 e = Catch(() => Go(options()));
                 Check("import throws" + kind, e != null && e.Contains("boom") && clean(), e);
+                Check("import throws: the database goes before the account" + kind, LastRun(server) == "drop c;dropuser portly_imp_test", string.Join(";", server.Calls));
+                server.OnImport = null;
+                ProjectImport.FreeSpace = f => long.MaxValue;
+                e = Catch(() => Go(options(), progress: (s, d, t) => { if (s == I18n.T("project.own.finishing")) throw new IOException("late"); }));
+                // the account was dropped (or locked) after the good import; once the database is gone it is dropped for certain
+                Check("failure after a good import" + kind, e != null && e.Contains("late") && clean() && LastRun(server) == "dropuser portly_imp_test;drop c;dropuser portly_imp_test", string.Join(";", server.Calls));
                 server.OnImport = null;
                 server.CreateError = "no database for you";
                 e = Catch(() => Go(options()));
