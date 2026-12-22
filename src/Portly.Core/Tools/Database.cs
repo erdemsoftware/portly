@@ -44,11 +44,13 @@ namespace Portly.Tools
             File.WriteAllText(path, text, new UTF8Encoding(false));
         }
 
-        static string ClientFile(string password)
+        static string ClientFile(string password) { return ClientFile("root", password); }
+
+        static string ClientFile(string user, string password)
         {
             var pass = password.Replace("\\", "\\\\").Replace("\"", "\\\"");
             var f = Path.Combine(Paths.Tmp, "my-client-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".cnf");
-            WriteSecretFile(f, "[client]" + Nl + "user=root" + Nl + "password=\"" + pass + "\"" + Nl + "host=127.0.0.1" + Nl + "port=" + Settings.Current.MysqlPort + Nl);
+            WriteSecretFile(f, "[client]" + Nl + "user=" + user + Nl + "password=\"" + pass + "\"" + Nl + "host=127.0.0.1" + Nl + "port=" + Settings.Current.MysqlPort + Nl);
             return f;
         }
 
@@ -78,15 +80,16 @@ namespace Portly.Tools
         /// </summary>
         public static System.Diagnostics.Process StartClient(string exe, string args, out string cnf)
         {
-            return StartClient(exe, args, out cnf, Settings.Current.MysqlRootPassword);
+            return StartClient(exe, args, out cnf, "root", Settings.Current.MysqlRootPassword);
         }
 
-        static System.Diagnostics.Process StartClient(string exe, string args, out string cnf, string password)
+        /// <summary>StartClient with another account than root (the throw-away account of an import).</summary>
+        internal static System.Diagnostics.Process StartClient(string exe, string args, out string cnf, string user, string password)
         {
             cnf = null;
             var bin = MySqlService.BinDir;
             if (bin == null) throw new Exception(I18n.T("err.notInstalled", "MySQL"));
-            cnf = ClientFile(password);
+            cnf = ClientFile(user, password);
             var psi = new System.Diagnostics.ProcessStartInfo(Path.Combine(bin, ClientExe(exe)), "--defaults-extra-file=\"" + cnf + "\" " + args)
             {
                 UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = bin,
@@ -142,21 +145,125 @@ namespace Portly.Tools
         }
 
         /// <summary>Is there a database with this name (without case)? False also when the server cannot be asked.</summary>
-        public static bool Exists(string name) { throw new NotImplementedException(); }
+        public static bool Exists(string name)
+        {
+            if (!IsValidName(name) || ServiceManager.MySql.State != ServiceState.Running) return false;
+            var r = Sql("SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE LOWER(SCHEMA_NAME) = LOWER(" + SqlString(name) + ");", 10000);
+            int n;
+            return r.Ok && int.TryParse(Clean(r).Trim(), out n) && n > 0;
+        }
 
         /// <summary>Like CreateDatabase, but an existing database is an error (project.own.dbExists), never reused.</summary>
-        public static string CreateNewDatabase(string name) { throw new NotImplementedException(); }
+        public static string CreateNewDatabase(string name)
+        {
+            if (!IsValidName(name)) return I18n.T("err.dbName");
+            if (ServiceManager.MySql.State != ServiceState.Running) return I18n.T("err.mysqlNotRunning");
+            if (Exists(name)) return I18n.T("project.own.dbExists", name);
+            var collation = DbOptions.EffectiveCollation();
+            // no IF NOT EXISTS: a database made by someone else in the meantime must not be taken over
+            var r = Sql("CREATE DATABASE `" + name + "` CHARACTER SET " + DbOptions.CharsetOf(collation) + " COLLATE " + collation + ";");
+            if (!r.Ok) return Clean(r).Contains("ERROR 1007") ? I18n.T("project.own.dbExists", name) : Clean(r);
+            Log.Info(I18n.T("log.dbCreated", name));
+            return null;
+        }
+
+        // ---------------- throw-away accounts for imports ----------------
+        const string ImportPrefix = "portly_imp_";
+        static readonly Regex ImportUser = new Regex("^" + ImportPrefix + @"[0-9a-f]{16}\z");
+        static readonly string[] LocalHosts = { "localhost", "127.0.0.1", "::1" };
+
+        /// <summary>A name CreateImportUser makes; nothing else is ever treated (or dropped) as an import account.</summary>
+        internal static bool IsImportUser(string user) { return user != null && ImportUser.IsMatch(user); }
 
         /// <summary>
         /// A throw-away account that can only touch this database, for loading a dump of unknown origin. null or the error text.
         /// The caller drops it with DropImportUser.
         /// </summary>
-        public static string CreateImportUser(string db, out string user, out string password) { throw new NotImplementedException(); }
+        public static string CreateImportUser(string db, out string user, out string password)
+        {
+            user = password = null;
+            if (!IsValidName(db)) return I18n.T("err.dbName");
+            if (ServiceManager.MySql.State != ServiceState.Running) return I18n.T("err.mysqlNotRunning");
+            var random = new byte[8];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create()) rng.GetBytes(random);
+            var name = ImportPrefix + string.Concat(random.Select(b => b.ToString("x2")));
+            var secret = RandomPassword(32);
+            // in GRANT ... ON `db`.* the characters _ and % are wildcards: "shop_blog" would also open "shopXblog"
+            var pattern = db.Replace("_", "\\_").Replace("%", "\\%");
+            var sb = new StringBuilder();
+            foreach (var host in LocalHosts)
+            {
+                var account = SqlString(name) + "@" + SqlString(host);
+                sb.Append("CREATE USER " + account + " IDENTIFIED BY " + SqlString(secret) + ";\n");
+                sb.Append("GRANT ALL PRIVILEGES ON `" + pattern + "`.* TO " + account + ";\n");
+            }
+            sb.Append("FLUSH PRIVILEGES;\n");
+            var r = Sql(sb.ToString());
+            if (!r.Ok)
+            {
+                DropImportUser(name);
+                // the server may quote the statement: neither the name nor the password belongs in a message or a log
+                return Clean(r).Replace(secret, "***").Replace(name, "***");
+            }
+            user = name;
+            password = secret;
+            return null;
+        }
 
-        public static void DropImportUser(string user) { throw new NotImplementedException(); }
+        /// <summary>
+        /// Ends the account's connections and drops it. An account that views, triggers, routines or events of the dump run
+        /// as is locked instead: nobody can log in with it, and those objects keep working with rights on their database only.
+        /// </summary>
+        public static void DropImportUser(string user)
+        {
+            if (!IsImportUser(user) || ServiceManager.MySql.State != ServiceState.Running) return;
+            KillConnections(user);
+            var owned = DefinerHosts(user);
+            var sb = new StringBuilder();
+            foreach (var host in LocalHosts)
+            {
+                var account = SqlString(user) + "@" + SqlString(host);
+                // when the server cannot say what the account owns, locking is the safe side
+                if (owned == null || owned.Contains(host)) sb.Append("ALTER USER IF EXISTS " + account + " ACCOUNT LOCK;\n");
+                else sb.Append("DROP USER IF EXISTS " + account + ";\n");
+            }
+            var r = Sql(sb.ToString());
+            if (!r.Ok) Log.Warn("import account: " + Clean(r).Replace(user, "***"));
+        }
+
+        /// <summary>A cancelled import leaves its statement running; it would hold up the DROP DATABASE that follows.</summary>
+        internal static void KillConnections(string user)
+        {
+            if (!IsImportUser(user)) return;
+            var r = Sql("SELECT ID FROM information_schema.PROCESSLIST WHERE USER = " + SqlString(user) + ";", 10000);
+            if (!r.Ok) return;
+            long id;
+            // one call each: a connection that ended by itself must not stop the others from being ended
+            foreach (var line in Clean(r).Split('\n'))
+                if (long.TryParse(line.Trim(), out id)) Sql("KILL " + id + ";", 10000);
+        }
+
+        /// <summary>The hosts of this account that something is defined by ("user@host"), or null when the server cannot say.</summary>
+        static HashSet<string> DefinerHosts(string user)
+        {
+            var like = SqlString(user.Replace("_", "\\_") + "@%");
+            var r = Sql("SELECT DEFINER FROM information_schema.VIEWS WHERE DEFINER LIKE " + like +
+                        " UNION SELECT DEFINER FROM information_schema.TRIGGERS WHERE DEFINER LIKE " + like +
+                        " UNION SELECT DEFINER FROM information_schema.ROUTINES WHERE DEFINER LIKE " + like +
+                        " UNION SELECT DEFINER FROM information_schema.EVENTS WHERE DEFINER LIKE " + like + ";", 30000);
+            if (!r.Ok) return null;
+            return new HashSet<string>(Clean(r).Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith(user + "@")).Select(l => l.Substring(user.Length + 1)));
+        }
 
         /// <summary>Import accounts a crashed Portly left behind.</summary>
-        public static void DropStaleImportUsers() { throw new NotImplementedException(); }
+        public static void DropStaleImportUsers()
+        {
+            if (ServiceManager.MySql.State != ServiceState.Running) return;
+            var r = Sql("SELECT DISTINCT User FROM mysql.user WHERE User LIKE " + SqlString(ImportPrefix.Replace("_", "\\_") + "%") + ";", 10000);
+            if (!r.Ok) return;
+            foreach (var user in Clean(r).Split('\n').Select(l => l.Trim()).Where(IsImportUser))
+                DropImportUser(user);   // accounts still owning objects stay locked
+        }
 
         /// <summary>Collation of an existing database, or null.</summary>
         public static string CollationOf(string db)
@@ -199,7 +306,7 @@ namespace Portly.Tools
         {
             if (ServiceManager.MySql.State != ServiceState.Running) return -1;
             var r = Sql("SELECT COUNT(DISTINCT User) FROM mysql.user WHERE User NOT IN " +
-                        "('root','mysql.sys','mysql.session','mysql.infoschema','mariadb.sys','PUBLIC','');", 10000);
+                        "('root','mysql.sys','mysql.session','mysql.infoschema','mariadb.sys','PUBLIC','') AND User NOT REGEXP '^" + ImportPrefix + "[0-9a-f]{16}$';", 10000);
             int n;
             return r.Ok && int.TryParse(Clean(r).Trim(), out n) ? n : -1;
         }
@@ -292,7 +399,7 @@ namespace Portly.Tools
             public SqlSession(string password)
             {
                 // --force: an error does not end the connection; --unbuffered: answers arrive while stdin stays open
-                _p = StartClient("mysql", "--default-character-set=utf8mb4 --batch --skip-column-names --unbuffered --force", out _cnf, password);
+                _p = StartClient("mysql", "--default-character-set=utf8mb4 --batch --skip-column-names --unbuffered --force", out _cnf, "root", password);
                 _p.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (_errors) _errors.AppendLine(e.Data); };
                 _p.OutputDataReceived += (s, e) =>
                 {

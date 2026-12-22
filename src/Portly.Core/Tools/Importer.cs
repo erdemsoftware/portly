@@ -131,7 +131,7 @@ namespace Portly.Tools
                 else
                 {
                     var r = ProcessUtil.Run(mysqld, "--version", src.MysqlBin, null, 15000);
-                    var m = Regex.Match(r.Output, @"Ver\s+([\d.]+)(-MariaDB)?", RegexOptions.IgnoreCase);
+                    var m = Regex.Match(r.Output, @"Ver\s+([\d.]+)(-MariaDB)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                     src.MysqlVersion = m.Success ? m.Groups[1].Value + (m.Groups[2].Success ? " MariaDB" : "") : PackageTypes.Label(home);
                 }
             }
@@ -199,7 +199,7 @@ namespace Portly.Tools
                 src.MysqlData = Path.Combine(root, @"mysql\data");
                 ReadMyIni(src);
                 var r = ProcessUtil.Run(Path.Combine(bin, OS.Exe("mysqld")), "--version", bin, null, 15000);
-                var m = Regex.Match(r.Output, @"Ver\s+([\d.]+)(-MariaDB)?", RegexOptions.IgnoreCase);
+                var m = Regex.Match(r.Output, @"Ver\s+([\d.]+)(-MariaDB)?", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 if (m.Success) src.MysqlVersion = m.Groups[1].Value + (m.Groups[2].Success ? " MariaDB" : "");
             }
             src.ProjectCount = Count(src.ProjectsDir);
@@ -406,50 +406,414 @@ namespace Portly.Tools
         }
     }
 
+
     /// <summary>
-    /// Line filter for loading a dump into the active server: fixes MariaDB-only syntax for MySQL and MySQL-only syntax
-    /// for MariaDB. Skipped lines become empty lines so mysql's "ERROR ... at line N" still points into the original file.
+    /// Compatibility fixes for a dump that is streamed line by line. One instance per file: the filter remembers whether it is
+    /// inside a string, a comment or a statement, so it only ever changes SQL code, never the data. No line is added or
+    /// removed (the client's error line numbers stay those of the file). Works on text decoded either as UTF-8 or byte for
+    /// byte as Latin-1: everything it looks for is plain ASCII.
     /// </summary>
     public class DumpFilter
     {
         readonly bool _toMaria;
         readonly Version _ver;
-        bool _skipping;
-        static readonly Regex MySql8Comment = new Regex(@"/\*!80\d{3}\s[^*]*\*/");
+        readonly bool _single;
 
-        public DumpFilter(bool targetMariaDb, Version targetVersion) { _toMaria = targetMariaDb; _ver = targetVersion; }
+        // state carried from line to line
+        char _quote;                 // ' " ` while inside a literal / identifier, else 0
+        bool _comment;               // inside /* */ (not /*! */, whose content is SQL)
+        bool _exec;                  // inside /*! */ or /*M! */
+        string _delim = ";";
+        char[] _stops;               // characters that matter inside a data statement
+        bool _start = true;          // the next word starts a statement
+        string _head = "";           // first word of the running statement, upper case
+        string _prev = "";           // the word before, upper case
+        bool _data;                  // inside the values of INSERT / REPLACE
+        bool _named;                 // CREATE / ALTER: past the object type, where no DEFINER clause can follow
+        bool _drop;                  // the running statement is being removed
+        readonly List<string> _databases = new List<string>();
 
-        public static DumpFilter ForActive()
+        static readonly char[] SingleQuoted = { '\'', '\\' }, DoubleQuoted = { '"', '\\' };
+        static readonly Regex BareUse = new Regex(@"^\s*[Uu][Ss][Ee]\s+(?:`[^`]+`|[\w$\-]+)\s*$");
+        static readonly Regex MySql8Comment = new Regex(@"\G/\*!80\d{3}\s[^*]*\*/");
+        const string Account = @"(?:`(?:``|[^`])*`|'(?:''|\\.|[^'\\])*'|""(?:""""|\\.|[^""\\])*""|[\w$%.\-]+)";
+        static readonly Regex Definer = new Regex(@"\GDEFINER\s*=\s*(?:CURRENT_USER(?:\s*\(\s*\))?|(?<user>" + Account + @")(?:\s*@\s*" + Account + ")?)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        static readonly Regex ServerOnly = new Regex(@"\GSET\s+(?:@@(?:GLOBAL|SESSION)\s*\.\s*|@@|GLOBAL\s+|SESSION\s+)?(?:GTID_PURGED|GTID_NEXT|SQL_LOG_BIN)\b\s*:?=", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        static readonly Regex Collation = new Regex(@"^(?:(?<cs>utf8mb4)_(?:[a-z]+_){0,2}0900|(?:(?<cs>utf8mb4|utf8mb3|utf8|ucs2|utf16|utf32)_)?uca1400)_[a-z0-9_]*(?:ci|cs|ks|bin)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        public DumpFilter(bool targetMariaDb, Version targetVersion) : this(targetMariaDb, targetVersion, false) { }
+
+        /// <summary>
+        /// singleDatabase: everything goes into the database the client is connected to. USE / CREATE / DROP / ALTER DATABASE
+        /// and DEFINER clauses are removed, "olddb." in front of names too, and a second database stops the import (Abort).
+        /// </summary>
+        public DumpFilter(bool targetMariaDb, Version targetVersion, bool singleDatabase)
+        {
+            _toMaria = targetMariaDb;
+            _ver = targetVersion;
+            _single = singleDatabase;
+            SetDelimiter(";");
+        }
+
+        public static DumpFilter ForActive() { return ForActive(false); }
+
+        public static DumpFilter ForActive(bool singleDatabase)
         {
             var engine = Settings.Current.DbEngine;
-            return new DumpFilter(engine == "mariadb", PackageTypes.ParseVersion(PackageTypes.ActiveFolder(engine)));
+            return new DumpFilter(engine == "mariadb", PackageTypes.ParseVersion(PackageTypes.ActiveFolder(engine)), singleDatabase);
+        }
+
+        /// <summary>singleDatabase: the file holds a second database; nothing after this may be imported.</summary>
+        public bool Abort { get; private set; }
+
+        /// <summary>The database names the file selects or creates (singleDatabase only).</summary>
+        public IList<string> Databases { get { return _databases; } }
+
+        /// <summary>The next line starts inside a string, identifier or comment.</summary>
+        internal bool InText { get { return _quote != 0 || _comment; } }
+
+        void SetDelimiter(string d)
+        {
+            _delim = d;
+            _stops = new[] { '\'', '"', '`', '#', '-', '/', '*', '\\', d[0] };
         }
 
         public string Apply(string line)
         {
-            if (_skipping)
+            if (Abort) return "";
+            // MariaDB "sandbox mode" header, unknown to MySQL and old clients
+            if (_quote == 0 && !_comment && line.StartsWith("/*M!999999", StringComparison.Ordinal)) return "";
+            StringBuilder cut = null;   // the changed line; null while nothing was changed
+            int copied = 0;             // up to here the line is in cut
+            int drop = _drop ? 0 : -1;  // where the removed statement starts on this line
+            int execAt = -1;            // where the current /*! starts on this line
+            bool dropAtEol = false;
+            int i = 0, n = line.Length;
+            Action<int, int, string> replace = (from, to, with) =>
             {
-                if (line.TrimEnd().EndsWith(";")) _skipping = false;
-                return "";
-            }
-            if (line.StartsWith("/*M!999999")) return "";   // MariaDB "sandbox mode" header, unknown to MySQL and old clients
-            // GTID sets of the source server fail on a local server without GTID mode (may span lines)
-            if (line.StartsWith("SET @@GLOBAL.GTID_PURGED", StringComparison.OrdinalIgnoreCase))
+                if (cut == null) cut = new StringBuilder(n);
+                cut.Append(line, copied, from - copied).Append(with);
+                copied = to;
+            };
+
+            while (i < n)
             {
-                _skipping = !line.TrimEnd().EndsWith(";");
-                return "";
+                if (_quote != 0)
+                {
+                    int q = _quote == '`' ? line.IndexOf('`', i) : line.IndexOfAny(_quote == '\'' ? SingleQuoted : DoubleQuoted, i);
+                    if (q < 0) break;
+                    if (line[q] == '\\') { i = q + 2; continue; }
+                    _quote = (char)0;   // a doubled quote simply opens the next one
+                    i = q + 1;
+                    continue;
+                }
+                if (_comment)
+                {
+                    int e = line.IndexOf("*/", i, StringComparison.Ordinal);
+                    if (e < 0) break;
+                    _comment = false;
+                    i = e + 2;
+                    continue;
+                }
+                if (_data)
+                {
+                    i = line.IndexOfAny(_stops, i);
+                    if (i < 0) break;
+                }
+                char c = line[i];
+                if (c == _delim[0] && string.CompareOrdinal(line, i, _delim, 0, _delim.Length) == 0)
+                {
+                    i += _delim.Length;
+                    if (drop >= 0) { replace(drop, i, ""); drop = -1; }
+                    EndStatement();
+                    dropAtEol = false;
+                    continue;
+                }
+                if (char.IsWhiteSpace(c)) { i++; continue; }
+                if (c == '#' || (c == '-' && i + 1 < n && line[i + 1] == '-' && (i + 2 >= n || line[i + 2] <= ' '))) break;
+                if (c == '/' && i + 1 < n && line[i + 1] == '*')
+                {
+                    int m = i + 2 < n && line[i + 2] == '!' ? i + 3 : i + 3 < n && line[i + 2] == 'M' && line[i + 3] == '!' ? i + 4 : -1;
+                    if (m < 0) { _comment = true; i += 2; continue; }
+                    // MariaDB runs /*!80016 ... */ comments (its version number is higher) and fails on DEFAULT ENCRYPTION etc.
+                    if (_toMaria && !_data && drop < 0)
+                    {
+                        var old = MySql8Comment.Match(line, i);
+                        if (old.Success) { replace(i, i + old.Length, ""); i += old.Length; continue; }
+                    }
+                    execAt = i;
+                    _exec = true;
+                    while (m < n && char.IsDigit(line[m])) m++;
+                    i = m;
+                    continue;
+                }
+                if (_exec && c == '*' && i + 1 < n && line[i + 1] == '/') { _exec = false; i += 2; continue; }
+                if (c == '\\')
+                {
+                    // a client command: only "\d" matters here (a new delimiter)
+                    if (i + 1 < n && line[i + 1] == 'd') { var d = line.Substring(i + 2).Trim(); if (d != "") SetDelimiter(d.Split(' ')[0]); break; }
+                    i += 2;
+                    continue;
+                }
+                if (_start && char.IsLetter(c))
+                {
+                    _start = false;
+                    int e = WordEnd(line, i);
+                    _head = _prev = line.Substring(i, e - i).ToUpperInvariant();
+                    if (_head == "DELIMITER")
+                    {
+                        var d = line.Substring(e).Trim();
+                        if (d != "") SetDelimiter(d.Split(' ', '\t')[0]);
+                        EndStatement();
+                        break;
+                    }
+                    if (DropStatement(line, e, ref dropAtEol))
+                    {
+                        if (Abort) return "";
+                        _drop = true;
+                        drop = _exec && execAt >= 0 ? execAt : i;
+                        if (execAt >= 0 && _exec) _exec = false;
+                    }
+                    i = e;
+                    continue;
+                }
+                _start = false;
+                if (c == '\'' || c == '"')
+                {
+                    if (_head == "SET" && drop < 0)
+                    {
+                        // session variables are the one place where a quoted value is SQL, not data
+                        int e = line.IndexOf(c, i + 1);
+                        if (e > 0)
+                        {
+                            var value = line.Substring(i + 1, e - i - 1);
+                            var fixedValue = SessionValue(line, value);
+                            if (fixedValue != value) { replace(i + 1, e, fixedValue); i = e + 1; continue; }
+                        }
+                    }
+                    _quote = c;
+                    i++;
+                    continue;
+                }
+                if (c == '`')
+                {
+                    if (_single && !_data && drop < 0 && _databases.Count > 0)
+                    {
+                        int after = Qualifier(line, i);
+                        if (after > i) { replace(i, after, ""); i = after; continue; }
+                    }
+                    _quote = c;
+                    i++;
+                    continue;
+                }
+                if (!_data && IsWordChar(c))
+                {
+                    int e = WordEnd(line, i);
+                    var word = line.Substring(i, e - i);
+                    if (drop < 0)
+                    {
+                        if (e - i >= 9 && (word.IndexOf("_0900_", StringComparison.OrdinalIgnoreCase) >= 0 || word.IndexOf("uca1400", StringComparison.OrdinalIgnoreCase) >= 0))
+                        {
+                            var known = MapCollation(word);
+                            if (known != word) replace(i, e, known);
+                        }
+                        else if (!_named && (_head == "CREATE" || _head == "ALTER") && word.Equals("DEFINER", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var m = Definer.Match(line, i);
+                            if (m.Success && RemoveDefiner(line, m)) { replace(i, i + m.Length, ""); i += m.Length; continue; }
+                        }
+                    }
+                    var up = word.ToUpperInvariant();
+                    if ((_head == "INSERT" || _head == "REPLACE") && (up == "VALUES" || up == "VALUE")) _data = true;
+                    if (up == "TABLE" || up == "VIEW" || up == "TRIGGER" || up == "PROCEDURE" || up == "FUNCTION" || up == "EVENT") _named = true;
+                    if (up != "IF" && up != "NOT" && up != "IGNORE") _prev = up;
+                    i = e;
+                    continue;
+                }
+                if (c == '(' && (_head == "INSERT" || _head == "REPLACE")) _data = true;
+                i++;
             }
-            bool uca1400 = _toMaria && _ver >= new Version(10, 10);
-            if (!uca1400 && line.Contains("uca1400"))
-                line = line.Replace("utf8mb4_uca1400_turkish_ai_ci", "utf8mb4_turkish_ci").Replace("utf8mb4_uca1400_ai_ci", "utf8mb4_unicode_ci")
-                           .Replace("utf8mb3_uca1400_ai_ci", "utf8mb3_general_ci").Replace("utf8mb4_uca1400_as_cs", "utf8mb4_bin");
-            // MariaDB and MySQL 5.x do not know the MySQL 8 collations
-            if ((_toMaria || _ver.Major < 8) && line.Contains("_0900_"))
-                line = line.Replace("utf8mb4_tr_0900_ai_ci", "utf8mb4_turkish_ci").Replace("utf8mb4_0900_ai_ci", "utf8mb4_unicode_ci")
-                           .Replace("utf8mb4_0900_as_cs", "utf8mb4_bin").Replace("utf8mb4_0900_bin", "utf8mb4_bin");
-            // MariaDB runs /*!80016 ... */ comments (its version number is higher) and fails on DEFAULT ENCRYPTION etc.
-            if (_toMaria && line.Contains("/*!80")) line = MySql8Comment.Replace(line, "");
-            return line;
+
+            if (drop >= 0)
+            {
+                replace(drop, n, "");
+                if (dropAtEol) EndStatement();
+            }
+            else if (_head == "USE" && _quote == 0 && !_comment && BareUse.IsMatch(line))
+            {
+                // "use x" without a delimiter is a client command, and those are switched off: it has to be a statement
+                int cr = n > 0 && line[n - 1] == '\r' ? n - 1 : n;
+                replace(cr, cr, _delim);
+                EndStatement();
+            }
+            if (cut == null) return line;
+            cut.Append(line, copied, n - copied);
+            var result = cut.ToString();
+            return result.Trim().Length == 0 ? "" : result;
+        }
+
+        void EndStatement()
+        {
+            _start = true;
+            _head = _prev = "";
+            _data = _drop = _named = false;
+        }
+
+        static bool IsWordChar(char c) { return char.IsLetterOrDigit(c) || c == '_' || c == '$'; }
+
+        /// <summary>A delimiter such as "$$" ends a word although '$' may be part of one ("END$$").</summary>
+        bool AtDelimiter(string s, int i) { return s[i] == _delim[0] && string.CompareOrdinal(s, i, _delim, 0, _delim.Length) == 0; }
+
+        int WordEnd(string s, int i)
+        {
+            while (i < s.Length && IsWordChar(s[i]) && !AtDelimiter(s, i)) i++;
+            return i;
+        }
+
+        /// <summary>Is the statement that starts here one that must not reach the server?</summary>
+        bool DropStatement(string line, int afterHead, ref bool dropAtEol)
+        {
+            int start = afterHead - _head.Length;
+            // GTID sets and binary log switches of the source server fail here (no GTID mode, no right to change them)
+            if (_head == "SET") return ServerOnly.IsMatch(line, start);
+            if (!_single || (_head != "USE" && _head != "CREATE" && _head != "DROP" && _head != "ALTER")) return false;
+            int at = afterHead;
+            if (_head == "USE")
+            {
+                var name = NextName(line, ref at);
+                if (name == null) return false;
+                Seen(name);
+                // without a delimiter "use x" is a client command that ends with the line
+                dropAtEol = line.IndexOf(_delim, at, StringComparison.Ordinal) < 0;
+                return true;
+            }
+            var what = NextName(line, ref at);
+            if (what == null || !(what.Equals("DATABASE", StringComparison.OrdinalIgnoreCase) || what.Equals("SCHEMA", StringComparison.OrdinalIgnoreCase))) return false;
+            if (_head == "CREATE")
+            {
+                var name = NextName(line, ref at);
+                while (name != null && (name.Equals("IF", StringComparison.OrdinalIgnoreCase) || name.Equals("NOT", StringComparison.OrdinalIgnoreCase) || name.Equals("EXISTS", StringComparison.OrdinalIgnoreCase)))
+                    name = NextName(line, ref at);
+                if (name != null) Seen(name);
+            }
+            return true;
+        }
+
+        void Seen(string name)
+        {
+            // the text may be bytes read as Latin-1: show the name as the UTF-8 it usually is
+            if (name.Any(c => c > 127) && name.All(c => c < 256)) name = Encoding.UTF8.GetString(name.Select(c => (byte)c).ToArray());
+            if (!_databases.Contains(name, StringComparer.OrdinalIgnoreCase)) _databases.Add(name);
+            if (_databases.Count > 1) Abort = true;
+        }
+
+        /// <summary>The next word or `name` on this line, stepping over comments and /*! markers; null when there is none.</summary>
+        string NextName(string s, ref int i)
+        {
+            while (i < s.Length)
+            {
+                char c = s[i];
+                if (char.IsWhiteSpace(c)) { i++; continue; }
+                if (c == '*' && i + 1 < s.Length && s[i + 1] == '/') { i += 2; continue; }
+                if (c == '/' && i + 1 < s.Length && s[i + 1] == '*')
+                {
+                    int m = i + 2;
+                    if (m < s.Length && s[m] == 'M') m++;
+                    if (m < s.Length && s[m] == '!')
+                    {
+                        for (m++; m < s.Length && char.IsDigit(s[m]); m++) { }
+                        i = m;
+                        continue;
+                    }
+                    int e = s.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                    if (e < 0) return null;
+                    i = e + 2;
+                    continue;
+                }
+                if (c == '`' || c == '"' || c == '\'') return Quoted(s, ref i);
+                // names may hold '-' or non-ASCII letters when typed by hand
+                int from = i;
+                while (i < s.Length && (IsWordChar(s[i]) || s[i] == '-' || s[i] > 127) && !AtDelimiter(s, i)) i++;
+                return i > from ? s.Substring(from, i - from) : null;
+            }
+            return null;
+        }
+
+        /// <summary>A quoted name starting at i (quote doubled inside); i ends behind it. null when it is not closed here.</summary>
+        static string Quoted(string s, ref int i)
+        {
+            char q = s[i];
+            var name = new StringBuilder();
+            for (int k = i + 1; k < s.Length; k++)
+            {
+                if (s[k] != q) { name.Append(s[k]); continue; }
+                if (k + 1 < s.Length && s[k + 1] == q) { name.Append(q); k++; continue; }
+                i = k + 1;
+                return name.ToString();
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// `olddb`. in front of an object name: the position behind the dot when it is to be removed, otherwise i. Only where an
+        /// object name stands (after INTO, TABLE, FROM ...) or in db.table.column: a table may be called like its database.
+        /// </summary>
+        int Qualifier(string line, int i)
+        {
+            int at = i;
+            var name = Quoted(line, ref at);
+            if (name == null || at + 1 >= line.Length || line[at] != '.') return i;
+            if (name.Any(c => c > 127) && name.All(c => c < 256)) name = Encoding.UTF8.GetString(name.Select(c => (byte)c).ToArray());
+            if (!_databases.Contains(name, StringComparer.OrdinalIgnoreCase)) return i;
+            switch (_prev)
+            {
+                case "INTO": case "TABLE": case "TABLES": case "FROM": case "JOIN": case "UPDATE": case "VIEW": case "REFERENCES":
+                case "EXISTS": case "TRIGGER": case "PROCEDURE": case "FUNCTION": case "EVENT": case "INSERT": case "REPLACE":
+                    return at + 1;
+                case "ON":
+                    if (_head == "CREATE") return at + 1;
+                    break;
+            }
+            int next = at + 1;
+            if (line[next] == '`' && Quoted(line, ref next) != null && next < line.Length && line[next] == '.') return at + 1;
+            return i;
+        }
+
+        bool RemoveDefiner(string line, Match m)
+        {
+            if (_single) return true;
+            // whole-server dumps keep their definers; only the throw-away accounts of "My own files" do not exist elsewhere.
+            // Events stay as they are: without their definer they do not run, which is better than running as root.
+            var user = m.Groups["user"].Value.Trim('`', '\'', '"');
+            if (!Database.IsImportUser(user)) return false;
+            int at = m.Index + m.Length;
+            var next = NextName(line, ref at);
+            return next == null || !next.Equals("EVENT", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>A quoted value in a SET statement: unknown collations and sql_mode names the target refuses.</summary>
+        string SessionValue(string line, string value)
+        {
+            if (!_toMaria && _ver.Major >= 8 && value.IndexOf("NO_AUTO_CREATE_USER", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                line.IndexOf("sql_mode", StringComparison.OrdinalIgnoreCase) >= 0)
+                return string.Join(",", value.Split(',').Where(m => !m.Trim().Equals("NO_AUTO_CREATE_USER", StringComparison.OrdinalIgnoreCase)));
+            return MapCollation(value);
+        }
+
+        /// <summary>The name itself when the target knows it, otherwise the nearest collation every server has.</summary>
+        string MapCollation(string name)
+        {
+            var m = Collation.Match(name);
+            if (!m.Success) return name;
+            var low = name.ToLowerInvariant();
+            bool uca1400 = low.Contains("uca1400");
+            // MariaDB 10.10+ has uca1400, MySQL 8+ has 0900; neither is safe to assume on the other side
+            if (uca1400 ? _toMaria && _ver >= new Version(10, 10) : !_toMaria && _ver.Major >= 8) return name;
+            var cs = m.Groups["cs"].Success ? m.Groups["cs"].Value.ToLowerInvariant() : "utf8mb4";
+            if (low.EndsWith("_bin") || low.EndsWith("_as_cs")) return cs + "_bin";
+            if (cs == "utf8" || cs == "utf8mb3") return cs + "_general_ci";
+            if (low.Contains("_turkish_") || low.Contains("_tr_0900")) return cs + "_turkish_ci";
+            return cs + "_unicode_ci";
         }
     }
 }
