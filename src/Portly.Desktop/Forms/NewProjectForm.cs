@@ -15,7 +15,7 @@ using Portly.Tools;
 namespace Portly.Desktop.Forms
 {
     /// <summary>New project: name + a template picked from tiles (PHP and JavaScript).</summary>
-    public class NewProjectForm : PortlyDialog
+    public partial class NewProjectForm : PortlyDialog
     {
         readonly TextBox _name;
         readonly CheckBox _db, _open, _wpFull, _sub;
@@ -42,7 +42,7 @@ namespace Portly.Desktop.Forms
         {
             _name = new TextBox { Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
             _url = Ui.Label(" ", "muted small");
-            _name.TextChanged += (s, e) => UpdateUrl();
+            _name.TextChanged += (s, e) => { UpdateUrl(); if (_inOwn) UpdateOwn(); };
             Body.Children.Add(Ui.Label(I18n.T("project.title"), "title"));
             Body.Children.Add(Ui.Column(4, Ui.Label(I18n.T("project.name"), "bold"), _name, _url));
 
@@ -59,12 +59,18 @@ namespace Portly.Desktop.Forms
                 _sub.IsChecked = true;
                 _parent.IsEnabled = true;
             }
-            _sub.IsCheckedChanged += (s, e) => { _parent.IsEnabled = _sub.IsChecked == true; UpdateUrl(); };
-            _parent.SelectionChanged += (s, e) => UpdateUrl();
+            _sub.IsCheckedChanged += (s, e) => { _parent.IsEnabled = _sub.IsChecked == true; UpdateUrl(); if (_inOwn) UpdateOwn(); };
+            _parent.SelectionChanged += (s, e) => { UpdateUrl(); if (_inOwn) UpdateOwn(); };
             Body.Children.Add(Ui.Column(6, _sub, _parent));
 
             var php = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 8, LineSpacing = 8, MaxWidth = 600, HorizontalAlignment = HorizontalAlignment.Left };
             php.Children.Add(TemplateTile("blank", I18n.T("project.blankShort"), Ui.Gray));
+            var own = TemplateTile(Own, I18n.T("project.ownShort"), UI.Theme.Current.Accent);
+            // a longer name than the others: as wide as its text, in every language
+            own.Width = double.NaN;
+            own.MinWidth = 112;
+            own.Padding = new Thickness(12, 0);
+            php.Children.Add(own);
             php.Children.Add(TemplateTile("wordpress", "WordPress", Color.Parse("#21759B")));
             foreach (var tt in ProjectCreator.TerminalTemplates.Where(x => x.Item3 == "composer"))
                 php.Children.Add(TemplateTile(tt.Item1, tt.Item2, Brand(tt.Item1)));
@@ -73,21 +79,31 @@ namespace Portly.Desktop.Forms
             foreach (var tt in ProjectCreator.TerminalTemplates.Where(x => x.Item3 == "node"))
                 js.Children.Add(TemplateTile(tt.Item1, tt.Item2, Brand(tt.Item1)));
             Body.Children.Add(Ui.Column(6, Ui.Section("JavaScript (Node.js)"), js));
+            BuildOwnPanel();
+            Body.Children.Add(_own);
 
             _wpFull = new CheckBox { Content = I18n.T("project.wpFull"), IsChecked = true };
             _db = new CheckBox { Content = I18n.T("project.createDb"), IsChecked = true };
             _open = new CheckBox { Content = I18n.T("project.openAfter"), IsChecked = true };
             Body.Children.Add(Ui.Column(2, _wpFull, _db, _open));
+            _db.IsCheckedChanged += (s, e) => DbTicked();
 
             _status = Ui.Label("", "muted");
             Body.Children.Add(_status);
 
             _create = Ui.Button(I18n.T("project.create"), Create, "primary", "plus");
             _create.IsDefault = true;
-            _cancel = Ui.Button(I18n.T("common.cancel"), () => { if (_cts != null) _cts.Cancel(); else Close(false); });
+            _cancel = Ui.Button(I18n.T("common.cancel"), () =>
+            {
+                if (_cts == null) { Close(false); return; }
+                _cts.Cancel();
+                if (_running) Step(I18n.T("dbui.cancelling"), 0, 0);
+            });
             Buttons.Children.Add(_create);
             Buttons.Children.Add(_cancel);
-            Closing += (s, e) => { if (_cts != null) _cts.Cancel(); };
+            Closing += (s, e) => { if (_cts != null) _cts.Cancel(); ClosingOwn(e); };
+            Closed += (s, e) => { if (_inspectCts != null) _inspectCts.Cancel(); };
+            FitToScreen(this);
 
             Select(template ?? "blank");
             UpdateUrl();
@@ -133,6 +149,8 @@ namespace Portly.Desktop.Forms
 
         void Select(string key)
         {
+            if (_template == Own && key != Own) LeaveOwn();
+            bool enterOwn = key == Own && _template != Own;
             _template = key;
             foreach (var b in _tiles)
             {
@@ -145,13 +163,15 @@ namespace Portly.Desktop.Forms
             _wpFull.IsVisible = key == "wordpress";
             _db.IsEnabled = tt == null || tt.Item3 == "composer";
             _status.Text = tt != null && tt.Item3 == "node" ? I18n.T("project.nodeHint") : "";
+            if (enterOwn) EnterOwn();
+            else UpdateOwn();
         }
 
         void UpdateUrl()
         {
             var n = (_name.Text ?? "").Trim();
             var s = Settings.Current;
-            _url.Text = n == "" ? I18n.T("project.urlHint", s.Tld) : (s.Ssl ? "https://" : "http://") + ProjectCreator.HostFor(n, ParentProject);
+            _url.Text = n == "" ? I18n.T("project.urlHint", s.Tld) : (s.Ssl ? "https://" : "http://") + ProjectCreator.HostFor(n, InPlace ? InPlaceParent : ParentProject);
             _url.Foreground = n == "" || Portly.Config.Sites.IsValidName(n) ? Ui.Muted : Ui.Red;
         }
 
@@ -160,6 +180,7 @@ namespace Portly.Desktop.Forms
 
         async Task Create()
         {
+            if (_template == Own) { await CreateOwn(); return; }
             var name = (_name.Text ?? "").Trim();
             var parent = ParentProject;
             if (_sub.IsChecked == true && parent == null) { await Dialogs.Warning(this, I18n.T("project.pickParent")); return; }
@@ -190,7 +211,7 @@ namespace Portly.Desktop.Forms
             finally
             {
                 _cts = null;
-                _create.IsEnabled = true;
+                UpdateCreate();
             }
         }
 
@@ -199,6 +220,13 @@ namespace Portly.Desktop.Forms
             var f = new NewProjectForm("laravel");
             f._name.Text = "blog";
             return f;
+        }
+
+        /// <summary>The "My own files" state without a disk or a database (screenshots).</summary>
+        internal void ShowPreview(ProjectImport.Source source)
+        {
+            Select(Own);
+            ShowSource(source);
         }
     }
 }

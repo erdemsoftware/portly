@@ -53,6 +53,15 @@ namespace Portly.Desktop.UI
             _bar.Padding = bar;
         }
 
+        /// <summary>Puts something (a progress bar) into the bottom bar, above the buttons, so it never scrolls out of view.</summary>
+        protected void AboveButtons(Control c)
+        {
+            var column = new StackPanel { Spacing = 10 };
+            _bar.Child = column;
+            column.Children.Add(c);
+            column.Children.Add(Buttons);
+        }
+
         /// <summary>Resizable dialog with a fixed size (log viewers, editors).</summary>
         protected void MakeResizable(double height)
         {

@@ -1317,5 +1317,8 @@
   "project.own.notePhp": "If an older script shows errors, try an older PHP version for this project (project card > PHP version).",
   "project.own.wpUrlDone": "WordPress address changed: {0} -> {1}",
   "project.own.wpUrlFailed": "The WordPress address could not be changed: {0}",
-  "log.projectImported": "Project {0} was created from {1}"
+  "log.projectImported": "Project {0} was created from {1}",
+  "project.own.sqlNotImported": "The database file {0} will not be imported.",
+  "project.own.engineHint": "Your script uses {0}. Portly can only set up MySQL / MariaDB databases.",
+  "project.own.dbUse": "Use \"{0}\""
 }

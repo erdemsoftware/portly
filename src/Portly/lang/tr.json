@@ -1317,5 +1317,8 @@
   "project.own.notePhp": "Eski bir betik hata verirse bu proje için daha eski bir PHP sürümü deneyin (proje kartı > PHP sürümü).",
   "project.own.wpUrlDone": "WordPress adresi değiştirildi: {0} -> {1}",
   "project.own.wpUrlFailed": "WordPress adresi değiştirilemedi: {0}",
-  "log.projectImported": "{0} projesi {1} kaynağından oluşturuldu"
+  "log.projectImported": "{0} projesi {1} kaynağından oluşturuldu",
+  "project.own.sqlNotImported": "{0} veritabanı dosyası içe aktarılmayacak.",
+  "project.own.engineHint": "Betiğiniz {0} kullanıyor. Portly yalnız MySQL / MariaDB veritabanı kurabilir.",
+  "project.own.dbUse": "\"{0}\" adını kullan"
 }

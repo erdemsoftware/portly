@@ -35,6 +35,7 @@ namespace Portly.Desktop
             Log.Info(I18n.T("log.welcome", AppInfo.VersionLabel, AppInfo.EditionName, OsInfo.DisplayName));
             await Task.Run(() => ServiceManager.RefreshSites());
             WatchDocRoot();
+            ImportCleanup.Schedule();   // what a crashed "My own files" import left behind
             if (OS.IsWindows)
             {
                 Terminal.ApplyUserPath();
