@@ -89,6 +89,16 @@ namespace Portly.CoreTests
 
         static void ReviewSafeWrite(string temp)
         {
+            if (!OS.IsWindows)
+                foreach (var mode in new[] { UnixFileMode.UserRead, UnixFileMode.UserRead | UnixFileMode.GroupRead,
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead, UnixFileMode.UserRead | UnixFileMode.UserWrite })
+                {
+                    var f = Path.Combine(NewDir(temp), "wp-config.php");
+                    File.WriteAllText(f, "old");
+                    File.SetUnixFileMode(f, mode);
+                    var error = Catch(() => ProjectConfig.SafeWrite(f, Encoding.ASCII.GetBytes("new")));
+                    Check("safe write: the rights stay " + mode, error == null && File.ReadAllText(f) == "new" && File.GetUnixFileMode(f) == mode, error ?? File.GetUnixFileMode(f).ToString());
+                }
             var dir = NewDir(temp);
             Put(dir, "wp-config.php", LiveWp);
             var file = Path.Combine(dir, "wp-config.php");

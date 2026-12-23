@@ -222,10 +222,14 @@ namespace Portly.Tools
             {
                 IOFile.WriteAllBytes(temp, new byte[0]);
 #if !NETFRAMEWORK
-                // it holds a password: the rights of the file it replaces, before the content goes in
-                if (!OS.IsWindows) IOFile.SetUnixFileMode(temp, IOFile.Exists(target) ? IOFile.GetUnixFileMode(target) : UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                // it holds a password: only for its owner before the content goes in. The rights of the file it replaces come
+                // after that: with a read-only wp-config.php (usual on hosting) it could not be written any more
+                if (!OS.IsWindows) IOFile.SetUnixFileMode(temp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
 #endif
                 IOFile.WriteAllBytes(temp, bytes);
+#if !NETFRAMEWORK
+                if (!OS.IsWindows && IOFile.Exists(target)) IOFile.SetUnixFileMode(temp, IOFile.GetUnixFileMode(target));
+#endif
                 for (int attempt = 0; ; attempt++)
                 {
                     try
