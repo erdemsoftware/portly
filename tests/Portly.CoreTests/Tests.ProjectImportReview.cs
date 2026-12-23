@@ -202,8 +202,9 @@ namespace Portly.CoreTests
             Check("space: a packed dump counts several times its size", full(run(src, packed, 12000)), "");
             Check("space: a dump in a .zip counts unpacked", full(run(src, zipDump, 10000)), "");
             var withDump = Zip(temp, "site.zip", "index.php", "db.sql=" + big);
-            // the files, the copy taken out of the zip and the database, all on one drive
-            Check("space: a dump inside the zip counts twice on top of the files", full(run(withDump, null, 55000)), "");
+            // the files, the copy taken out of the zip and the database; the projects can lie on a drive of their own here
+            bool oneDrive = Path.GetPathRoot(Path.GetFullPath(www)).Equals(Path.GetPathRoot(Path.GetFullPath(Paths.Tmp)), StringComparison.OrdinalIgnoreCase);
+            Check("space: a dump inside the zip counts twice" + (oneDrive ? " on top of the files" : ""), full(run(withDump, null, oneDrive ? 55000 : 35000)), "");
             Check("space: then it fits", run(withDump, null, 100000) == null, "");
             var inPlace = Path.Combine(www, "there");
             Put(inPlace, "index.php", "x");

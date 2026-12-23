@@ -694,6 +694,11 @@ namespace Portly.CoreTests
             var junction = Path.Combine(temp, "to-www-" + Guid.NewGuid().ToString("N").Substring(0, 4));
             if (Link(junction, www))
                 Check("a link to the projects folder is the projects folder", Look(junction).Problem == I18n.T("project.own.badRoot"), Look(junction).Problem);
+            // a link whose target lies behind another link
+            var door = Path.Combine(temp, "door-" + Guid.NewGuid().ToString("N").Substring(0, 4));
+            var chained = door + "-2";
+            if (Link(door, Path.GetDirectoryName(www)) && Link(chained, Path.Combine(door, Path.GetFileName(www))))
+                Check("a link through another link too", Look(chained).Problem == I18n.T("project.own.badRoot"), Look(chained).Problem);
             var o = new ProjectImport.Options { Source = Look(NewDir(temp, "index.php")), Name = "shop" };
             NewServer();
             Check("validate: the name is taken", ProjectImport.Validate(o) == I18n.T("err.projectExists", "shop"));

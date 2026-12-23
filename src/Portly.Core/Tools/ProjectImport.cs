@@ -259,7 +259,9 @@ namespace Portly.Tools
         }
 
         /// <summary>The path with every link on the way replaced by its target.</summary>
-        static string RealPath(string path)
+        static string RealPath(string path) { return RealPath(path, 0); }
+
+        static string RealPath(string path, int depth)
         {
 #if !NETFRAMEWORK
             try
@@ -273,7 +275,8 @@ namespace Portly.Tools
                     if (info.Exists && info.LinkTarget != null)
                     {
                         var target = info.ResolveLinkTarget(true);
-                        if (target != null) current = target.FullName;
+                        // the target can lie behind a link itself (macOS: /var is /private/var)
+                        if (target != null) current = depth < 20 ? RealPath(target.FullName, depth + 1) : target.FullName;
                     }
                 }
                 return current;
