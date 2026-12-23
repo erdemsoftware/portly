@@ -34,6 +34,7 @@ Portly は、単一のフォルダーから Apache または Nginx、PHP、MySQL
 | データベース | MySQL | **MySQL または MariaDB、PostgreSQL、MongoDB、SQLite**、Redis と Memcached |
 | データベースツール | HeidiSQL | **phpMyAdmin**（root パスワードが未設定の間はログイン済みで開く）、**Adminer、HeidiSQL、DBeaver、Beekeeper Studio、DbGate、DB Browser for SQLite** |
 | WordPress | 手動 | **ワンクリック WordPress**（WP-CLI、管理ユーザー作成済み） |
+| 完成済みのサイト（ファイル + SQL） | コピーして、データベースを作成し、インポートして、設定を手で編集する | **新規プロジェクト > 自分のファイル**：フォルダか .zip と .sql を選ぶだけで、1 ステップで完了 |
 | 言語 | 34 (txt) | **31**、プレーン JSON、貢献を歓迎 |
 | Windows 7 / 8 / 8.1 | 不明 | **別の Legacy エディション** |
 

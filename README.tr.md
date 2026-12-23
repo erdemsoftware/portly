@@ -34,6 +34,7 @@ Portly; Apache ya da Nginx, PHP, MySQL ya da MariaDB, PostgreSQL, MongoDB, Redis
 | Veritabanları | MySQL | **MySQL ya da MariaDB, PostgreSQL, MongoDB, SQLite**; Redis ve Memcached |
 | Veritabanı araçları | HeidiSQL | **phpMyAdmin** (root şifresizken giriş yapılmış açılır), **Adminer, HeidiSQL, DBeaver, Beekeeper Studio, DbGate, DB Browser for SQLite** |
 | WordPress | Elle kurulum | **Tek tıkla WordPress** (WP-CLI, yönetici kullanıcısı hazır) |
+| Hazır bir site (dosyalar + SQL) | Kopyala, veritabanını oluştur, içe aktar ve ayarları elle düzenle | **Yeni proje > Kendi dosyalarım**: bir klasör ya da .zip ile .sql dosyasını seç, tek adımda biter |
 | Dil | 34 dil (txt) | **31 dil**, JSON, katkıya açık |
 | Windows 7 / 8 / 8.1 | Belirsiz | **Ayrı Legacy sürümü** |
 

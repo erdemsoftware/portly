@@ -34,6 +34,7 @@
 | قواعد البيانات | MySQL | **MySQL أو MariaDB، وPostgreSQL، وMongoDB، وSQLite**؛ وRedis وMemcached |
 | أدوات قواعد البيانات | HeidiSQL | **phpMyAdmin** (يُفتح مسجَّل الدخول طالما أن مستخدم root بلا كلمة مرور)، **Adminer، وHeidiSQL، وDBeaver، وBeekeeper Studio، وDbGate، وDB Browser for SQLite** |
 | WordPress | يدوي | **WordPress بنقرة واحدة** (WP-CLI، ومستخدم مدير جاهز) |
+| موقع جاهز (ملفات + SQL) | النسخ يدوياً، وإنشاء قاعدة البيانات، واستيرادها، وتعديل الإعدادات يدوياً | **مشروع جديد > ملفاتي الخاصة**: اختر مجلداً أو ملف .zip وملف .sql، وينتهي كل شيء في خطوة واحدة |
 | اللغات | 34 (txt) | **31**، ملفات JSON عادية، ومفتوحة للمساهمات |
 | Windows 7 / 8 / 8.1 | غير واضح | **إصدار Legacy منفصل** |
 

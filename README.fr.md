@@ -34,6 +34,7 @@ Portly exécute Apache ou Nginx, PHP, MySQL ou MariaDB, PostgreSQL, MongoDB, Red
 | Bases de données | MySQL | **MySQL ou MariaDB, PostgreSQL, MongoDB, SQLite** ; Redis et Memcached |
 | Outils de base de données | HeidiSQL | **phpMyAdmin** (s'ouvre connecté tant que root n'a pas de mot de passe), **Adminer, HeidiSQL, DBeaver, Beekeeper Studio, DbGate, DB Browser for SQLite** |
 | WordPress | Manuel | **WordPress en un clic** (WP-CLI, utilisateur administrateur prêt) |
+| Un site terminé (fichiers + SQL) | Copier, créer la base de données, importer et modifier les réglages à la main | **Nouveau projet > Mes fichiers** : choisissez un dossier ou un .zip et le .sql, c'est fait en une seule étape |
 | Langues | 34 (txt) | **31**, JSON simple, ouvert aux contributions |
 | Windows 7 / 8 / 8.1 | Incertain | **Édition Legacy séparée** |
 

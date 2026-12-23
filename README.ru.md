@@ -34,6 +34,7 @@ Portly запускает Apache или Nginx, PHP, MySQL или MariaDB, Postgr
 | Базы данных | MySQL | **MySQL или MariaDB, PostgreSQL, MongoDB, SQLite**; Redis и Memcached |
 | Инструменты для БД | HeidiSQL | **phpMyAdmin** (открывается с авторизацией, пока у root нет пароля), **Adminer, HeidiSQL, DBeaver, Beekeeper Studio, DbGate, DB Browser for SQLite** |
 | WordPress | Вручную | **WordPress в один клик** (WP-CLI, администратор уже создан) |
+| Готовый сайт (файлы + SQL) | Скопировать, создать базу данных, импортировать и вручную править настройки | **Новый проект > Мои файлы**: выберите папку или .zip и .sql, всё готово в один шаг |
 | Языки | 34 (txt) | **31**, простой JSON, открыт для вкладов |
 | Windows 7 / 8 / 8.1 | Не ясно | **Отдельная версия Legacy** |
 

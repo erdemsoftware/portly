@@ -34,6 +34,7 @@ Portly 可以从单个文件夹运行 Apache 或 Nginx、PHP、MySQL 或 MariaDB
 | 数据库 | MySQL | **MySQL 或 MariaDB、PostgreSQL、MongoDB、SQLite**；Redis 和 Memcached |
 | 数据库工具 | HeidiSQL | **phpMyAdmin**(root 无密码时自动登录打开)、**Adminer、HeidiSQL、DBeaver、Beekeeper Studio、DbGate、DB Browser for SQLite** |
 | WordPress | 手动 | **一键安装 WordPress**(WP-CLI，管理员用户已就绪) |
+| 现成的网站（文件 + SQL） | 手动复制、创建数据库、导入并修改设置 | **新建项目 > 我自己的文件**：选择文件夹或 .zip 和 .sql 文件，一步完成 |
 | 语言 | 34 种(txt) | **31 种**，纯 JSON，欢迎贡献 |
 | Windows 7 / 8 / 8.1 | 不明确 | **单独的 Legacy 版** |
 
