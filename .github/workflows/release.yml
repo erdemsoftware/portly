@@ -76,7 +76,7 @@ jobs:
               mkdir -p "$RUNNER_TEMP/x" && tar -xzf dist/Portly-$v-linux-*.tar.gz -C "$RUNNER_TEMP/x"
               exe="$(ls "$RUNNER_TEMP"/x/Portly-*/Portly)" ;;
             win-*)
-              mkdir -p "$RUNNER_TEMP/x" && unzip -q dist/Portly-$v-windows-*.zip -d "$RUNNER_TEMP/x"
+              mkdir -p "$RUNNER_TEMP/x" && "$SYSTEMROOT/System32/tar.exe" -xf dist/Portly-$v-windows-*.zip -C "$RUNNER_TEMP/x"
               exe="$RUNNER_TEMP/x/Portly/Portly.exe"
               test -s "dist/Portly-$v-win10-11-setup.exe" ;;
           esac
