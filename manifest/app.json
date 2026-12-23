@@ -1,61 +1,61 @@
 {
-  "version": "2.0.4",
-  "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-windows-x64.zip",
-  "sha256": "8c54f6239aa4f95e6418ee5bc9dc853fe21ade4670b65196ee715825d6183108",
+  "version": "2.0.5",
+  "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-windows-x64.zip",
+  "sha256": "73e76b42dbc1fb8e6d5b9cbe47fd43da3b871c9dc53583c3e1060f333aeca802",
   "assets": {
     "windows-x64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-windows-x64.zip",
-      "sha256": "8c54f6239aa4f95e6418ee5bc9dc853fe21ade4670b65196ee715825d6183108",
-      "size": 45899054
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-windows-x64.zip",
+      "sha256": "73e76b42dbc1fb8e6d5b9cbe47fd43da3b871c9dc53583c3e1060f333aeca802",
+      "size": 46017654
     },
     "macos-arm64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-macos-arm64.zip",
-      "sha256": "e574d5b28493c9beeb585edca8c13d55d1e117772fa1c40bc1f272405fb33830",
-      "size": 44501829
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-macos-arm64.zip",
+      "sha256": "d04a716308c12327c115ef4a5e06f887f96ccd3a3c19526695ffd2569c826869",
+      "size": 44336567
     },
     "macos-x64": {
-      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-macos-x64.zip",
-      "sha256": "318a081bfb91afdfe68934976353f6a3b3ecb5e14d3d9594e306af96e5ccd10a",
-      "size": 46478360
+      "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-macos-x64.zip",
+      "sha256": "af7e7051dac581f33fbc5aa3be8fd298233b74437f9d3f0ce9e154e97fa3dc6b",
+      "size": 46609281
     },
     "linux-x64": {
       "tarball": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-x64.tar.gz",
-        "sha256": "c34739b1c9876d36fa214eaad2fa860713c7c5356ace7eaf91d1d4e821298445",
-        "size": 43581134
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-x64.tar.gz",
+        "sha256": "89af97adef5b35d7f78d55f2c6ef9a116456b67ab1638b780fed83bc56e94ad2",
+        "size": 43697500
       },
       "appimage": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-x64.AppImage",
-        "sha256": "57500cb66bb2527777f023a83d16ee4835a6b08255109b1b7b08b1b082fe9205",
-        "size": 44091896
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-x64.AppImage",
+        "sha256": "d22076b331c4820331fb9ab7164663d3e8b9740a7adf0293544dc83b6b5db6e8",
+        "size": 44218872
       },
       "deb": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-x64.deb",
-        "sha256": "4fd4ee58d1064e98735075b8125a8e4a7c946bda1cd55452ae4af1fc048e7487",
-        "size": 42412526
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-x64.deb",
+        "sha256": "cc776d823128b253ebb738777900d3fbf67e578bb9379751aa08d6288a0250c0",
+        "size": 42517548
       }
     },
     "linux-arm64": {
       "tarball": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-arm64.tar.gz",
-        "sha256": "28131aaf5cca9fb8e09c7290ffb6c02df674133ad895dc3ba9737a4048c294d3",
-        "size": 41448225
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-arm64.tar.gz",
+        "sha256": "de3e8f2c85ef93d128446fb1546f8d838abc0ad2508dc4f22a291c353cc62120",
+        "size": 41578042
       },
       "appimage": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-arm64.AppImage",
-        "sha256": "8fc309949375b31c7de53e9616151c1f6b072a4b01bb30381f69ff3937ee101c",
-        "size": 41957896
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-arm64.AppImage",
+        "sha256": "53bcd00b20fddeaa18c76d55962f6c8f40d49fffe34723f3e88ae4cf5d9207d6",
+        "size": 42080776
       },
       "deb": {
-        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.4/Portly-2.0.4-linux-arm64.deb",
-        "sha256": "5cb5583b986812543b9e4a2a0f13a822e5282115161b127432eab1a8a5d06ec5",
-        "size": 40306034
+        "url": "https://github.com/erdemsoftware/portly/releases/download/v2.0.5/Portly-2.0.5-linux-arm64.deb",
+        "sha256": "d6f07d3ccace46328ad54b3facfe06309b4477987874382fff95dd494da852c9",
+        "size": 40413216
       }
     }
   },
   "notes": {
-    "tr": "Düzeltme: MySQL 8 binary log kapatıldı, eski binlog dosyaları (birkaç GB tutabiliyordu) bir kez siliniyor; veritabanlarınıza dokunulmuyor. Yeni kurulumlar, hosting sunucularının çoğu gibi MariaDB 11.8 LTS ile başlıyor. Mevcut kurulumlar kendi veritabanında kalır.",
-    "en": "Fixed: MySQL 8 binary logs are turned off and the old binlog files (they could fill several GB) are removed once; your databases are not touched. New installs start with MariaDB 11.8 LTS where available, like most hosting servers. Existing installs keep their database."
+    "tr": "Yeni: Yeni proje > Kendi dosyalarım. Hazır bir PHP sitesinin klasörünü ya da .zip dosyasını, varsa .sql dosyasını seçin: Portly dosyaları kopyalar, veritabanını oluşturup içe aktarır ve bağlantı bilgilerini gösterir. WordPress ve .env ayarlarını isterseniz sizin için doldurur. Düzeltme: UTF-8 olmayan eski SQL dosyalarında harfler artık bozulmuyor; yeni proje var olan bir veritabanını artık kullanmıyor.",
+    "en": "New: New project > My own files. Choose the folder or .zip of a finished PHP site and, if you have one, its .sql file: Portly copies the files, creates the database, imports it and shows the connection details. WordPress and .env settings can be filled in for you. Fixed: older SQL files that are not UTF-8 no longer lose letters, and a new project never reuses an existing database."
   },
   "donateUrl": ""
 }
