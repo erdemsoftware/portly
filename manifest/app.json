@@ -57,5 +57,5 @@
     "tr": "Yeni: Yeni proje > Kendi dosyalarım. Hazır bir PHP sitesinin klasörünü ya da .zip dosyasını, varsa .sql dosyasını seçin: Portly dosyaları kopyalar, veritabanını oluşturup içe aktarır ve bağlantı bilgilerini gösterir. WordPress ve .env ayarlarını isterseniz sizin için doldurur. Düzeltme: UTF-8 olmayan eski SQL dosyalarında harfler artık bozulmuyor; yeni proje var olan bir veritabanını artık kullanmıyor.",
     "en": "New: New project > My own files. Choose the folder or .zip of a finished PHP site and, if you have one, its .sql file: Portly copies the files, creates the database, imports it and shows the connection details. WordPress and .env settings can be filled in for you. Fixed: older SQL files that are not UTF-8 no longer lose letters, and a new project never reuses an existing database."
   },
-  "donateUrl": ""
+  "donateUrl": "https://github.com/erdemsoftware/portly#donate"
 }
